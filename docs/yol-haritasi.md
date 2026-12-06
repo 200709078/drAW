@@ -79,6 +79,26 @@ web'de de mi? Kullanıcı kararı bekliyor.
   açılışta çağrılmıyor; son klasör hatırlanıyor, yeniden bağlama kullanıcıyla.
 - Bağlı butonun ipucunda klasör adı (şu an yalnız "Klasör Bağını Kopar").
 - Tutucu silinerek bağ koptuğunda kısa bilgi notu (şu an sessiz).
+- **Fotoğraf çerçevesinin yüksekliği sabit kalsın (2026-12-06, kullanıcı isteği; henüz kodlanmayacak).** Kullanıcı:
+  "klasör bağlamada eklenen fotoğraf çerçevesinde yükseklik değişmesin ki sonraki önceki butonu hep aynı yerinde
+  kalsın." Bugün: fotoğraf ekran yüksekliğinin yarısı boyunda eklenir, en-boy oranı korunur ve ekrandan geniş
+  olamaz (`LinkedPhotoManager.holderSize`). Yatay, geniş bir fotoğraf ekran genişliğine sığdırılınca boyu kısalır.
+  Önceki/Sonraki düğmeleri fotoğrafın sol kenarında, dikeyde tam ortasındadır (`SelectionTool.updatePhotoNavButtons`,
+  `midY ± 26`); boy kısalınca orta yukarı kayar, düğmeler de kayar. Sol kenar sabit olduğu için yatayda kayma yok.
+  Öneri: çerçeve hep aynı boyda kalsın (bugünkü amaçlanan boy: ekranın yarısı ya da kullanıcının elle verdiği boy);
+  geniş fotoğraf bu çerçevenin içine sığdırılsın (üstte ve altta boşluk kalır), düğmeler de çerçevenin ortasında
+  dursun. Seçenek: çerçeve yerine yalnız düğmeleri sabitlemek (çerçevenin üstünden amaçlanan boyun yarısı kadar
+  aşağıda); ama kısa fotoğrafta düğmeler fotoğrafın altına düşer, bu yüzden önerilmez.
+- **Son açılan fotoğrafın adı köşede kalsın (2026-12-06, kullanıcı isteği; henüz kodlanmayacak).** Kullanıcı: "bağlı
+  olan fotonun ismi köşede yazıyor … bağlantı koptuğunda … son açılan fotonun ismi köşede yazılı kalabilir mi?"
+  Bugün: sağ üstteki gri yazı (`.link-status`, `\Klasör\dosya.jpg`) yalnız bağ varken görünür; başka bir kayıt
+  açılınca (bağ askıda) da görünür. Bağ kopunca (`unlink` → `refreshButton`) gizlenir. Bağın koptuğu yerler: Klasör
+  Bağını Kopar düğmesi; bağlı fotoğrafı kendi çiziminde silmek (silgi, seçip silme); fotoğrafın klasörde
+  bulunamaması; **klasörün son fotoğrafındayken Yeni Çizim** (sıradaki fotoğraf yok → `placePreparedPhoto(null)` →
+  bağ kopar). Son durum, dersin son sorusunda adın kaybolması demek. Öneri: bağ kopunca son fotoğrafın adı aynı
+  yerde kalsın; bağın olmadığı belli olsun diye daha soluk ya da sonunda küçük bir "(bağ yok)" ile. Yeni bir klasör
+  bağlanınca yeni adla değişir. Karar bekleyenler: uygulama kapanıp açılınca da görünsün mü (öneri: hayır, yalnız o
+  oturumda); soluk görünüş mü, "(bağ yok)" yazısı mı.
 
 ## Pardus Yazılım Merkezi başvurusu
 
