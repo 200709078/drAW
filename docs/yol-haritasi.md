@@ -97,8 +97,13 @@ web'de de mi? Kullanıcı kararı bekliyor.
   bulunamaması; **klasörün son fotoğrafındayken Yeni Çizim** (sıradaki fotoğraf yok → `placePreparedPhoto(null)` →
   bağ kopar). Son durum, dersin son sorusunda adın kaybolması demek. Öneri: bağ kopunca son fotoğrafın adı aynı
   yerde kalsın; bağın olmadığı belli olsun diye daha soluk ya da sonunda küçük bir "(bağ yok)" ile. Yeni bir klasör
-  bağlanınca yeni adla değişir. Karar bekleyenler: uygulama kapanıp açılınca da görünsün mü (öneri: hayır, yalnız o
-  oturumda); soluk görünüş mü, "(bağ yok)" yazısı mı.
+  bağlanınca yeni adla değişir. Karar bekleyen: soluk görünüş mü, "(bağ yok)" yazısı mı.
+  Uygulama kapanıp açılınca da görünsün (kullanıcı sordu: "büyük iş mi çıkar?" — hayır: bağ ve son klasör zaten
+  localStorage'da (`draw:photo-link`, son klasör anahtarı); son adın da bir anahtarı olur, açılışta okunup soluk
+  gösterilir; yaklaşık yirmi satır ve bir test). Önerilen silinme kuralı: yeni klasör bağlanınca yeni adla değişir;
+  Klasör Bağını Kopar düğmesine bilerek basınca silinir; kendiliğinden kopmalarda (son fotoğraftan sonra Yeni Çizim,
+  fotoğrafı silme, fotoğrafın bulunamaması) kalır, kapatıp açınca da görünür. Kullanıcı: "nota ekle sadece"
+  (2026-12-06) — kodlanmadı.
 
 ## Pardus Yazılım Merkezi başvurusu
 
