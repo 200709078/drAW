@@ -72,6 +72,12 @@ drAW ücretsizdir. Öneri ve sorunlar için: destek@madematik.com
 
 Play Console'da sürüm oluşturulurken `<tr-TR>` ile `</tr-TR>` arasına yazılır. En yenisi üstte.
 
+### 0.0.11
+
+<!-- not-0.0.11 -->
+Menü düğmesi artık "Menüyü Aç" ve açıkken "Menüyü Kapat" diye adlandırılıyor. Araç çubuğunun kodu yeniden düzenlendi; görünüş ve kullanım aynı kaldı. Küçük iyileştirmeler ve daha kapsamlı otomatik testler.
+<!-- /not-0.0.11 -->
+
 ### 0.0.10
 
 <!-- not-0.0.10 -->

@@ -11,25 +11,20 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
 
 ## Kullanıcı kararı / isteği bekleyenler
 
-- **Dosya uzantısı (24 Ekim 2026, beklemede):** drAW çizim dosyaları ileride `.drw`
-  uzantısını alacak (şu an `.draw.json`; eski dosyalar açılmaya devam etmeli). Ailenin
-  kuralı: drAW `.drw`, drAW2D `.drw2`, drAW3D `.drw3`.
-- **Avuçla silme (24 Ekim 2026, beklemede):** Silgi seçmeden avuçla silme. Plan:
+- ~~**Dosya uzantısı (24 Ekim 2026):**~~ **Yapıldı (0.0.11, 2026-12-13)**, aşağıdaki "Yapıldı" notu.
+- **Avuçla silme (24 Ekim 2026, beklemede; kullanıcı 2026-12-13: "şimdilik avuçla silme beklesin"):** Silgi seçmeden avuçla silme. Plan:
   büyük temas (ör. >3 cm, `PointerEvent.width/height`) temas süresince geniş silgi
   gibi çalışır, bırakınca önceki araca dönülür. Tahtanın temas boyutu bildirmesine
   bağlı; önce tahtada parmak/avuç/iki parmak temas boyutları günlüğe yazılıp
   ölçülmeli. Avucun birden çok nokta gibi gelmesi iki parmakla yakınlaştırmayla
   karışmamalı. Tahta boyut bildirmiyorsa güvenilir yol yok.
 - **Geliştirme önerileri (24 Ekim 2026):**
-  - GitHub Actions: her push'ta `npm run typecheck` + `npm test` (henüz yok).
-    Sürüm paketleri için iş akışı eklendi (24 Ekim 2026, `.github/workflows/release.yml`):
-    Linux ve Windows paketleri GitHub'da üretilip sürüme yüklenir; ilk gerçek
-    çalıştırma bekliyor.
-  - Tek test komutu: tarayıcı testleri elle Vite başlatmayı gerektiriyor;
-    etiket değişikliklerinden sonra `storage-ui` ve `quick-capture-ui` sessizce
-    bozulmuştu. drAW2D/3D gibi Playwright ile `npm test` her şeyi çalıştırmalı.
-  - Çizim gecikmesi için önce tahtada kare süresi ölçümü, sonra optimizasyon.
-  - `ToolbarPanel.ts` bölünmeli; renk kontrolü ayrı modüle alınabilir.
+  - ~~GitHub Actions: her push'ta `npm run typecheck` + `npm test`.~~ Kullanıcı (2026-12-13): "github iş akışı diğer
+    kardeşlerdekiler nasılsa bunda da öyle olsun." Kardeşlerde ayrı CI yok; ortak `release.yml` Playwright ayarını görünce
+    Chromium kurup `npm test` çalıştırır. drAW'da da öyle (0.0.11).
+  - ~~Tek test komutu~~ **Yapıldı (0.0.11):** `npm test` = Node testleri + Playwright (`tests/browser.spec.ts`).
+  - Çizim gecikmesi için önce tahtada kare süresi ölçümü, sonra optimizasyon (aşağıda "Çizim gecikmesi").
+  - ~~`ToolbarPanel.ts` bölünmeli~~ **Yapıldı (0.0.11):** `src/ui/toolbar/`.
 
 ## Tahta modu kalem kalınlıkları (2026-10-28)
 
@@ -50,6 +45,7 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
   kullandıktan sonra tekrar düşünürüm." Tahta kalemi yeniden `[24, 30, 36, 42, 50, 56, 70, 90]`, varsayılan 42; `boardSizeStep`
   gereksiz kaldığı için silindi, silgi ve metin boyu değişmedi. Kullanıcı deneyip yeniden karar verecek; ara değer istenirse
   16 ile 42 arası (ör. 28) düşünülebilir.
+- **Karar (kullanıcı, 2026-12-13):** "bu haliyle kalınlık iyi." Kapandı.
 
 ## Mobilde yatay kullanım (2026-10-28)
 
@@ -59,7 +55,8 @@ kilitlenebilir; ama kilit yalnız **telefonlara** uygulanmalı (en küçük ekra
 Tabletler ve Android'li akıllı tahtalar yatay ekranlıdır, dikeye kilitlemek onları bozar. Web'de
 yön ancak tam ekranda kilitlenebilir (`screen.orientation.lock`); kilitsiz yatayda bir "telefonu
 dik tutun" uyarısı alternatif. Açık sorular: yalnız telefonda mı, yalnız Android paketinde mi,
-web'de de mi? Kullanıcı kararı bekliyor.
+web'de de mi? ~~Kullanıcı kararı bekliyor.~~ **Kapandı (kullanıcı, 2026-12-13):** "gerek kalmadı bencede" — çubuk her
+yönde altta olduğu için yön kilidi yok.
 
 ## Çizim gecikmesi (tahta)
 
@@ -72,6 +69,8 @@ web'de de mi? Kullanıcı kararı bekliyor.
 - Yapılmadı: artımlı çizim, sahne önbelleği, toplu path, nokta seyreltme, rAF
   birleştirme. Undo, seçim, zoom/pan, boyut, kılavuz ve resim yüklemede önbelleğin
   geçersiz kılınması planlanmalı.
+- **Ölçüm kutusu (kullanıcı, 2026-12-13):** "tahtaya bağlanınca deneyelim ölçüm kutusunu." `?olcum=1` önerisi (aşağıda
+  "Akıllı tahta testleri") tahtaya bağlanılan gün kodlanıp denenecek; şimdilik kodlanmadı.
 
 ## Klasör bağlama — bekleyen ayrıntılar
 
@@ -79,7 +78,7 @@ web'de de mi? Kullanıcı kararı bekliyor.
   açılışta çağrılmıyor; son klasör hatırlanıyor, yeniden bağlama kullanıcıyla.
 - Bağlı butonun ipucunda klasör adı (şu an yalnız "Klasör Bağını Kopar").
 - Tutucu silinerek bağ koptuğunda kısa bilgi notu (şu an sessiz).
-- **Fotoğraf çerçevesinin yüksekliği sabit kalsın (2026-12-06, kullanıcı isteği; henüz kodlanmayacak).** Kullanıcı:
+- **Fotoğraf çerçevesinin yüksekliği sabit kalsın (2026-12-06, kullanıcı isteği). Yapıldı (0.0.11, 2026-12-13).** Kullanıcı:
   "klasör bağlamada eklenen fotoğraf çerçevesinde yükseklik değişmesin ki sonraki önceki butonu hep aynı yerinde
   kalsın." Bugün: fotoğraf ekran yüksekliğinin yarısı boyunda eklenir, en-boy oranı korunur ve ekrandan geniş
   olamaz (`LinkedPhotoManager.holderSize`). Yatay, geniş bir fotoğraf ekran genişliğine sığdırılınca boyu kısalır.
@@ -89,7 +88,7 @@ web'de de mi? Kullanıcı kararı bekliyor.
   geniş fotoğraf bu çerçevenin içine sığdırılsın (üstte ve altta boşluk kalır), düğmeler de çerçevenin ortasında
   dursun. Seçenek: çerçeve yerine yalnız düğmeleri sabitlemek (çerçevenin üstünden amaçlanan boyun yarısı kadar
   aşağıda); ama kısa fotoğrafta düğmeler fotoğrafın altına düşer, bu yüzden önerilmez.
-- **Son açılan fotoğrafın adı köşede kalsın (2026-12-06, kullanıcı isteği; henüz kodlanmayacak).** Kullanıcı: "bağlı
+- **Son açılan fotoğrafın adı köşede kalsın (2026-12-06, kullanıcı isteği). Yapıldı (0.0.11, 2026-12-13).** Kullanıcı: "bağlı
   olan fotonun ismi köşede yazıyor … bağlantı koptuğunda … son açılan fotonun ismi köşede yazılı kalabilir mi?"
   Bugün: sağ üstteki gri yazı (`.link-status`, `\Klasör\dosya.jpg`) yalnız bağ varken görünür; başka bir kayıt
   açılınca (bağ askıda) da görünür. Bağ kopunca (`unlink` → `refreshButton`) gizlenir. Bağın koptuğu yerler: Klasör
@@ -104,8 +103,12 @@ web'de de mi? Kullanıcı kararı bekliyor.
   Klasör Bağını Kopar düğmesine bilerek basınca silinir; kendiliğinden kopmalarda (son fotoğraftan sonra Yeni Çizim,
   fotoğrafı silme, fotoğrafın bulunamaması) kalır, kapatıp açınca da görünür. Kullanıcı: "nota ekle sadece"
   (2026-12-06) — kodlanmadı.
+  Karar (2026-12-13): "sadece bağ koptuğu anda sağ üst köşede soluk ve dosya adı + bağ yok olabilir" — soluk ve
+  "(bağ yok)" ikisi birden.
 
 ## Pardus Yazılım Merkezi başvurusu
+
+**Kullanıcı (2026-12-13):** "şimdilik beklesin."
 
 Amaç mevcut çalışan sürümü en az riskle başvuruya hazırlamak; mimari, paket adı
 (`draw`), çalıştırılabilir ad (`drAW`), lisans (MIT) ve kullanıcı veri biçimi
@@ -122,6 +125,23 @@ kullanıcıya sormadan değiştirilmez; kullanıcının sistemine izinsiz paket 
   incelenmesi.
 
 ## Yapıldı
+
+- **0.0.11 (13 Aralık 2026, kullanıcı isteği):**
+  - **`.drw` uzantısı:** masaüstü uygulaması çizimleri `.drw` olarak kaydeder (`ElectronStorageService`). Eski
+    `.draw.json` kayıtları listelenir ve açılır; ilk kaydedişte `.drw`'ye geçer, eski dosya silinir. İki ad birden varsa
+    kayıt bir kez görünür ve `.drw` okunur. Web ve Android'de kayıtlar IndexedDB'de, değişmedi. `tests/drawing-files.test.cjs`.
+  - **Fotoğraf çerçevesi sabit boyda:** bağlı fotoğrafın çerçevesi hep amaçlanan boyda (ekranın yarısı ya da kullanıcının
+    verdiği boy), ekrandan geniş olmaz; geniş fotoğraf çerçevenin içine oranı korunarak ortalanır (`DocumentImage`
+    `fit: "contain"`, yalnız bu resimlerde kaydedilir). Önceki/Sonraki düğmeleri hep aynı yerde kalır.
+  - **Son fotoğrafın adı:** bağ koptuğunda sağ üstte son fotoğrafın adı soluk ve eğik yazıyla, sonunda "(bağ yok)"
+    ile kalır; kapatıp açınca da görünür (`draw:photo-last-name`). Yeni bir bağ kurulunca yeni adla değişir.
+  - **☰ adı:** "Menüyü Aç" / açıkken "Menüyü Kapat" (ortak araç çubuğu kuralı).
+  - **`ToolbarPanel` bölündü:** `src/ui/toolbar/` (düğmeler, paletler, ☰ menüsü, araç grupları, renk, kalınlık,
+    kılavuz, alıntı, geri al/yinele, tuval koruması, yerleşim). Çubuğun HTML'i 1600/760/390 px ve tahtada eskisiyle
+    aynı (yalnız bir öznitelik sırası farklı).
+  - **Tek test komutu:** `npm test` = Node testleri + Playwright (port 4178; `storage-ui`, `guides-ui`, metin ve alıntı
+    tarayıcı testleri). Sürüm iş akışı Playwright'ı kardeşlerdeki gibi çalıştırır.
+  - Denendi: tip denetimi, `npm test` (Node 285, Playwright 8).
 
 - **0.0.10 (13 Kasım 2026, kullanıcı isteği):**
   - **Yeni simge:** sağ üstten sol alta büyük bir kalem, sol üstte mavi A, sağ altta kırmızı W; kalem ön planda,
@@ -175,10 +195,12 @@ kullanıcıya sormadan değiştirilmez; kullanıcının sistemine izinsiz paket 
 
 ## Fiziksel tahtada / Windows'ta doğrulanacaklar
 
-- Windows: Alan alıntısı penceresinin hızı (önceden 4–5 sn). Hâlâ yavaşsa
+- **Pardus ETAP maddeleri denendi (kullanıcı, 2026-12-13):** "bunları denedim sorun yok." Windows maddesi beklesin.
+
+- Windows (beklemede, kullanıcı 2026-12-13): Alan alıntısı penceresinin hızı (önceden 4–5 sn). Hâlâ yavaşsa
   `%APPDATA%\drAW\logs\quick-capture.log` satırları istenir (kaynak/png/yüklendi/
   görünme adımları). Windows'un gerçek ekran yakalaması.
-- Pardus ETAP: ekran klavyesinin tam ekranda otomatik açılması ve Türkçe giriş;
+- ~~Pardus ETAP~~ (denendi, 2026-12-13): ekran klavyesinin tam ekranda otomatik açılması ve Türkçe giriş;
   Alan'a geçişteki beyaz ekranın kısalması; kılavuz paleti görünürlüğü ve konumu;
   toolbar'ın altta sabit kalması ve drAW çift dokunuşla katlanması; kılavuz
   çizgilerinin görünürlüğü; silgi boyutlarının hissi; klasör bağında dokunma,
