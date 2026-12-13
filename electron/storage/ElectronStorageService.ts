@@ -1,5 +1,5 @@
 import path from "node:path";
-import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { access, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { StorageError, StorageErrorKind } from "./StorageError.ts";
 
@@ -10,7 +10,10 @@ const DRAWINGS_DIRECTORY = "drawings";
 const THUMBNAILS_DIRECTORY = "thumbnails";
 const SETTINGS_FILE = "settings.json";
 
-const DRAWING_EXTENSION = ".draw.json";
+// Ailenin kuralı: drAW .drw, drAW2D .drw2, drAW3D .drw3 (2026-12-13). 0.0.10 ve öncesi kayıtları .draw.json
+// olarak yazdı: okunmaya devam eder, kayıt bir sonraki kaydedilişinde .drw'ye geçer.
+const DRAWING_EXTENSION = ".drw";
+const LEGACY_DRAWING_EXTENSION = ".draw.json";
 const THUMBNAIL_EXTENSION = ".webp";
 
 const THUMBNAIL_DATA_URL_PREFIX = "data:image/webp;base64,";
@@ -44,6 +47,8 @@ export class ElectronStorageService {
                 JSON.stringify(drawingPayload, null, 2),
                 "utf8"
             );
+            // Yeni dosya yazıldıktan sonra eski adlı kopya kaldırılır; yazma başarısızsa eski kayıt yerinde kalır.
+            await rm(this.getLegacyDrawingPath(document.id), { force: true });
 
             const thumbnail = document.thumbnail;
 
@@ -64,12 +69,18 @@ export class ElectronStorageService {
 
     public async load(id: string): Promise<StoredDrawingDocument | null> {
 
-        if (!(await this.fileExists(this.getDrawingPath(id)))) {
-            return null;
+        let drawingPath = this.getDrawingPath(id);
+
+        if (!(await this.fileExists(drawingPath))) {
+            drawingPath = this.getLegacyDrawingPath(id);
+
+            if (!(await this.fileExists(drawingPath))) {
+                return null;
+            }
         }
 
         try {
-            const raw = await readFile(this.getDrawingPath(id), "utf8");
+            const raw = await readFile(drawingPath, "utf8");
             const document = JSON.parse(raw) as StoredDrawingDocument;
 
             if (!this.isValidDocument(document, id)) {
@@ -104,6 +115,7 @@ export class ElectronStorageService {
 
         try {
             await rm(this.getDrawingPath(id), { force: true });
+            await rm(this.getLegacyDrawingPath(id), { force: true });
             await rm(this.getThumbnailPath(id), { force: true });
         } catch (error) {
             throw this.mapError(error, "Kayıt silinemedi.");
@@ -143,13 +155,22 @@ export class ElectronStorageService {
         }
 
         const documents: StoredDrawingDocument[] = [];
+        const ids = new Set<string>();
 
         for (const entry of entries) {
-            if (!entry.isFile() || !entry.name.endsWith(DRAWING_EXTENSION)) {
+            if (!entry.isFile()) {
                 continue;
             }
 
-            const id = entry.name.slice(0, -DRAWING_EXTENSION.length);
+            for (const extension of [DRAWING_EXTENSION, LEGACY_DRAWING_EXTENSION]) {
+                if (entry.name.endsWith(extension)) {
+                    ids.add(entry.name.slice(0, -extension.length));
+                }
+            }
+        }
+
+        // Aynı kaydın iki adı da varsa (yarım kalmış geçiş) load .drw'yi okur.
+        for (const id of ids) {
             const document = await this.load(id);
 
             if (document !== null) {
@@ -185,6 +206,12 @@ export class ElectronStorageService {
 
     }
 
+    private getLegacyDrawingPath(id: string): string {
+
+        return path.join(this.getDrawingsDirectory(), `${id}${LEGACY_DRAWING_EXTENSION}`);
+
+    }
+
     private getThumbnailPath(id: string): string {
 
         return path.join(this.getThumbnailsDirectory(), `${id}${THUMBNAIL_EXTENSION}`);
@@ -194,7 +221,8 @@ export class ElectronStorageService {
     private async fileExists(filePath: string): Promise<boolean> {
 
         try {
-            await readFile(filePath);
+            // Varlık denetimi dosyayı okumaz (fotoğraflı kayıtlar megabaytlarca olabilir).
+            await access(filePath);
 
             return true;
         } catch {
