@@ -1,13 +1,24 @@
 # Regresyon testleri
 
-Node.js testlerini proje dizininden çalıştırın:
+Bütün testler tek komutla çalışır:
 
 ```sh
-npm test            # node --test tests/*.test.cjs
+npm test            # node --test tests/*.test.cjs, ardından playwright test
 npm run typecheck   # src ve electron için strict tip denetimi
+npx playwright test # yalnız tarayıcı testleri
 ```
 
-Arayüz kontrolü için `npm run dev` komutunu çalıştırıp Vite adresinde
+Playwright (`playwright.config.ts`, `tests/browser.spec.ts`) Vite'ı kendisi
+`127.0.0.1:4178`'de başlatır (drAW2D/3D 4173, awPDF 4175, awDOC 4176, awCELL 4177
+kullanır). `/usr/bin/chromium` varsa onu, yoksa `npx playwright install chromium`
+ile kurulanı kullanır. Sekiz test: `storage-ui` (PC ve tahta), `guides-ui`
+(1600 ve 760 px, tahta açık/kapalı), metin (`text-browser.cjs`) ve alıntı
+(`quick-capture-browser.cjs`) tarayıcı testleri. Sayfalar CDP üzerinden
+`Runtime.evaluate` ile yoklanır, çünkü alan seçimi sayfasının CSP'si
+Playwright'ın `waitForFunction`'ını engeller. Sürüm iş akışı da `npm test`
+çalıştırır; bir test kırılırsa sürüm çıkmaz.
+
+Aşağıdaki sayfalar elle de açılabilir. Arayüz kontrolü için `npm run dev` komutunu çalıştırıp Vite adresinde
 `/tests/storage-ui.html?tahta=1` sayfasını açın. Sayfa test sonunda `PASS`
 veya `FAIL` sonucunu gösterir. Test, gerçek uygulama arayüzünü ve bellekte
 tutulan sahte masaüstü depolamasını kullanır; kullanıcının çizim dosyalarına erişmez.

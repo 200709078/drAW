@@ -25,6 +25,8 @@ dist-ssr
 
 .env
 release/
+test-results/
+playwright-report/
 # Local AI / coding-agent instruction files
 [Aa][Gg][Ee][Nn][Tt][Ss]*.md
 

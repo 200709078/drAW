@@ -4,13 +4,12 @@ const { pathToFileURL } = require("node:url");
 const path = require("node:path");
 const { browser } = require("./helpers/chromium.cjs");
 
-async function main() {
-    const b = await browser();
+// Playwright (`tests/browser.spec.ts`) ve doğrudan `node tests/quick-capture-browser.cjs` aynı denetimleri çalıştırır.
+async function run(b, base, log = console.log) {
     let passed = 0;
     const directory = path.resolve(__dirname, "../electron/quick-capture");
     const preload = await readFile(path.join(directory, "selection.cjs"), "utf8");
     const sourceURL = pathToFileURL(path.join(directory, "selection.html")).href;
-    const base = process.env.DRAW_TEST_URL || "http://127.0.0.1:5173";
     const cases = [
         [1280, 900, 1, 2560, 1800], [1920, 1080, 2, 3840, 2160],
         [1280, 900, 1, 1920, 1080], [1280, 900, 1.25, 1600, 1125]
@@ -81,7 +80,7 @@ async function main() {
                     passed++;
                 }
             }
-            console.log(`PASS: native touch/mouse/pen area selection ${configuration.join("/")}`);
+            log(`PASS: native touch/mouse/pen area selection ${configuration.join("/")}`);
         }
         await initialize();
         await gesture("mouse", [120, 180], [520, 480], false);
@@ -147,13 +146,21 @@ async function main() {
             const result = await b.evaluate("window.__quickCaptureResult");
             assert.deepEqual(result.errors, [], `${mode}: ${JSON.stringify(result.errors)}`);
             passed += result.checks.length;
-            console.log(`PASS: ${mode}/${platform}/tahta=${tahta}/${width}px: ${result.checks.length} UI checks`);
+            log(`PASS: ${mode}/${platform}/tahta=${tahta}/${width}px: ${result.checks.length} UI checks`);
             if (mode === "pc" || mode === "board") {
                 const png = await b.send("Page.captureScreenshot", { format: "png" });
                 await writeFile(`/tmp/draw-quick-capture-${mode}-${width}.png`, Buffer.from(png.data, "base64"));
             }
         }
-        console.log(`PASS: ${passed} quick capture browser checks`);
-    } finally { await b.close(); }
+        log(`PASS: ${passed} quick capture browser checks`);
+    } finally { /* tarayıcıyı çağıran kapatır */ }
+    return passed;
 }
-main().catch((error) => { console.error(error); process.exitCode = 1; });
+
+async function main() {
+    const b = await browser();
+    try { await run(b, process.env.DRAW_TEST_URL || "http://127.0.0.1:5173"); } finally { await b.close(); }
+}
+
+if (require.main === module) main().catch((error) => { console.error(error); process.exitCode = 1; });
+module.exports = { run };
