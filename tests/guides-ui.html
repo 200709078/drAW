@@ -103,8 +103,10 @@ try {
         assert(!document.body.classList.contains("dock-left"), "toolbar left the bottom edge");
         assert(menuButton.hidden === (dock === "toolbar"), `${dock}: ☰ visibility does not match`);
         if (dock === "menu") {
+            assert(menuButton.getAttribute("aria-label") === "Menüyü Aç" && menuButton.title === "Menüyü Aç", "☰ is not named Menüyü Aç");
             menuButton.click();
             assert(!menu.hidden && menuButton.getAttribute("aria-label") === "Menüyü Kapat", "☰ did not open the menu");
+            assert(menuButton.title === "Menüyü Kapat", "✕ has the wrong tooltip");
         }
         const button = trigger();
         const buttonBounds = button?.getBoundingClientRect();
