@@ -9,6 +9,9 @@ import { confirmDialog } from "../ui/ConfirmDialog";
 
 const STORAGE_KEY = "draw:photo-link";
 const LAST_FOLDER_KEY = "draw:photo-last-folder";
+// Bağ kopunca son fotoğrafın adı sağ üstte soluk ve "(bağ yok)" ile kalır (kullanıcı isteği 2026-12-13): dersin son
+// sorusunda Yeni Çizim bağı koparır, ad kaybolmasın. Kapatıp açınca da görünür; yeni bir bağ kurulunca silinir.
+const LAST_PHOTO_KEY = "draw:photo-last-name";
 const HOLDER_MARGIN = 16;
 
 type StoredLink = {
@@ -61,9 +64,6 @@ export class LinkedPhotoManager {
     // Tutucunun bulunduğu kayıt. Başka kayıt açıkken tutucu "ayrık"tır: bağ sürer,
     // sayfada olmaması silinme sayılmaz ve Yeni Çizim sıradaki fotoğrafla devam eder.
     private holderDrawingId: string | null;
-    // Genişlik sınırı yüzünden küçültülen fotoğraftan sonra gelen fotoğraf asıl yüksekliğe döner;
-    // kullanıcı boyutlandırdıysa onun seçtiği yükseklik korunur.
-    private holderHeight: { intended: number; applied: number } | null;
     private detached: boolean;
     private activeDrawingId: () => string | null;
     private busy: boolean;
@@ -95,7 +95,6 @@ export class LinkedPhotoManager {
         this.holder = null;
         this.holderEverAdded = false;
         this.holderDrawingId = null;
-        this.holderHeight = null;
         this.detached = false;
         this.activeDrawingId = () => null;
         this.busy = false;
@@ -503,6 +502,10 @@ export class LinkedPhotoManager {
 
     private unlink(): void {
 
+        if (this.folderPath !== null && this.fileName !== null) {
+            this.writeLastPhoto(this.photoLabel(this.folderPath, this.fileName));
+        }
+
         this.linkRevision++;
         this.preparedNewDrawingRevision = null;
         this.folderPath = null;
@@ -604,7 +607,9 @@ export class LinkedPhotoManager {
             HOLDER_MARGIN,
             HOLDER_MARGIN,
             size.width,
-            size.height
+            size.height,
+            undefined,
+            "contain"
         );
 
         // Fotoğraf değişimi geçmişe yazılmaz (karar B).
@@ -634,15 +639,16 @@ export class LinkedPhotoManager {
             return;
         }
 
-        const resized = this.holderHeight === null || previous.getHeight() !== this.holderHeight.applied;
-        const size = this.holderSize(photo, resized ? previous.getHeight() : this.holderHeight!.intended);
+        // Sonraki fotoğraf çerçevenin boyunu alır: ilk yerleştirmedeki ya da kullanıcının boyutlandırdığı.
+        const size = this.holderSize(photo, previous.getHeight());
         const image = new DocumentImage(
             photo.dataUrl,
             previous.getX(),
             previous.getY(),
             size.width,
             size.height,
-            previous.getId()
+            previous.getId(),
+            "contain"
         );
 
         const page = this.drawingDocument.getCurrentPage();
@@ -659,17 +665,16 @@ export class LinkedPhotoManager {
 
     }
 
-    // Fotoğraf en-boy oranını korur; genişliği ekran genişliğini (iki yanda kenar payıyla) aşamaz.
+    // Çerçevenin boyu her fotoğrafta aynı kalır (kullanıcı isteği 2026-12-13: Önceki/Sonraki düğmeleri yerinden
+    // kaymasın). Genişlik fotoğrafın oranından gelir ama ekranı (iki yanda kenar payıyla) aşamaz; daha geniş fotoğraf
+    // bu çerçeveye oranı korunarak sığdırılır (`contain`), üstünde ve altında boşluk kalır.
     private holderSize(photo: LinkedPhotoData, height: number): { width: number; height: number } {
 
         const aspect = photo.width > 0 && photo.height > 0
             ? photo.width / photo.height
             : 1;
         const maxWidth = Math.max(1, window.innerWidth - 2 * HOLDER_MARGIN);
-        const size = height * aspect <= maxWidth
-            ? { width: height * aspect, height }
-            : { width: maxWidth, height: maxWidth / aspect };
-        this.holderHeight = { intended: height, applied: size.height };
+        const size = { width: Math.min(height * aspect, maxWidth), height };
 
         return size;
 
@@ -705,7 +710,8 @@ export class LinkedPhotoManager {
             restored.getY(),
             restored.getHeight() * aspect,
             restored.getHeight(),
-            holder.getId()
+            holder.getId(),
+            holder.getFit()
         );
         page.setImages(page.getImages().map((image) => image === restored ? current : image));
         this.holder = current;
@@ -785,9 +791,19 @@ export class LinkedPhotoManager {
 
     private refreshButton(): void {
 
+        const lastPhoto = this.isAvailable() ? this.readLastPhoto() : null;
+
         if (this.isLinked() && this.folderPath !== null && this.fileName !== null) {
-            const folderName = this.folderPath.split(/[/\\]/).filter((part) => part !== "").pop() ?? this.folderPath;
-            this.statusElement.textContent = `\\${folderName}\\${this.fileName}`;
+            if (lastPhoto !== null) {
+                this.writeLastPhoto(null);
+            }
+
+            this.statusElement.textContent = this.photoLabel(this.folderPath, this.fileName);
+            this.statusElement.classList.remove("link-status--unlinked");
+            this.statusElement.hidden = false;
+        } else if (lastPhoto !== null) {
+            this.statusElement.textContent = `${lastPhoto} (bağ yok)`;
+            this.statusElement.classList.add("link-status--unlinked");
             this.statusElement.hidden = false;
         } else {
             this.statusElement.hidden = true;
@@ -816,6 +832,38 @@ export class LinkedPhotoManager {
             this.linkButton.innerHTML = ICON_LINK;
             this.linkButton.title = "Klasör Bağla";
             this.linkButton.setAttribute("aria-label", "Klasör bağla");
+        }
+
+    }
+
+    private photoLabel(folderPath: string, fileName: string): string {
+
+        const folderName = folderPath.split(/[/\\]/).filter((part) => part !== "").pop() ?? folderPath;
+
+        return `\\${folderName}\\${fileName}`;
+
+    }
+
+    private readLastPhoto(): string | null {
+
+        try {
+            return window.localStorage.getItem(LAST_PHOTO_KEY);
+        } catch {
+            return null;
+        }
+
+    }
+
+    private writeLastPhoto(label: string | null): void {
+
+        try {
+            if (label === null) {
+                window.localStorage.removeItem(LAST_PHOTO_KEY);
+            } else {
+                window.localStorage.setItem(LAST_PHOTO_KEY, label);
+            }
+        } catch {
+            // Depoya yazılamazsa ad yalnız bu oturumda görünmez; bağ işleri etkilenmez.
         }
 
     }

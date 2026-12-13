@@ -31,7 +31,9 @@ export class DocumentStateSerializer {
                 x: image.getX(),
                 y: image.getY(),
                 width: image.getWidth(),
-                height: image.getHeight()
+                height: image.getHeight(),
+                // İsteğe bağlı alan: yalnız sığdırılan resimde yazılır, eski kayıtlar aynen okunur.
+                ...(image.getFit() === "contain" ? { fit: "contain" } : {})
             })),
             texts: snapshot.texts.map((text) => ({
                 text: text.getText(),
@@ -100,7 +102,9 @@ export class DocumentStateSerializer {
             serialized.x as number,
             serialized.y as number,
             serialized.width as number,
-            serialized.height as number
+            serialized.height as number,
+            undefined,
+            serialized.fit === "contain" ? "contain" : "fill"
         );
 
     }

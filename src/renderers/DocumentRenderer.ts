@@ -348,13 +348,8 @@ this.selectedTexts = new Set();
             return;
         }
 
-        this.drawingContext.getContext().drawImage(
-            image,
-            documentImage.getX(),
-            documentImage.getY(),
-            documentImage.getWidth(),
-            documentImage.getHeight()
-        );
+        const rect = documentImage.drawRect(image.naturalWidth, image.naturalHeight);
+        this.drawingContext.getContext().drawImage(image, rect.x, rect.y, rect.width, rect.height);
 
     }
 

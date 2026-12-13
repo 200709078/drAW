@@ -27,7 +27,7 @@ else require.extensions[".ts"] = previousTsLoader;
 function fixture(t) {
     const local = new Map();
     const globals = { window: Object.getOwnPropertyDescriptor(global, "window"), document: Object.getOwnPropertyDescriptor(global, "document") };
-    global.document = { createElement: () => ({}), body: { appendChild() {} } };
+    global.document = { createElement: () => ({ classList: { add() {}, remove() {}, toggle() {} } }), body: { appendChild() {} } };
     global.window = {
         innerWidth: 1280,
         innerHeight: 800,
@@ -1157,33 +1157,41 @@ function photoSizes(t, sizes) {
     }));
 }
 
-test("a linked photo wider than the screen is scaled down to the screen width with its aspect ratio", async (t) => {
+// Çerçevenin boyu sabit kalır (kullanıcı isteği 2026-12-13): Önceki/Sonraki düğmeleri her fotoğrafta aynı yerde
+// dursun. Ekrandan geniş fotoğrafta çerçeve ekran genişliğindedir, fotoğraf içine oranı korunarak sığdırılır.
+const containRect = (image, width, height) => image.drawRect(width, height);
+
+test("a linked photo wider than the screen keeps the frame height and is fitted inside it", async (t) => {
     const f = fixture(t);
     photoSizes(t, { "1.png": { width: 4000, height: 500 }, "2.png": { width: 100, height: 100 } });
     await f.photos.toggle();
     const holder = f.document.getCurrentPage().getImages()[0];
-    // Ekran 1280px, iki yanda 16px pay: en fazla 1248px; oran 8:1.
+    // Ekran 1280x800: çerçeve ekranın yarısı boyunda (400), en fazla 1248px geniş (iki yanda 16px pay).
+    assert.equal(holder.getFit(), "contain");
     assert.equal(holder.getWidth(), 1248);
-    assert.equal(holder.getHeight(), 156);
+    assert.equal(holder.getHeight(), 400);
     assert.equal(holder.getX() + holder.getWidth(), 1280 - 16);
-    // Dar fotoğraf yine ekran yüksekliğinin yarısıyla gelir.
+    // Fotoğraf çerçevenin ortasında, oranı 8:1: 1248x156.
+    assert.deepEqual(containRect(holder, 4000, 500), { x: 16, y: 16 + (400 - 156) / 2, width: 1248, height: 156 });
     await f.step(1);
     const next = f.document.getCurrentPage().getImages()[0];
-    assert.equal(next.getHeight(), 400, "the photo after a panorama must return to the normal height");
+    assert.equal(next.getHeight(), 400, "the frame height changed");
     assert.equal(next.getWidth(), 400);
+    assert.equal(next.getY(), holder.getY(), "the frame moved");
 });
 
-test("navigating to a panorama keeps it within the screen width", async (t) => {
+test("navigating to a panorama keeps the frame height and the screen width", async (t) => {
     const f = fixture(t);
     photoSizes(t, { "1.png": { width: 100, height: 100 }, "2.png": { width: 6000, height: 1000 } });
     await f.photos.toggle();
     await f.step(1);
     const holder = f.document.getCurrentPage().getImages()[0];
     assert.equal(holder.getWidth(), 1248);
-    assert.equal(holder.getHeight(), 208);
+    assert.equal(holder.getHeight(), 400);
+    assert.equal(containRect(holder, 6000, 1000).height, 208);
 });
 
-test("a photo the user resized keeps the user's height but still fits the screen width", async (t) => {
+test("a photo the user resized keeps the user's height for the next photos, within the screen width", async (t) => {
     const f = fixture(t);
     photoSizes(t, { "1.png": { width: 100, height: 100 }, "2.png": { width: 200, height: 100 }, "3.png": { width: 4000, height: 500 } });
     await f.photos.toggle();
@@ -1196,5 +1204,6 @@ test("a photo the user resized keeps the user's height but still fits the screen
     await f.step(1);
     const third = f.document.getCurrentPage().getImages()[0];
     assert.equal(third.getWidth(), 1248);
-    assert.equal(third.getHeight(), 156);
+    assert.equal(third.getHeight(), 300);
+    assert.equal(containRect(third, 4000, 500).height, 156);
 });

@@ -57,13 +57,8 @@ export class ThumbnailGenerator {
                 continue;
             }
 
-            context.drawImage(
-                element,
-                image.getX(),
-                image.getY(),
-                image.getWidth(),
-                image.getHeight()
-            );
+            const rect = image.drawRect(element.naturalWidth, element.naturalHeight);
+            context.drawImage(element, rect.x, rect.y, rect.width, rect.height);
         }
 
         const drawingContext = new DrawingContext(canvas, context);

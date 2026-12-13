@@ -357,6 +357,12 @@ body.has-custom-titlebar .link-status {
     display: none;
 }
 
+/* Bağ koptu: son fotoğrafın adı soluk kalır, sonunda "(bağ yok)". */
+.link-status--unlinked {
+    opacity: 0.6;
+    font-style: italic;
+}
+
 .zoom-controls__label {
     width: 68px;
     min-width: 68px;

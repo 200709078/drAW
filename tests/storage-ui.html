@@ -338,7 +338,11 @@ try {
     // Manual disconnect from another drawing, then reconnect there.
     linkButton.click();
     assert(!photos.isLinked() && localStorage.getItem("draw:photo-link") === null, "manual disconnect kept the link");
-    assert(document.querySelector(".link-status").hidden, "old photo path remained visible");
+    // Bağ kopunca son fotoğrafın adı soluk ve "(bağ yok)" ile kalır; kapatıp açınca da (localStorage).
+    const unlinkedStatus = document.querySelector(".link-status");
+    assert(!unlinkedStatus.hidden && unlinkedStatus.classList.contains("link-status--unlinked") &&
+        /\\photos\\.+ \(bağ yok\)$/.test(unlinkedStatus.textContent), `last photo name was not kept: ${unlinkedStatus.textContent}`);
+    assert(localStorage.getItem("draw:photo-last-name") === unlinkedStatus.textContent.replace(" (bağ yok)", ""), "last photo name was not stored");
     assert(linkButton.getAttribute("aria-label") === "Klasör bağla", "link button still offered to disconnect the old photo");
 
     const pickerPaths = [];
@@ -350,6 +354,9 @@ try {
     await until(() => photos.isLinked());
     assert(pickerPaths.length === 1 && pickerPaths[0] === "/photos", "reconnecting needed a second click or forgot the folder");
     assert(drawing.getCurrentPage().getImages()[0]?.getDataUrl() === photoData[0], "reconnecting did not add the selected photo");
+    assert(!document.querySelector(".link-status").classList.contains("link-status--unlinked") &&
+        document.querySelector(".link-status").textContent === "\\photos\\1.png" && localStorage.getItem("draw:photo-last-name") === null,
+        "a new link did not replace the last photo name");
 
     // A delayed next-photo read must not insert its photo into a drawing opened meanwhile.
     await delay(0);

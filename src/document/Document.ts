@@ -94,7 +94,8 @@ export class Document {
             image.getY(),
             image.getWidth(),
             image.getHeight(),
-            image.getId()
+            image.getId(),
+            image.getFit()
         );
 
     }
@@ -122,7 +123,8 @@ export class Document {
                 x: image.getX(),
                 y: image.getY(),
                 width: image.getWidth(),
-                height: image.getHeight()
+                height: image.getHeight(),
+                fit: image.getFit()
             })),
             ...snapshot.strokes.map((stroke) => ({
                 type: "stroke",
