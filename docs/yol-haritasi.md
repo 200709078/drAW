@@ -78,6 +78,24 @@ yönde altta olduğu için yön kilidi yok.
   açılışta çağrılmıyor; son klasör hatırlanıyor, yeniden bağlama kullanıcıyla.
 - Bağlı butonun ipucunda klasör adı (şu an yalnız "Klasör Bağını Kopar").
 - Tutucu silinerek bağ koptuğunda kısa bilgi notu (şu an sessiz).
+- **Fotoğrafı kenarlardan kırpma (2026-12-21, kullanıcı isteği; denemede, yayımlanmadı).** Kullanıcı: "fotoğraf tutucunun
+  kenar orta noktalarından tutarak fotoğrafın kenarlarından istediğim kadar kısmının gözükmemesini istiyorum … fotoğraf
+  yeniden boyutlanmayacak alttan istediğim kadar kısmı kırpılacak … alt orta tutamacı aşağı doğru kaydırdığımda daha önce
+  gözükmeyen kısım tekrar gözükecek … köşe tutamaçlar da yine aynı görevlerini yapmaya devam edecekler." Ör. altındaki
+  şıklar gizlenir, sonra açılır.
+  - Çerçeve fotoğrafa bakan bir pencere: kenar ortasındaki tutamaçlar fotoğrafı küçültmeden o kenardan gizler (kırpar);
+    geri çekince gizlenen kısım yeniden görünür. Kırpılan kısım silinmez; pencere fotoğrafın kendi çerçevesinden dışarı
+    açılmaz (tutamaç orada durur, fotoğraf gerilmez). Köşe tutamaçları eskisi gibi orantılı boyutlandırır, kırpma oranı
+    korunur. Geniş fotoğrafın üstündeki/altındaki boşluk önce kapanır, sonra fotoğraf kırpılır.
+  - Kırpma çizimle kaydedilir (isteğe bağlı alan; eski çizimler aynen açılır), önizlemede de görünür, Geri al/Yinele ile
+    geri alınır; seçim, dokunma ve silgi görünen kısma göre çalışır.
+  - **Kararlar (kullanıcı, 2026-12-21: "önerilerin gibi olsun"):** (1) Sonraki fotoğraf hep tam gelir. (2) Önceki bir
+    fotoğrafa dönünce o fotoğrafın kırpması hatırlanır (uygulama açık kaldıkça, dosya adına göre). (3) Önceki/Sonraki
+    düğmeleri kırpmada yerinde kalır, yalnız köşeden boyutlandırınca kayar; sonraki fotoğraf kırpılmamış boyu alır.
+    (4) Bütün resimlerde (Ekran Alıntısı dahil); resimle birlikte çizgi ya da metin de seçiliyse (ya da birden çok resim)
+    kenar tutamaçları bugünkü gibi boyutlandırır. (5) En az görünür boy 20 px; sürüklerken gizlenen kısım soluk görünür.
+  - Kullanıcı: değişiklik şimdiki duruma geri alınabilsin; hiçbir yerde yayımlanmasın, yalnız yeni .deb masaüstüne;
+    tahtada sorunsuz kullanınca kullanıcı her yerde yayımlar. İş yerel `fotograf-kirpma` dalında (`main` 0.0.11'de kaldı).
 - **Fotoğraf çerçevesinin yüksekliği sabit kalsın (2026-12-06, kullanıcı isteği). Yapıldı (0.0.11, 2026-12-13).** Kullanıcı:
   "klasör bağlamada eklenen fotoğraf çerçevesinde yükseklik değişmesin ki sonraki önceki butonu hep aynı yerinde
   kalsın." Bugün: fotoğraf ekran yüksekliğinin yarısı boyunda eklenir, en-boy oranı korunur ve ekrandan geniş
