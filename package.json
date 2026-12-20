@@ -4,7 +4,7 @@
   "desktopName": "drAW",
   "homepage": "https://www.madematik.com",
   "private": true,
-  "version": "0.0.11",
+  "version": "0.0.12-kirpma.1",
   "type": "module",
   "main": "electron/main.ts",
   "description": "drAW — Etkileşimli tahta ve çizim uygulaması",

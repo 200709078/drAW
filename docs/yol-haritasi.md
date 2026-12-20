@@ -102,8 +102,9 @@ yönde altta olduğu için yön kilidi yok.
     kırpmaları klasör + dosya adına göre hatırlar, sonraki fotoğraf tam ve kırpılmamış boyda gelir. Denendi: tip
     denetimi, `npm test` (Node 302, Playwright 9; yeni `tests/image-crop.test.cjs`, `selection-switch` ve
     `photo-autosave`'a kırpma testleri, gerçek fareyle `tests/crop-ui.html`). Tek resimde kenarla germe artık yok
-    (bilerek; birden çok nesnede sürüyor). Deneme paketi: sürüm `0.0.11-kirpma.1` (yalnız dalda; `main`'e alınırken
-    gerçek sürüm numarası verilir), `.deb` masaüstünde. Bekleyen: kullanıcının tahtada denemesi.
+    (bilerek; birden çok nesnede sürüyor). Deneme paketi: sürüm `0.0.12-kirpma.1` (Debian'da `0.0.12~kirpma.1`: tahtadaki 0.0.11'in üstüne
+    güncelleme olarak kurulur, gerçek 0.0.12 de bunun üstüne; yalnız dalda, `main`'e alınırken gerçek sürüm numarası
+    verilir), `~/Masaüstü/drAW_0.0.12-kirpma.1_amd64.deb`. Bekleyen: kullanıcının tahtada denemesi.
     **Geri almak:** `git switch main` (dal silinmek istenirse `git branch -D fotograf-kirpma`); tahtaya 0.0.11 .deb'i
     (`~/Masaüstü/DEBLER/drAW_0.0.11_amd64.deb`) yeniden kurulur. Beğenilirse: dal `main`'e alınır, deneme sürüm
     numarası geri çevrilip `npm version patch` ile yayımlanır.
