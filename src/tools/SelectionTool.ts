@@ -1,7 +1,7 @@
 import { Document } from "../document/Document";
 import { Point } from "../document/Point";
 import { Stroke } from "../document/Stroke";
-import { DocumentImage } from "../document/DocumentImage";
+import { DocumentImage, type ImageCrop } from "../document/DocumentImage";
 import { TextObject } from "../document/TextObject";
 import { DrawingContext } from "../models/DrawingContext";
 import { DocumentRenderer } from "../renderers/DocumentRenderer";
@@ -21,6 +21,12 @@ type SelectableObject = Stroke | DocumentImage | TextObject;
 type CornerHandle = "topLeft" | "bottomRight" | "bottomLeft";
 type EdgeHandle = "top" | "right" | "bottom" | "left";
 
+function isEdgeHandle(handle: ResizeHandle): handle is EdgeHandle {
+
+    return handle === "top" || handle === "right" || handle === "bottom" || handle === "left";
+
+}
+
 export type PhotoNavigator = {
     isLinkedHolder: (candidate: unknown) => boolean;
     canStepPhoto: (direction: 1 | -1) => boolean;
@@ -29,7 +35,7 @@ export type PhotoNavigator = {
 
 type ResizeOriginals = {
     strokes: Point[][];
-    images: Array<{ x: number; y: number; width: number; height: number }>;
+    images: Array<{ x: number; y: number; width: number; height: number; crop: ImageCrop }>;
     texts: Array<{ x: number; y: number; scale: number }>;
 };
 
@@ -37,6 +43,8 @@ const BORDER_GRAB_TOLERANCE = 8;
 const TOUCH_BORDER_GRAB_TOLERANCE = 24;
 const HANDLE_HIT_RADIUS = 10;
 const TOUCH_HANDLE_HIT_RADIUS = 28;
+// Kenardan kırpmada resmin en az görünür kalan eni/boyu (ekran pikseli).
+const MIN_CROP_VISIBLE = 20;
 const TOUCH_DRAG_THRESHOLD = 4;
 const TOUCH_SMOOTHING_FACTOR = 0.6;
 
@@ -68,6 +76,8 @@ export class SelectionTool extends Tool {
     private isSelecting: boolean;
     private isAdditiveSelection: boolean;
     private isResizing: boolean;
+    // Tek resim seçiliyken kenar tutamacı resmi boyutlandırmaz, o kenardan kırpar (kullanıcı isteği 2026-12-21).
+    private cropImage: DocumentImage | null = null;
     private activeHandle: ResizeHandle | null;
     private resizeBounds: SelectionBounds | null;
     private resizeOriginals: ResizeOriginals | null;
@@ -448,6 +458,7 @@ export class SelectionTool extends Tool {
         this.activeHandle = null;
         this.resizeBounds = null;
         this.resizeOriginals = null;
+        this.endCrop();
         this.renderer.clearSelectionBounds();
         this.history.commit();
         this.updateRendererSelection();
@@ -475,6 +486,7 @@ export class SelectionTool extends Tool {
             this.activeHandle = null;
             this.resizeBounds = null;
             this.resizeOriginals = null;
+            this.endCrop();
             this.history.commit();
 
             return;
@@ -506,6 +518,7 @@ export class SelectionTool extends Tool {
         this.activeHandle = null;
         this.resizeBounds = null;
         this.resizeOriginals = null;
+        this.endCrop();
         closeTextEditor();
         this.history.commit();
         this.clearSelection();
@@ -609,6 +622,8 @@ export class SelectionTool extends Tool {
         this.activeHandle = handle;
         this.resizeBounds = bounds;
         this.resizeOriginals = this.captureResizeOriginals();
+        this.cropImage = isEdgeHandle(handle) ? this.singleSelectedImage() : null;
+        this.renderer.setCropPreview(this.cropImage);
 
     }
 
@@ -627,7 +642,8 @@ export class SelectionTool extends Tool {
                 x: image.getX(),
                 y: image.getY(),
                 width: image.getWidth(),
-                height: image.getHeight()
+                height: image.getHeight(),
+                crop: image.getCrop()
             })),
             texts: [...this.selectedTexts].map((text) => ({
                 x: text.getX(),
@@ -646,10 +662,83 @@ export class SelectionTool extends Tool {
 
         // Tutma alanının kenarına dokunmak, nesneyi tutamacın merkezine sıçratmamalı.
         const handlePosition = getResizeHandlePosition(this.activeHandle, this.resizeBounds);
-        this.applyResize(
-            handlePosition.x + pointerX - this.startX,
-            handlePosition.y + pointerY - this.startY
-        );
+        const targetX = handlePosition.x + pointerX - this.startX;
+        const targetY = handlePosition.y + pointerY - this.startY;
+
+        if (this.cropImage !== null) {
+            this.applyCrop(this.cropImage, targetX, targetY);
+        } else {
+            this.applyResize(targetX, targetY);
+        }
+
+    }
+
+    /**
+     * Kenar tutamacı tek resmi kırpar: çerçeve ve fotoğrafın ölçeği yerinde kalır, yalnız o kenarın gizlenen payı
+     * değişir. Pencere çerçevenin dışına açılmaz (tutamaç orada durur) ve resim en az MIN_CROP_VISIBLE kalır.
+     */
+    private applyCrop(image: DocumentImage, pointerX: number, pointerY: number): void {
+
+        if (this.activeHandle === null || this.resizeOriginals === null) {
+            return;
+        }
+
+        const original = this.resizeOriginals.images[0];
+        const crop = { ...original.crop };
+        const minimum = MIN_CROP_VISIBLE / this.drawingContext.getViewport().getScale();
+        const left = original.x;
+        const top = original.y;
+        const right = original.x + original.width;
+        const bottom = original.y + original.height;
+        const visibleLeft = left + original.width * crop.left;
+        const visibleTop = top + original.height * crop.top;
+        const visibleRight = right - original.width * crop.right;
+        const visibleBottom = bottom - original.height * crop.bottom;
+        // Zaten en küçükten dar bir resim daha fazla kırpılmaz ama geri açılabilir.
+        const minWidth = Math.min(minimum, visibleRight - visibleLeft);
+        const minHeight = Math.min(minimum, visibleBottom - visibleTop);
+        const clamp = (value: number, min: number, max: number): number => Math.max(min, Math.min(value, max));
+
+        switch (this.activeHandle) {
+            case "top":
+                crop.top = (clamp(pointerY, top, visibleBottom - minHeight) - top) / original.height;
+                break;
+            case "bottom":
+                crop.bottom = (bottom - clamp(pointerY, visibleTop + minHeight, bottom)) / original.height;
+                break;
+            case "left":
+                crop.left = (clamp(pointerX, left, visibleRight - minWidth) - left) / original.width;
+                break;
+            case "right":
+                crop.right = (right - clamp(pointerX, visibleLeft + minWidth, right)) / original.width;
+                break;
+            default:
+                return;
+        }
+
+        image.setCrop(crop);
+        this.renderer.render();
+        this.updateDeleteButton();
+
+    }
+
+    private singleSelectedImage(): DocumentImage | null {
+
+        return this.selectedImages.size === 1 && this.selectedStrokes.size === 0 && this.selectedTexts.size === 0
+            ? [...this.selectedImages][0]
+            : null;
+
+    }
+
+    private endCrop(): void {
+
+        if (this.cropImage === null) {
+            return;
+        }
+
+        this.cropImage = null;
+        this.renderer.setCropPreview(null);
+        this.renderer.render();
 
     }
 
@@ -991,8 +1080,10 @@ export class SelectionTool extends Tool {
         maxY: number
     ): boolean {
 
-        return image.getX() + image.getWidth() >= minX && image.getX() <= maxX &&
-            image.getY() + image.getHeight() >= minY && image.getY() <= maxY;
+        const visible = image.getVisibleRect();
+
+        return visible.x + visible.width >= minX && visible.x <= maxX &&
+            visible.y + visible.height >= minY && visible.y <= maxY;
 
     }
 
@@ -1013,8 +1104,7 @@ export class SelectionTool extends Tool {
 
     private isImageHit(image: DocumentImage, x: number, y: number): boolean {
 
-        return x >= image.getX() && x <= image.getX() + image.getWidth() &&
-            y >= image.getY() && y <= image.getY() + image.getHeight();
+        return image.hitTest(x, y);
 
     }
 
@@ -1255,13 +1345,16 @@ export class SelectionTool extends Tool {
             );
         }
 
-        const midY = (bounds.minY + bounds.maxY) / 2;
-        this.prevPhotoButton.style.left = `${viewport.worldToScreenX(bounds.minX + 40)}px`;
+        // Düğmeler çerçeveye göre durur, görünen kısma göre değil: kenardan kırpınca yerlerinden kaymazlar; köşeden
+        // boyutlandırınca çerçeveyle birlikte kayarlar (kullanıcı kararı 2026-12-21).
+        const frameLeft = singleImage.getX();
+        const midY = singleImage.getY() + singleImage.getHeight() / 2;
+        this.prevPhotoButton.style.left = `${viewport.worldToScreenX(frameLeft + 40)}px`;
         this.prevPhotoButton.style.top = `${viewport.worldToScreenY(midY - 26) + getTitlebarOffset()}px`;
         this.prevPhotoButton.hidden = false;
         this.prevPhotoButton.disabled = this.photoNavigator?.canStepPhoto(-1) !== true;
 
-        this.nextPhotoButton.style.left = `${viewport.worldToScreenX(bounds.minX + 40)}px`;
+        this.nextPhotoButton.style.left = `${viewport.worldToScreenX(frameLeft + 40)}px`;
         this.nextPhotoButton.style.top = `${viewport.worldToScreenY(midY + 26) + getTitlebarOffset()}px`;
         this.nextPhotoButton.hidden = false;
         this.nextPhotoButton.disabled = this.photoNavigator?.canStepPhoto(1) !== true;

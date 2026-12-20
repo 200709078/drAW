@@ -96,6 +96,17 @@ yönde altta olduğu için yön kilidi yok.
     kenar tutamaçları bugünkü gibi boyutlandırır. (5) En az görünür boy 20 px; sürüklerken gizlenen kısım soluk görünür.
   - Kullanıcı: değişiklik şimdiki duruma geri alınabilsin; hiçbir yerde yayımlanmasın, yalnız yeni .deb masaüstüne;
     tahtada sorunsuz kullanınca kullanıcı her yerde yayımlar. İş yerel `fotograf-kirpma` dalında (`main` 0.0.11'de kaldı).
+  - **Kodlandı (2026-12-21, `fotograf-kirpma` dalı, GitHub'a gönderilmedi):** `DocumentImage` çerçevesini korur, üstüne
+    `crop` payları; çizim `getVisibleRect()`'e kırpılır (`renderers/drawDocumentImage.ts`, önizleme de); seçim, dokunma ve
+    silgiler görünen kısma bakar; `SelectionTool` tek resimde kenar tutamacını kırpmaya çevirir; `LinkedPhotoManager`
+    kırpmaları klasör + dosya adına göre hatırlar, sonraki fotoğraf tam ve kırpılmamış boyda gelir. Denendi: tip
+    denetimi, `npm test` (Node 302, Playwright 9; yeni `tests/image-crop.test.cjs`, `selection-switch` ve
+    `photo-autosave`'a kırpma testleri, gerçek fareyle `tests/crop-ui.html`). Tek resimde kenarla germe artık yok
+    (bilerek; birden çok nesnede sürüyor). Deneme paketi: sürüm `0.0.11-kirpma.1` (yalnız dalda; `main`'e alınırken
+    gerçek sürüm numarası verilir), `.deb` masaüstünde. Bekleyen: kullanıcının tahtada denemesi.
+    **Geri almak:** `git switch main` (dal silinmek istenirse `git branch -D fotograf-kirpma`); tahtaya 0.0.11 .deb'i
+    (`~/Masaüstü/DEBLER/drAW_0.0.11_amd64.deb`) yeniden kurulur. Beğenilirse: dal `main`'e alınır, deneme sürüm
+    numarası geri çevrilip `npm version patch` ile yayımlanır.
 - **Fotoğraf çerçevesinin yüksekliği sabit kalsın (2026-12-06, kullanıcı isteği). Yapıldı (0.0.11, 2026-12-13).** Kullanıcı:
   "klasör bağlamada eklenen fotoğraf çerçevesinde yükseklik değişmesin ki sonraki önceki butonu hep aynı yerinde
   kalsın." Bugün: fotoğraf ekran yüksekliğinin yarısı boyunda eklenir, en-boy oranı korunur ve ekrandan geniş

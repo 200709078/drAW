@@ -1,6 +1,6 @@
 import { Stroke } from "../document/Stroke";
 import { Point } from "../document/Point";
-import { DocumentImage } from "../document/DocumentImage";
+import { DocumentImage, NO_CROP, type ImageCrop } from "../document/DocumentImage";
 import { TextObject } from "../document/TextObject";
 import type { DocumentSnapshot } from "../document/Document";
 import { StorageError } from "../storage/StorageError";
@@ -33,7 +33,9 @@ export class DocumentStateSerializer {
                 width: image.getWidth(),
                 height: image.getHeight(),
                 // İsteğe bağlı alan: yalnız sığdırılan resimde yazılır, eski kayıtlar aynen okunur.
-                ...(image.getFit() === "contain" ? { fit: "contain" } : {})
+                ...(image.getFit() === "contain" ? { fit: "contain" } : {}),
+                // Kırpma da isteğe bağlı: yalnız kırpılmış resimde yazılır.
+                ...(image.isCropped() ? { crop: image.getCrop() } : {})
             })),
             texts: snapshot.texts.map((text) => ({
                 text: text.getText(),
@@ -104,8 +106,23 @@ export class DocumentStateSerializer {
             serialized.width as number,
             serialized.height as number,
             undefined,
-            serialized.fit === "contain" ? "contain" : "fill"
+            serialized.fit === "contain" ? "contain" : "fill",
+            this.deserializeCrop(serialized.crop)
         );
+
+    }
+
+    private deserializeCrop(value: unknown): ImageCrop {
+
+        if (typeof value !== "object" || value === null) {
+            return NO_CROP;
+        }
+
+        const crop = value as Record<string, unknown>;
+        const read = (side: unknown): number => typeof side === "number" && Number.isFinite(side) ? side : 0;
+
+        return { top: read(crop.top), right: read(crop.right), bottom: read(crop.bottom), left: read(crop.left) };
+
 
     }
 

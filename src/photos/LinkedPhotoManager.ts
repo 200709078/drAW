@@ -1,5 +1,5 @@
 import { Document } from "../document/Document";
-import { DocumentImage } from "../document/DocumentImage";
+import { DocumentImage, NO_CROP, type ImageCrop } from "../document/DocumentImage";
 import { DocumentRenderer } from "../renderers/DocumentRenderer";
 import type { HistoryManager } from "../core/HistoryManager";
 import type { SelectionTool } from "../tools/SelectionTool";
@@ -59,6 +59,9 @@ export class LinkedPhotoManager {
     private lastFolderPath: string | undefined;
     private fileName: string | null;
     private holder: DocumentImage | null;
+    // Kenardan kırpılmış fotoğrafların kırpması, klasör + dosya adına göre (uygulama açık kaldıkça). Önceki bir
+    // fotoğrafa dönünce kırpması geri gelir; ilk kez gelen fotoğraf tam görünür (kullanıcı kararı 2026-12-21).
+    private readonly crops = new Map<string, ImageCrop>();
     // Tutucu bu oturumda hiç eklendiyse true; geri yüklenen bağda false başlar.
     private holderEverAdded: boolean;
     // Tutucunun bulunduğu kayıt. Başka kayıt açıkken tutucu "ayrık"tır: bağ sürer,
@@ -432,6 +435,7 @@ export class LinkedPhotoManager {
             return;
         }
 
+        this.rememberCrop();
         this.fileName = prepared.fileName;
         this.writeStoredLink();
         if (this.toolManager !== null && this.selectionTool !== null) {
@@ -586,6 +590,7 @@ export class LinkedPhotoManager {
                 return;
             }
 
+            this.rememberCrop();
             this.fileName = targetName;
             this.writeStoredLink();
             this.replaceHolder(photo);
@@ -609,7 +614,8 @@ export class LinkedPhotoManager {
             size.width,
             size.height,
             undefined,
-            "contain"
+            "contain",
+            this.rememberedCrop()
         );
 
         // Fotoğraf değişimi geçmişe yazılmaz (karar B).
@@ -648,7 +654,8 @@ export class LinkedPhotoManager {
             size.width,
             size.height,
             previous.getId(),
-            "contain"
+            "contain",
+            this.rememberedCrop()
         );
 
         const page = this.drawingDocument.getCurrentPage();
@@ -677,6 +684,37 @@ export class LinkedPhotoManager {
         const size = { width: Math.min(height * aspect, maxWidth), height };
 
         return size;
+
+    }
+
+    private cropKey(): string | null {
+
+        return this.folderPath !== null && this.fileName !== null ? `${this.folderPath}\n${this.fileName}` : null;
+
+    }
+
+    /** Şimdiki fotoğraftan ayrılmadan önce kırpmasını sakla (kırpılmamışsa eski kaydı sil). */
+    private rememberCrop(): void {
+
+        const key = this.cropKey();
+
+        if (key === null || this.holder === null) {
+            return;
+        }
+
+        if (this.holder.isCropped()) {
+            this.crops.set(key, this.holder.getCrop());
+        } else {
+            this.crops.delete(key);
+        }
+
+    }
+
+    private rememberedCrop(): ImageCrop {
+
+        const key = this.cropKey();
+
+        return (key !== null ? this.crops.get(key) : undefined) ?? NO_CROP;
 
     }
 
@@ -711,7 +749,8 @@ export class LinkedPhotoManager {
             restored.getHeight() * aspect,
             restored.getHeight(),
             holder.getId(),
-            holder.getFit()
+            holder.getFit(),
+            restored.getCrop()
         );
         page.setImages(page.getImages().map((image) => image === restored ? current : image));
         this.holder = current;

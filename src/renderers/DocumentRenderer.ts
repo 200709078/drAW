@@ -4,6 +4,7 @@ import { DocumentImage } from "../document/DocumentImage";
 import { TextObject, TEXT_FONT_FAMILY, TEXT_LINE_HEIGHT } from "../document/TextObject";
 import { DrawingContext } from "../models/DrawingContext";
 import { StrokeRenderer } from "./StrokeRenderer";
+import { drawDocumentImage } from "./drawDocumentImage";
 import { ALL_RESIZE_HANDLES, getResizeHandlePosition, type SelectionBounds } from "./ResizeHandle";
 import type { LineProfile } from "../platform/DeviceProfile";
 
@@ -17,6 +18,8 @@ export class DocumentRenderer {
     private readonly lineProfile: LineProfile;
     private selectedStrokes: Set<Stroke>;
     private selectedImages: Set<DocumentImage>;
+    // Kenardan kırpılmakta olan resim: gizlenen kısmı soluk çizilir.
+    private cropPreview: DocumentImage | null = null;
     private selectedTexts: Set<TextObject>;
 private selectionBounds: { startX: number; startY: number; endX: number; endY: number } | null;
     private readonly loadedImages: Map<string, HTMLImageElement>;
@@ -111,6 +114,12 @@ this.selectedTexts = new Set();
 
     }
 
+    public setCropPreview(image: DocumentImage | null): void {
+
+        this.cropPreview = image;
+
+    }
+
     public setSelectedImages(images: readonly DocumentImage[]): void {
 
         this.selectedImages = new Set(images);
@@ -172,10 +181,11 @@ this.selectedTexts = new Set();
         }
 
         for (const image of this.selectedImages) {
-            minX = Math.min(minX, image.getX());
-            minY = Math.min(minY, image.getY());
-            maxX = Math.max(maxX, image.getX() + image.getWidth());
-            maxY = Math.max(maxY, image.getY() + image.getHeight());
+            const visible = image.getVisibleRect();
+            minX = Math.min(minX, visible.x);
+            minY = Math.min(minY, visible.y);
+            maxX = Math.max(maxX, visible.x + visible.width);
+            maxY = Math.max(maxY, visible.y + visible.height);
         }
 
         for (const text of this.selectedTexts) {
@@ -348,8 +358,7 @@ this.selectedTexts = new Set();
             return;
         }
 
-        const rect = documentImage.drawRect(image.naturalWidth, image.naturalHeight);
-        this.drawingContext.getContext().drawImage(image, rect.x, rect.y, rect.width, rect.height);
+        drawDocumentImage(this.drawingContext.getContext(), image, documentImage, documentImage === this.cropPreview);
 
     }
 
@@ -362,11 +371,12 @@ this.selectedTexts = new Set();
         context.strokeStyle = "#2563eb";
         context.lineWidth = 2 * unit;
         context.setLineDash([6 * unit, 6 * unit]);
+        const visible = documentImage.getVisibleRect();
         context.strokeRect(
-            documentImage.getX() - 3 * unit,
-            documentImage.getY() - 3 * unit,
-            documentImage.getWidth() + 6 * unit,
-            documentImage.getHeight() + 6 * unit
+            visible.x - 3 * unit,
+            visible.y - 3 * unit,
+            visible.width + 6 * unit,
+            visible.height + 6 * unit
         );
         context.restore();
 

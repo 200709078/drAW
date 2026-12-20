@@ -1,5 +1,6 @@
 import { DocumentStateSerializer } from "./DocumentStateSerializer";
 import { StrokeRenderer } from "../renderers/StrokeRenderer";
+import { drawDocumentImage } from "../renderers/drawDocumentImage";
 import { DrawingContext } from "../models/DrawingContext";
 import { TextObject, TEXT_FONT_FAMILY, TEXT_LINE_HEIGHT } from "../document/TextObject";
 import type { ThumbnailData } from "../storage/DrawingDocument";
@@ -57,8 +58,7 @@ export class ThumbnailGenerator {
                 continue;
             }
 
-            const rect = image.drawRect(element.naturalWidth, element.naturalHeight);
-            context.drawImage(element, rect.x, rect.y, rect.width, rect.height);
+            drawDocumentImage(context, element, image);
         }
 
         const drawingContext = new DrawingContext(canvas, context);

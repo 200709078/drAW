@@ -1207,3 +1207,52 @@ test("a photo the user resized keeps the user's height for the next photos, with
     assert.equal(third.getHeight(), 300);
     assert.equal(containRect(third, 4000, 500).height, 156);
 });
+
+// Kenardan kırpma (kullanıcı kararı 2026-12-21): sonraki fotoğraf tam gelir ve kırpılmamış çerçeve boyunu alır; önceki bir
+// fotoğrafa dönünce kırpması geri gelir (uygulama açık kaldıkça, dosya adına göre).
+test("a cropped linked photo: the next one arrives uncropped with the frame height, going back restores the crop", async (t) => {
+    const f = fixture(t);
+    await f.photos.toggle();
+    const first = f.document.getCurrentPage().getImages()[0];
+    const frame = [first.getX(), first.getY(), first.getWidth(), first.getHeight()];
+    first.setCrop({ top: 0, right: 0, bottom: 0.4, left: 0.1 });
+
+    await f.step(1);
+    const second = f.document.getCurrentPage().getImages()[0];
+    assert.equal(f.linkedName(), "2.png");
+    assert.equal(second.isCropped(), false, "a new photo must arrive whole");
+    assert.deepEqual([second.getX(), second.getY(), second.getWidth(), second.getHeight()], frame,
+        "the next photo must take the uncropped frame, not the visible part");
+    assert.equal(second.getFit(), "contain");
+
+    await f.step(-1);
+    const back = f.document.getCurrentPage().getImages()[0];
+    assert.equal(f.linkedName(), "1.png");
+    assert.deepEqual(back.getCrop(), { top: 0, right: 0, bottom: 0.4, left: 0.1 });
+
+    back.setCrop({ top: 0, right: 0, bottom: 0, left: 0 });
+    await f.step(1);
+    await f.step(-1);
+    assert.equal(f.document.getCurrentPage().getImages()[0].isCropped(), false, "an uncropped photo stays uncropped");
+});
+
+test("the crop of a linked photo survives undo of its geometry and is saved with the drawing", async (t) => {
+    const f = fixture(t);
+    await f.photos.toggle();
+    const image = f.document.getCurrentPage().getImages()[0];
+    f.history.begin();
+    image.setCrop({ top: 0.25, right: 0, bottom: 0, left: 0 });
+    f.history.commit();
+    f.history.begin();
+    image.setGeometry(40, 50, 200, 200);
+    f.history.commit();
+    f.history.undo();
+    const restored = f.document.getCurrentPage().getImages()[0];
+    assert.equal(restored.getCrop().top, 0.25);
+    assert.equal(f.photos.isLinkedHolder(restored), true);
+
+    await f.auto.saveIfNeeded();
+    const stored = f.records.get(f.auto.getActiveDocument().getId()).getCanvasState().getData().images[0];
+    assert.deepEqual(stored.crop, { top: 0.25, right: 0, bottom: 0, left: 0 });
+    assert.equal(stored.fit, "contain");
+});

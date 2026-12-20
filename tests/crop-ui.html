@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="tr">
+<head><meta charset="UTF-8"><title>Fotoğraf kırpma (gerçek arayüz)</title><link rel="stylesheet" href="/src/style.css"></head>
+<body>
+<div id="app"></div><pre id="result" style="position:fixed;right:8px;top:40px;margin:0;z-index:9">RUNNING</pre>
+<script type="module">
+// Fotoğrafı kenarlardan kırpma (2026-12-21): sahte masaüstü depolaması ve fotoğraf klasörüyle gerçek uygulama.
+// Sayfa yalnız hazırlar (`#result` READY); fareyle sürüklemeyi ve denetimleri `tests/browser.spec.ts` yapar.
+import { Application } from "/src/core/Application.ts";
+
+const records = new Map();
+window.drAWDesktop = {
+    storage: {
+        async save(record) { records.set(record.id, structuredClone(record)); return { ok: true }; },
+        async load(id) { return { ok: true, value: records.get(id) ?? null }; },
+        async list() { return { ok: true, value: [...records.values()] }; },
+        async delete(id) { records.delete(id); return { ok: true }; },
+        async rename(id, name) { records.get(id).displayName = name; return { ok: true }; }
+    },
+    onShutdownRequest() {},
+    shutdownComplete() {},
+    shutdownCancelled() {}
+};
+
+// Soru fotoğrafları: üstte soru, altta şıklar (ders senaryosu: şıklar kırpılıp sonra açılır).
+const photos = ["#1d4ed8", "#b91c1c", "#047857"].map((color, index) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 800;
+    canvas.height = 600;
+    const context = canvas.getContext("2d");
+    context.fillStyle = "#fffbeb";
+    context.fillRect(0, 0, 800, 600);
+    context.strokeStyle = color;
+    context.lineWidth = 8;
+    context.strokeRect(4, 4, 792, 592);
+    context.fillStyle = color;
+    context.font = "bold 56px sans-serif";
+    context.fillText(`Soru ${index + 1}: ${index + 7} × 3 = ?`, 60, 140);
+    context.fillStyle = "#111827";
+    context.font = "48px sans-serif";
+    context.fillText(`A) ${index * 3 + 18}    B) ${index * 3 + 21}    C) ${index * 3 + 24}`, 60, 520);
+    context.strokeStyle = "#9ca3af";
+    context.lineWidth = 3;
+    context.beginPath();
+    context.moveTo(40, 440);
+    context.lineTo(760, 440);
+    context.stroke();
+    return canvas.toDataURL("image/png");
+});
+const names = ["1.png", "2.png", "3.png"];
+window.drAWDesktop.photoFolder = {
+    async selectPhoto() { return { folderPath: "/sorular", fileName: "1.png" }; },
+    async listPhotos() { return [...names]; },
+    async readPhoto(_folder, name) { return { dataUrl: photos[names.indexOf(name)], width: 800, height: 600 }; }
+};
+
+const app = new Application();
+const managers = app.getManagers();
+window.cropUi = {
+    holder: () => managers.getDocument().getCurrentPage().getImages()[0] ?? null,
+    viewport: () => managers.getDrawingContext().getViewport(),
+    canvas: () => managers.getDrawingContext().getCanvas?.() ?? document.querySelector("canvas"),
+    history: () => managers.getHistoryManager()
+};
+document.getElementById("result").textContent = "READY";
+</script>
+</body>
+</html>

@@ -152,16 +152,17 @@ for (const pointerType of ["touch", "pen", "mouse"]) {
                 const y = handle === "corner" ? 500 : 300;
                 const send = (type, x, worldY) => f.send(type, 1,
                     f.viewport.worldToScreenX(x), f.viewport.worldToScreenY(worldY), pointerType);
+                // Köşe orantılı boyutlandırır; tek resimde kenar tutamacı kırpar: çerçeve aynı kalır, sağdan gizlenir.
                 send("pointerdown", 500, y);
-                send("pointermove", 600, handle === "corner" ? 600 : y);
-                send("pointerup", 650, handle === "corner" ? 650 : y);
+                send("pointermove", handle === "corner" ? 600 : 420, handle === "corner" ? 600 : y);
+                send("pointerup", handle === "corner" ? 650 : 350, handle === "corner" ? 650 : y);
 
-                const expected = [100, 100, 550, handle === "corner" ? 550 : 400];
-                const geometry = (image) => [image.getX(), image.getY(), image.getWidth(), image.getHeight()];
+                const expected = handle === "corner" ? [100, 100, 550, 550, 0] : [100, 100, 400, 400, 0.375];
+                const geometry = (image) => [image.getX(), image.getY(), image.getWidth(), image.getHeight(), image.getCrop().right];
                 assert.deepEqual(geometry(f.image), expected, "resize retained its preview instead of the release position");
                 assert.equal(f.canvas.captures.size, 0);
                 assert.equal(f.history.undo(), true);
-                assert.deepEqual(geometry(f.document.getCurrentPage().getImages()[0]), [100, 100, 400, 400]);
+                assert.deepEqual(geometry(f.document.getCurrentPage().getImages()[0]), [100, 100, 400, 400, 0]);
                 assert.equal(f.history.canUndo(), false, "one gesture created multiple undo entries");
                 assert.equal(f.history.redo(), true);
                 assert.deepEqual(geometry(f.document.getCurrentPage().getImages()[0]), expected);
@@ -208,4 +209,146 @@ test("cancelled touch resize keeps the visible geometry without using the cancel
     f.send("pointerdown", 2, 20, 20);
     f.send("pointerup", 2, 20, 20);
     assert.equal(f.renderer.getSelectionBounds(), null, "cancelled resize blocked the next touch gesture");
+});
+
+// Kenardan kırpma (kullanıcı isteği 2026-12-21): tek resim seçiliyken kenar ortasındaki tutamaçlar resmi küçültmeden o
+// kenardan gizler; geri çekince gizlenen kısım görünür; köşeler orantılı boyutlandırmayı sürdürür.
+
+const visibleOf = (image) => {
+    const rect = image.getVisibleRect();
+    return [rect.x, rect.y, rect.width, rect.height].map((value) => Math.round(value * 1000) / 1000);
+};
+const frameOf = (image) => [image.getX(), image.getY(), image.getWidth(), image.getHeight()];
+
+for (const [handle, start, end, expectedVisible] of [
+    ["bottom", [300, 500], [300, 380], [100, 100, 400, 280]],
+    ["top", [300, 100], [300, 160], [100, 160, 400, 340]],
+    ["left", [100, 300], [190, 300], [190, 100, 310, 400]],
+    ["right", [500, 300], [450, 300], [100, 100, 350, 400]]
+]) {
+    test(`the ${handle} edge handle crops a single image without resizing it`, (t) => {
+        const f = fixture(t);
+        f.selection.selectImage(f.image);
+        f.send("pointerdown", 1, ...start);
+        f.send("pointermove", 1, ...end);
+        f.send("pointerup", 1, ...end);
+
+        assert.deepEqual(frameOf(f.image), [100, 100, 400, 400], "the frame (photo scale) must not change");
+        assert.deepEqual(visibleOf(f.image), expectedVisible);
+        assert.deepEqual(f.renderer.getSelectionBounds(), {
+            minX: expectedVisible[0], minY: expectedVisible[1],
+            maxX: expectedVisible[0] + expectedVisible[2], maxY: expectedVisible[1] + expectedVisible[3]
+        }, "selection and handles follow the visible part");
+
+        // Aynı tutamacı geri çekmek gizlenen kısmı açar; çerçevenin dışına açılmaz, resim gerilmez.
+        f.send("pointerdown", 2, ...end);
+        f.send("pointermove", 2, ...start);
+        f.send("pointerup", 2, start[0] + (start[0] - end[0]) * 3, start[1] + (start[1] - end[1]) * 3);
+        assert.deepEqual(frameOf(f.image), [100, 100, 400, 400]);
+        assert.deepEqual(visibleOf(f.image), [100, 100, 400, 400]);
+        assert.equal(f.image.isCropped(), false);
+    });
+}
+
+test("cropping keeps a minimum visible size and stays undoable", (t) => {
+    const f = fixture(t);
+    f.selection.selectImage(f.image);
+    f.send("pointerdown", 1, 300, 500);
+    f.send("pointerup", 1, 300, 20);
+    assert.deepEqual(visibleOf(f.image), [100, 100, 400, 20]);
+    assert.equal(f.history.undo(), true);
+    assert.equal(f.document.getCurrentPage().getImages()[0].isCropped(), false);
+    assert.equal(f.history.redo(), true);
+    assert.deepEqual(visibleOf(f.document.getCurrentPage().getImages()[0]), [100, 100, 400, 20]);
+});
+
+test("the hidden part is drawn faded only while an edge is being dragged", (t) => {
+    const f = fixture(t);
+    const preview = t.mock.method(f.renderer, "setCropPreview");
+    f.selection.selectImage(f.image);
+    f.send("pointerdown", 1, 300, 500);
+    assert.equal(preview.mock.calls.at(-1).arguments[0], f.image);
+    f.send("pointermove", 1, 300, 400);
+    f.send("pointerup", 1, 300, 400);
+    assert.equal(preview.mock.calls.at(-1).arguments[0], null);
+
+    f.send("pointerdown", 2, 500, 400);
+    assert.equal(preview.mock.calls.at(-1).arguments[0], null, "a corner handle is not a crop");
+    f.send("pointerup", 2, 520, 420);
+});
+
+test("a corner handle scales a cropped image together with its crop", (t) => {
+    const f = fixture(t);
+    f.selection.selectImage(f.image);
+    f.send("pointerdown", 1, 300, 500);
+    f.send("pointerup", 1, 300, 300);
+    assert.deepEqual(visibleOf(f.image), [100, 100, 400, 200]);
+
+    // Görünen kısmın sağ alt köşesi (500, 300) 1,5 katına çekilir.
+    f.send("pointerdown", 2, 500, 300);
+    f.send("pointerup", 2, 700, 400);
+    assert.deepEqual(visibleOf(f.image), [100, 100, 600, 300]);
+    assert.deepEqual(frameOf(f.image), [100, 100, 600, 600]);
+    assert.equal(f.image.getCrop().bottom, 0.5);
+});
+
+test("taps on the hidden part of a cropped image do not select it", (t) => {
+    const f = fixture(t);
+    f.selection.selectImage(f.image);
+    f.send("pointerdown", 1, 300, 500);
+    f.send("pointerup", 1, 300, 300);
+    f.send("pointerdown", 2, 20, 20);
+    f.send("pointerup", 2, 20, 20);
+    assert.equal(f.renderer.getSelectionBounds(), null);
+
+    f.send("pointerdown", 3, 300, 420);
+    f.send("pointerup", 3, 300, 420);
+    assert.equal(f.renderer.getSelectionBounds(), null, "the hidden part is not part of the image any more");
+    f.send("pointerdown", 4, 300, 200);
+    f.send("pointerup", 4, 300, 200);
+    assert.deepEqual(f.renderer.getSelectionBounds(), { minX: 100, minY: 100, maxX: 500, maxY: 300 });
+});
+
+test("with several objects selected an edge handle still stretches them", (t) => {
+    const f = fixture(t);
+    const second = new DocumentImage("data:image/png;base64,second", 600, 100, 100, 400);
+    f.document.getCurrentPage().addImage(second);
+    f.send("pointerdown", 1, 50, 50);
+    f.send("pointermove", 1, 800, 800);
+    f.send("pointerup", 1, 800, 800);
+    assert.deepEqual(f.renderer.getSelectionBounds(), { minX: 100, minY: 100, maxX: 700, maxY: 500 });
+
+    f.send("pointerdown", 2, 700, 300);
+    f.send("pointerup", 2, 1000, 300);
+    assert.deepEqual(frameOf(f.image), [100, 100, 600, 400]);
+    assert.deepEqual(frameOf(second), [850, 100, 150, 400]);
+    assert.equal(f.image.isCropped() || second.isCropped(), false);
+});
+
+test("photo navigation buttons stay in place while the linked photo is cropped", (t) => {
+    const f = fixture(t);
+    f.selection.setPhotoNavigator({ isLinkedHolder: (candidate) => candidate === f.image, canStepPhoto: () => true, requestStepPhoto() {} });
+    const buttons = [];
+    const create = global.document.createElement;
+    global.document.createElement = () => {
+        const element = create();
+        buttons.push(element);
+        return element;
+    };
+    f.selection.selectImage(f.image);
+    const navButtons = () => buttons.filter((button) => /Fotoğraf/.test(button.title ?? ""));
+    const positions = () => navButtons().map((button) => [button.style.left, button.style.top]);
+    const before = positions();
+    assert.equal(before.length, 2);
+
+    for (const [start, end] of [[[300, 500], [300, 300]], [[300, 100], [300, 150]], [[100, 200], [200, 200]]]) {
+        f.send("pointerdown", 1, ...start);
+        f.send("pointerup", 1, ...end);
+        assert.deepEqual(positions(), before, "cropping moved the previous/next buttons");
+    }
+
+    const visible = f.image.getVisibleRect();
+    f.send("pointerdown", 2, visible.x + visible.width, visible.y + visible.height);
+    f.send("pointerup", 2, visible.x + visible.width + 100, visible.y + visible.height + 100);
+    assert.notDeepEqual(positions(), before, "a corner resize moves the buttons with the frame");
 });

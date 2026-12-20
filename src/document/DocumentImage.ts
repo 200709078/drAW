@@ -5,6 +5,17 @@
  */
 export type ImageFit = "fill" | "contain";
 
+/**
+ * Kenarlardan gizlenen pay, çerçevenin eni/boyuna oranla (0–1). Çerçeve (x, y, en, boy) fotoğrafın yerleşimini belirler;
+ * kırpma onun üstünde bir penceredir: fotoğrafı küçültmeden kenarlarını gizler (kullanıcı isteği 2026-12-21). Köşeden
+ * boyutlandırma çerçeveyi ölçekler, oranlar aynı kaldığı için kırpma da birlikte ölçeklenir.
+ */
+export type ImageCrop = { top: number; right: number; bottom: number; left: number };
+
+export const NO_CROP: Readonly<ImageCrop> = Object.freeze({ top: 0, right: 0, bottom: 0, left: 0 });
+
+export type ImageRect = { x: number; y: number; width: number; height: number };
+
 export class DocumentImage {
 
     // Oturum içi kimlik, geçmiş kopyalarında korunur; çizim dosyasına yazılmaz.
@@ -15,6 +26,7 @@ export class DocumentImage {
     private width: number;
     private height: number;
     private readonly fit: ImageFit;
+    private crop: ImageCrop;
 
     constructor(
         dataUrl: string,
@@ -23,11 +35,13 @@ export class DocumentImage {
         width: number,
         height: number,
         id: symbol = Symbol("image"),
-        fit: ImageFit = "fill"
+        fit: ImageFit = "fill",
+        crop: Readonly<ImageCrop> = NO_CROP
     ) {
 
         this.id = id;
         this.fit = fit;
+        this.crop = { ...crop };
         this.dataUrl = dataUrl;
         this.x = x;
         this.y = y;
@@ -78,8 +92,60 @@ export class DocumentImage {
 
     }
 
+    public getCrop(): ImageCrop {
+
+        return { ...this.crop };
+
+    }
+
+    public setCrop(crop: Readonly<ImageCrop>): void {
+
+        const clamp = (value: number): number => Number.isFinite(value) ? Math.max(0, Math.min(value, 1)) : 0;
+        let top = clamp(crop.top);
+        let bottom = clamp(crop.bottom);
+        let left = clamp(crop.left);
+        let right = clamp(crop.right);
+
+        // Karşılıklı paylar çerçevenin tamamını kapatamaz.
+        if (top + bottom > 0.999) {
+            const scale = 0.999 / (top + bottom);
+            top *= scale;
+            bottom *= scale;
+        }
+
+        if (left + right > 0.999) {
+            const scale = 0.999 / (left + right);
+            left *= scale;
+            right *= scale;
+        }
+
+        this.crop = { top, right, bottom, left };
+
+    }
+
+    public isCropped(): boolean {
+
+        return this.crop.top > 0 || this.crop.right > 0 || this.crop.bottom > 0 || this.crop.left > 0;
+
+    }
+
+    /** Görünen kısım: çerçeveden kırpma payları çıkarılınca kalan dikdörtgen. Seçim, dokunma ve silgi buna bakar. */
+    public getVisibleRect(): ImageRect {
+
+        const x = this.x + this.width * this.crop.left;
+        const y = this.y + this.height * this.crop.top;
+
+        return {
+            x,
+            y,
+            width: this.width * (1 - this.crop.left - this.crop.right),
+            height: this.height * (1 - this.crop.top - this.crop.bottom)
+        };
+
+    }
+
     /** Resmin kutu içinde çizildiği dikdörtgen (doğal boyutuna göre). */
-    public drawRect(naturalWidth: number, naturalHeight: number): { x: number; y: number; width: number; height: number } {
+    public drawRect(naturalWidth: number, naturalHeight: number): ImageRect {
 
         if (this.fit === "fill" || naturalWidth <= 0 || naturalHeight <= 0 || this.width <= 0 || this.height <= 0) {
             return { x: this.x, y: this.y, width: this.width, height: this.height };
@@ -104,8 +170,10 @@ export class DocumentImage {
 
     public hitTest(x: number, y: number, padding: number = 0): boolean {
 
-        return x >= this.x - padding && x <= this.x + this.width + padding &&
-            y >= this.y - padding && y <= this.y + this.height + padding;
+        const visible = this.getVisibleRect();
+
+        return x >= visible.x - padding && x <= visible.x + visible.width + padding &&
+            y >= visible.y - padding && y <= visible.y + visible.height + padding;
 
     }
 
