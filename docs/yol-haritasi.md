@@ -108,6 +108,26 @@ yönde altta olduğu için yön kilidi yok.
     **Geri almak:** `git switch main` (dal silinmek istenirse `git branch -D fotograf-kirpma`); tahtaya 0.0.11 .deb'i
     (`~/Masaüstü/DEBLER/drAW_0.0.11_amd64.deb`) yeniden kurulur. Beğenilirse: dal `main`'e alınır, deneme sürüm
     numarası geri çevrilip `npm version patch` ile yayımlanır.
+  - **Tahta denemesi (2026-12-21, kullanıcı):** "ekran alıntısı hariç denedim. sorun yok." Ekran alıntısında kırpma
+    tahtada denenmedi (kod aynı; Node testleri her resimde çalışır).
+  - **İki ek istek (2026-12-21, tahta denemesinden sonra; kullanıcı onayladı):**
+    1. Kullanıcı: "fotoğraf tutucu üzerindeki önceki/sonraki butonları her zaman tutucunun solunda ortalı olsun."
+       Önceki/Sonraki düğmeleri görünen kısmın sol kenarında, dikeyde ortasında durur (karar 3'ün yerine). Kırpmadan
+       ilerlerken yerleri değişmez (görünen kısım çerçevedir; çerçevenin sol kenarı ve boyu her fotoğrafta aynı);
+       alttan/üstten kırpınca görünen ortaya, soldan kırpınca görünen sol kenarla kayar, sağdan kırpınca kaymaz;
+       sürüklerken anlık kayar.
+    2. Kullanıcı: "bağlantı koptuktan sonra o dosya yoluna tıklayınca eğer dosya yerinde ise o son dosyayı açabilir
+       miyiz?" … "o bağlantıya tıkladığımda son dosya yeni bir çizimde açılsa nasıl olur?" Karar: bağ kopukken sağ
+       üstteki soluk ada dokunmak (ipucu "Son fotoğrafı yeniden aç") klasörü yeniden bağlar ve o son fotoğrafı açar
+       (sonrakini değil); onay sorulmaz. Şimdiki çizim doluysa Yeni Çizim gibi kaydedilip yeni çizimde açılır; boşsa
+       (çizgi, yazı, resim yok) boş kayıt birikmesin diye o sayfaya gelir. Dosya yerinde değilse "Fotoğraf Bulunamadı"
+       uyarısı, başka değişiklik yok. Aynı oturumda kırpılmışsa kırpması geri gelir. Yalnız masaüstü uygulamasında.
+  - **Kodlandı (2026-12-21, aynı dal):** `SelectionTool.updatePhotoNavButtons` `getVisibleRect()`'e bakar;
+    `LinkedPhotoManager.reopenLastPhoto` (etiket `link-status--reopen`; tam yol yeni `draw:photo-last-file` anahtarında,
+    eski etiketlerde son bağlanan klasörden bulunur; dolu çizimde Yeni Çizim akışını `setNewDrawingRunner` ile
+    `ToolbarPanel`'den kullanır; kayıt sürerken ikinci dokunuş açılışı bozmaz). Denendi: tip denetimi, `npm test`
+    (Node testleri, gerçek fareyle iki Playwright testi: düğmelerin yeri, soluk ada dokunma). Deneme paketi
+    `0.0.12-kirpma.2` → `~/Masaüstü/drAW_0.0.12-kirpma.2_amd64.deb`; hiçbir yerde yayımlanmadı.
 - **Fotoğraf çerçevesinin yüksekliği sabit kalsın (2026-12-06, kullanıcı isteği). Yapıldı (0.0.11, 2026-12-13).** Kullanıcı:
   "klasör bağlamada eklenen fotoğraf çerçevesinde yükseklik değişmesin ki sonraki önceki butonu hep aynı yerinde
   kalsın." Bugün: fotoğraf ekran yüksekliğinin yarısı boyunda eklenir, en-boy oranı korunur ve ekrandan geniş

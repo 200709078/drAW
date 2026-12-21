@@ -27,7 +27,28 @@ else require.extensions[".ts"] = previousTsLoader;
 function fixture(t) {
     const local = new Map();
     const globals = { window: Object.getOwnPropertyDescriptor(global, "window"), document: Object.getOwnPropertyDescriptor(global, "document") };
-    global.document = { createElement: () => ({ classList: { add() {}, remove() {}, toggle() {} } }), body: { appendChild() {} } };
+    const elements = [];
+    global.document = {
+        createElement: () => {
+            const classes = new Set();
+            const listeners = {};
+            const element = {
+                classList: {
+                    add: (name) => classes.add(name),
+                    remove: (name) => classes.delete(name),
+                    contains: (name) => classes.has(name),
+                    toggle: (name, force) => ((force ?? !classes.has(name)) ? classes.add(name) : classes.delete(name))
+                },
+                addEventListener: (type, listener) => { listeners[type] = listener; },
+                setAttribute() {},
+                removeAttribute() {},
+                dispatch: (type) => listeners[type]?.({ preventDefault() {}, stopPropagation() {} })
+            };
+            elements.push(element);
+            return element;
+        },
+        body: { appendChild() {} }
+    };
     global.window = {
         innerWidth: 1280,
         innerHeight: 800,
@@ -63,6 +84,8 @@ function fixture(t) {
     });
     return {
         photos, auto, document, history, local, storage, records,
+        // Sağ üstteki bağ etiketi (LinkedPhotoManager'ın oluşturduğu ilk öğe).
+        status: elements[0],
         storedPhoto: () => records.get(auto.getActiveDocument().getId()).getCanvasState().getData().images[0].dataUrl,
         linkedName: () => JSON.parse(local.get("draw:photo-link")).fileName,
         draw() {
@@ -1255,4 +1278,164 @@ test("the crop of a linked photo survives undo of its geometry and is saved with
     const stored = f.records.get(f.auto.getActiveDocument().getId()).getCanvasState().getData().images[0];
     assert.deepEqual(stored.crop, { top: 0.25, right: 0, bottom: 0, left: 0 });
     assert.equal(stored.fit, "contain");
+});
+
+// Bağ kopunca sağ üstte soluk kalan ada dokunmak son fotoğrafı yeniden açar (kullanıcı isteği 2026-12-21): şimdiki
+// çizim boşsa ona, doluysa Yeni Çizim gibi kaydedilip açılan yeni çizime; dosya yerinde değilse yalnız uyarır.
+
+async function unlinkAtLastPhoto(f) {
+    await f.photos.toggle();
+    await f.step(1);
+    await f.step(1);
+    assert.equal(f.linkedName(), "3.png");
+    await f.photos.toggle();
+    assert.equal(f.photos.isLinked(), false);
+    assert.equal(f.status.textContent, "\\photos\\3.png (bağ yok)");
+}
+
+function newDrawingRunner(f) {
+    const runs = [];
+    f.photos.setNewDrawingRunner(async () => {
+        runs.push("run");
+        const prepared = await f.photos.prepareNewDrawing();
+        if (prepared === undefined) return;
+        await f.auto.newDrawing();
+        if (!f.photos.beginPreparedNewDrawing()) return;
+        f.document.clearCurrentPage();
+        f.history.reset();
+        f.auto.resetActiveDocument();
+        f.photos.placePreparedPhoto(prepared);
+    });
+    return runs;
+}
+
+test("tapping the faded label of a broken link reopens the last photo in an empty drawing", async (t) => {
+    const f = fixture(t);
+    const runs = newDrawingRunner(f);
+    await unlinkAtLastPhoto(f);
+    f.history.begin();
+    f.document.getCurrentPage().removeImage(f.document.getCurrentPage().getImages()[0]);
+    f.history.commit();
+    assert.equal(f.status.classList.contains("link-status--reopen"), true, "the label is tappable");
+
+    f.status.dispatch("click");
+    await new Promise(setImmediate);
+    await new Promise(setImmediate);
+
+    assert.deepEqual(runs, [], "an empty drawing is reused, no new drawing");
+    assert.equal(f.photos.isLinked(), true);
+    assert.equal(f.linkedName(), "3.png");
+    const images = f.document.getCurrentPage().getImages();
+    assert.equal(images.length, 1);
+    assert.equal(images[0].getDataUrl(), "data:image/png;base64,3.png");
+    assert.equal(f.photos.isLinkedHolder(images[0]), true);
+    assert.equal(f.photos.canStepPhoto(-1), true, "previous/next work again");
+    assert.equal(f.status.textContent, "\\photos\\3.png");
+    assert.equal(f.status.classList.contains("link-status--reopen"), false);
+    assert.equal(f.local.has("draw:photo-last-name"), false);
+    await f.step(-1);
+    assert.equal(f.linkedName(), "2.png");
+});
+
+test("reopening the last photo from a drawing with content saves it and opens a new drawing", async (t) => {
+    const f = fixture(t);
+    const runs = newDrawingRunner(f);
+    await unlinkAtLastPhoto(f);
+    f.draw();
+    await f.auto.saveIfNeeded();
+    const previousId = f.auto.getActiveDocument().getId();
+
+    await f.photos.reopenLastPhoto();
+
+    assert.deepEqual(runs, ["run"]);
+    assert.notEqual(f.auto.getActiveDocument()?.getId(), previousId, "a new drawing is active");
+    const saved = f.records.get(previousId).getCanvasState().getData();
+    assert.equal(saved.strokes.length, 1, "the previous drawing keeps its writing");
+    assert.equal(saved.images.length, 1, "and the unlinked photo");
+    const page = f.document.getCurrentPage();
+    assert.equal(page.getStrokes().length, 0);
+    assert.equal(page.getImages().length, 1);
+    assert.equal(f.photos.isLinkedHolder(page.getImages()[0]), true);
+    assert.equal(page.getImages()[0].getDataUrl(), "data:image/png;base64,3.png");
+    assert.equal(f.linkedName(), "3.png");
+    assert.equal(f.local.get("draw:photo-last-folder"), "/photos");
+    await f.auto.saveIfNeeded();
+    assert.equal(f.storedPhoto(), "data:image/png;base64,3.png");
+});
+
+test("a second tap while the new drawing is being saved does not cancel the reopening", async (t) => {
+    const f = fixture(t);
+    const runs = newDrawingRunner(f);
+    await unlinkAtLastPhoto(f);
+    f.draw();
+
+    const first = f.photos.reopenLastPhoto();
+    const second = f.photos.reopenLastPhoto();
+    await Promise.all([first, second]);
+
+    assert.deepEqual(runs, ["run"]);
+    assert.equal(f.photos.isLinked(), true);
+    assert.equal(f.document.getCurrentPage().getImages().length, 1);
+    assert.equal(f.photos.isLinkedHolder(f.document.getCurrentPage().getImages()[0]), true);
+});
+
+test("a missing last photo only shows a notice and changes nothing", async (t) => {
+    const f = fixture(t);
+    const runs = newDrawingRunner(f);
+    await unlinkAtLastPhoto(f);
+    f.draw();
+    global.window.drAWDesktop.photoFolder.readPhoto = async () => null;
+    const notices = [];
+    t.mock.method(f.photos, "showInfo", async (title) => { notices.push(title); });
+    const before = f.document.getCurrentPage().getImages().length;
+
+    await f.photos.reopenLastPhoto();
+
+    assert.deepEqual(notices, ["Fotoğraf Bulunamadı"]);
+    assert.deepEqual(runs, [], "no new drawing");
+    assert.equal(f.photos.isLinked(), false);
+    assert.equal(f.document.getCurrentPage().getImages().length, before);
+    assert.equal(f.status.textContent, "\\photos\\3.png (bağ yok)");
+    assert.equal(f.status.classList.contains("link-status--reopen"), true);
+});
+
+test("a label stored before this version is reopened through the last linked folder", async (t) => {
+    const f = fixture(t);
+    f.local.set("draw:photo-last-folder", "/photos");
+    f.local.set("draw:photo-last-name", "\\photos\\2.png");
+    const photos = new LinkedPhotoManager(f.document, { render() {} }, () => f.auto.markDirty());
+    photos.setHistoryManager(f.history);
+    photos.attachButton({ addEventListener() {}, setAttribute() {}, hidden: false });
+
+    await photos.reopenLastPhoto();
+    assert.equal(photos.isLinked(), true);
+    assert.equal(JSON.parse(f.local.get("draw:photo-link")).fileName, "2.png");
+
+    // Etiket başka bir klasörün fotoğrafını gösteriyorsa yol bilinmez: dokunulamaz, hiçbir şey açılmaz.
+    const g = fixture(t);
+    g.local.set("draw:photo-last-folder", "/photos");
+    g.local.set("draw:photo-last-name", "\\başka\\2.png");
+    const other = new LinkedPhotoManager(g.document, { render() {} }, () => g.auto.markDirty());
+    other.attachButton({ addEventListener() {}, setAttribute() {}, hidden: false });
+    await other.reopenLastPhoto();
+    assert.equal(other.isLinked(), false);
+    assert.equal(g.document.getCurrentPage().getImages().length, 0);
+});
+
+test("a photo cropped before the link broke comes back with its crop in the same session", async (t) => {
+    const f = fixture(t);
+    newDrawingRunner(f);
+    await f.photos.toggle();
+    await f.step(1);
+    await f.step(1);
+    f.document.getCurrentPage().getImages()[0].setCrop({ top: 0, right: 0, bottom: 0.25, left: 0 });
+    await f.photos.toggle();
+    f.history.begin();
+    f.document.getCurrentPage().removeImage(f.document.getCurrentPage().getImages()[0]);
+    f.history.commit();
+
+    await f.photos.reopenLastPhoto();
+    const [image] = f.document.getCurrentPage().getImages();
+    assert.equal(image.getDataUrl(), "data:image/png;base64,3.png");
+    assert.deepEqual(image.getCrop(), { top: 0, right: 0, bottom: 0.25, left: 0 });
 });

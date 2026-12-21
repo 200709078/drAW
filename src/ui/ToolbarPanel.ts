@@ -248,7 +248,7 @@ export class ToolbarPanel {
             photoLinkManager?.placePreparedPhoto(nextPhoto);
             window.dispatchEvent(new CustomEvent("newdraw:started"));
         };
-        newDrawButton.addEventListener("click", async () => {
+        const runNewDrawing = async (): Promise<void> => {
             // Fotoğraf hazırlanırken ve kayıt sürerken ikinci bir geçiş başlatma.
             if (newDrawButton.disabled) {
                 return;
@@ -261,7 +261,12 @@ export class ToolbarPanel {
             } finally {
                 newDrawButton.disabled = false;
             }
+        };
+        newDrawButton.addEventListener("click", () => {
+            void runNewDrawing();
         });
+        // Bağ kopukken soluk ada dokunulunca son fotoğraf dolu bir çizimin yerine yeni çizimde açılır.
+        photoLinkManager?.setNewDrawingRunner(runNewDrawing);
 
         // Çubuktaki sıra. Menüye geçiş sırası: önce az kullanılanlar; geri al, yinele, kalem, silgi, renk ve önceki
         // renk hiçbir zaman menüye geçmez (önceki renk hep rengin yanındadır).

@@ -11,10 +11,11 @@ npx playwright test # yalnız tarayıcı testleri
 Playwright (`playwright.config.ts`, `tests/browser.spec.ts`) Vite'ı kendisi
 `127.0.0.1:4178`'de başlatır (drAW2D/3D 4173, awPDF 4175, awDOC 4176, awCELL 4177
 kullanır). `/usr/bin/chromium` varsa onu, yoksa `npx playwright install chromium`
-ile kurulanı kullanır. Dokuz test: `storage-ui` (PC ve tahta), `guides-ui`
-(1600 ve 760 px, tahta açık/kapalı), `crop-ui` (bağlı fotoğrafı fareyle alt
-kenardan kırpma, Önceki/Sonraki, geri açma ve Geri al; sayfa yalnız hazırlar,
-sürüklemeyi ve denetimi `browser.spec.ts` yapar), metin (`text-browser.cjs`) ve alıntı
+ile kurulanı kullanır. On test: `storage-ui` (PC ve tahta), `guides-ui`
+(1600 ve 760 px, tahta açık/kapalı), `crop-ui` (iki test: bağlı fotoğrafı fareyle
+alt kenardan kırpma, Önceki/Sonraki düğmelerinin yeri, geri açma ve Geri al; bağ
+koptuktan sonra soluk ada dokunup son fotoğrafı yeni çizimde açma; sayfa yalnız
+hazırlar, sürüklemeyi ve denetimi `browser.spec.ts` yapar), metin (`text-browser.cjs`) ve alıntı
 (`quick-capture-browser.cjs`) tarayıcı testleri. Sayfalar CDP üzerinden
 `Runtime.evaluate` ile yoklanır, çünkü alan seçimi sayfasının CSP'si
 Playwright'ın `waitForFunction`'ını engeller. Sürüm iş akışı da `npm test`

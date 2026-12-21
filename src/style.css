@@ -363,6 +363,23 @@ body.has-custom-titlebar .link-status {
     font-style: italic;
 }
 
+/* Kopmuş bağın son fotoğrafı yerindeyse ada dokunmak onu yeniden açar. */
+.link-status--reopen {
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.link-status--reopen:hover,
+.link-status--reopen:focus-visible {
+    opacity: 1;
+    color: #4b5563;
+    text-decoration: underline;
+}
+
+body.board-mode .link-status--reopen {
+    padding: 8px 14px;
+}
+
 .zoom-controls__label {
     width: 68px;
     min-width: 68px;

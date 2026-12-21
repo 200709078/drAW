@@ -1345,10 +1345,12 @@ export class SelectionTool extends Tool {
             );
         }
 
-        // Düğmeler çerçeveye göre durur, görünen kısma göre değil: kenardan kırpınca yerlerinden kaymazlar; köşeden
-        // boyutlandırınca çerçeveyle birlikte kayarlar (kullanıcı kararı 2026-12-21).
-        const frameLeft = singleImage.getX();
-        const midY = singleImage.getY() + singleImage.getHeight() / 2;
+        // Düğmeler hep görünen kısmın solunda, dikeyde ortasında durur (kullanıcı isteği 2026-12-21, tahta denemesinden
+        // sonra): kırpılmamış fotoğraflarda görünen kısım çerçevedir ve çerçevenin sol kenarı, yüksekliği her fotoğrafta
+        // aynı kaldığı için düğmeler kaymaz; kenardan kırpınca görünen kısımla birlikte kayarlar.
+        const visible = singleImage.getVisibleRect();
+        const frameLeft = visible.x;
+        const midY = visible.y + visible.height / 2;
         this.prevPhotoButton.style.left = `${viewport.worldToScreenX(frameLeft + 40)}px`;
         this.prevPhotoButton.style.top = `${viewport.worldToScreenY(midY - 26) + getTitlebarOffset()}px`;
         this.prevPhotoButton.hidden = false;

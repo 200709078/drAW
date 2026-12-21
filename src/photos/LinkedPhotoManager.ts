@@ -12,6 +12,9 @@ const LAST_FOLDER_KEY = "draw:photo-last-folder";
 // Bağ kopunca son fotoğrafın adı sağ üstte soluk ve "(bağ yok)" ile kalır (kullanıcı isteği 2026-12-13): dersin son
 // sorusunda Yeni Çizim bağı koparır, ad kaybolmasın. Kapatıp açınca da görünür; yeni bir bağ kurulunca silinir.
 const LAST_PHOTO_KEY = "draw:photo-last-name";
+// Soluk adın klasör yolu ve dosya adı: ada dokununca son fotoğraf yeniden açılır (kullanıcı isteği 2026-12-21). Bu
+// anahtardan önce kopmuş bağlarda yol, son bağlanan klasörden (LAST_FOLDER_KEY) bulunur.
+const LAST_PHOTO_FILE_KEY = "draw:photo-last-file";
 const HOLDER_MARGIN = 16;
 
 type StoredLink = {
@@ -22,6 +25,8 @@ type StoredLink = {
 export type PreparedLinkedPhoto = {
     photo: LinkedPhotoData;
     fileName: string;
+    // Yalnız kopmuş bağı yeniden açarken: Yeni Çizim fotoğrafı yerleştirirken bağı bu klasörle kurar.
+    folderPath?: string;
 };
 
 const ICON_LINK = [
@@ -75,6 +80,9 @@ export class LinkedPhotoManager {
     private preparedNewDrawingRevision: number | null;
     private suppressValidation: boolean;
     private navState: { prev: boolean; next: boolean };
+    // Kopmuş bağın son fotoğrafı yeni çizimde açılacaksa Yeni Çizim akışı (ToolbarPanel) onu buradan alır.
+    private newDrawingRunner: (() => Promise<void>) | null;
+    private pendingReopen: { prepared: PreparedLinkedPhoto; revision: number } | null;
 
     constructor(
         drawingDocument: Document,
@@ -91,6 +99,20 @@ export class LinkedPhotoManager {
         this.statusElement = document.createElement("div");
         this.statusElement.className = "link-status";
         this.statusElement.hidden = true;
+        this.statusElement.addEventListener("click", (event) => {
+            if (this.statusElement.classList.contains("link-status--reopen")) {
+                event.preventDefault();
+                event.stopPropagation();
+                void this.reopenLastPhoto();
+            }
+        });
+        this.statusElement.addEventListener("keydown", (event) => {
+            if ((event.key === "Enter" || event.key === " ") &&
+                this.statusElement.classList.contains("link-status--reopen")) {
+                event.preventDefault();
+                void this.reopenLastPhoto();
+            }
+        });
         document.body.appendChild(this.statusElement);
         this.folderPath = null;
         this.lastFolderPath = undefined;
@@ -105,6 +127,15 @@ export class LinkedPhotoManager {
         this.preparedNewDrawingRevision = null;
         this.suppressValidation = false;
         this.navState = { prev: false, next: false };
+        this.newDrawingRunner = null;
+        this.pendingReopen = null;
+
+    }
+
+    /** Yeni Çizim düğmesinin işi (kaydet, temizle, fotoğrafı yerleştir); kopmuş bağı yeni çizimde açmak için. */
+    public setNewDrawingRunner(runner: () => Promise<void>): void {
+
+        this.newDrawingRunner = runner;
 
     }
 
@@ -317,6 +348,20 @@ export class LinkedPhotoManager {
     // yükleyip döndürür. null: fotoğrafsız devam et; undefined: geçiş iptal edildi.
     public async prepareNewDrawing(): Promise<PreparedLinkedPhoto | null | undefined> {
 
+        const reopen = this.pendingReopen;
+        this.pendingReopen = null;
+
+        if (reopen !== null) {
+            // Etikete dokunulduktan sonra başka bir bağ kurulduysa ya da bağ işi başladıysa geçiş iptal.
+            if (this.isLinked() || reopen.revision !== this.linkRevision) {
+                return undefined;
+            }
+
+            this.preparedNewDrawingRevision = this.linkRevision;
+
+            return reopen.prepared;
+        }
+
         // Bu oturumda tutucu kendi çizimine eklendiyse yokluğu silinme sayılır.
         if (this.holderDeleted()) {
             this.unlink();
@@ -436,6 +481,12 @@ export class LinkedPhotoManager {
         }
 
         this.rememberCrop();
+
+        if (prepared.folderPath !== undefined) {
+            this.folderPath = prepared.folderPath;
+            this.writeLastFolder(prepared.folderPath);
+        }
+
         this.fileName = prepared.fileName;
         this.writeStoredLink();
         if (this.toolManager !== null && this.selectionTool !== null) {
@@ -507,7 +558,10 @@ export class LinkedPhotoManager {
     private unlink(): void {
 
         if (this.folderPath !== null && this.fileName !== null) {
-            this.writeLastPhoto(this.photoLabel(this.folderPath, this.fileName));
+            // Son fotoğraf yeniden açılırsa aynı oturumdaki kırpması geri gelir.
+            this.rememberCrop();
+            this.writeLastPhoto(this.photoLabel(this.folderPath, this.fileName),
+                { folderPath: this.folderPath, fileName: this.fileName });
         }
 
         this.linkRevision++;
@@ -522,6 +576,92 @@ export class LinkedPhotoManager {
         this.navState = { prev: false, next: false };
         this.refreshButton();
         this.selectionTool?.refreshOverlays();
+
+    }
+
+    /**
+     * Bağ kopukken sağ üstteki soluk ada dokunulunca son fotoğrafı yeniden açar ve klasörü yeniden bağlar (kullanıcı
+     * isteği 2026-12-21). Şimdiki çizim boşsa fotoğraf ona gelir; değilse Yeni Çizim gibi çizim kaydedilir ve fotoğraf
+     * yeni çizimde açılır. Dosya yerinde değilse uyarır, hiçbir şeyi değiştirmez.
+     */
+    public async reopenLastPhoto(): Promise<void> {
+
+        if (this.busy || this.isLinked() || !this.isAvailable()) {
+            return;
+        }
+
+        const target = this.readLastPhotoTarget();
+
+        if (target === null) {
+            return;
+        }
+
+        this.busy = true;
+        const revision = ++this.linkRevision;
+        let openInNewDrawing = false;
+
+        try {
+            const photo = await this.readPhoto(target.folderPath, target.fileName);
+
+            if (revision !== this.linkRevision || this.isLinked()) {
+                return;
+            }
+
+            if (photo === null) {
+                await this.showInfo(
+                    "Fotoğraf Bulunamadı",
+                    `"${target.fileName}" yerinde değil ya da açılamadı. Klasör Bağla ile yeniden seçebilirsiniz.`
+                );
+
+                return;
+            }
+
+            if (this.newDrawingRunner !== null && !this.currentPageIsEmpty()) {
+                this.pendingReopen = {
+                    prepared: { photo, fileName: target.fileName, folderPath: target.folderPath },
+                    revision
+                };
+                openInNewDrawing = true;
+            } else {
+                await this.linkReopened(target, photo);
+            }
+
+            if (openInNewDrawing) {
+                // Kayıt sürerken etikete yeniden dokunmak ya da Klasör Bağla bu açılışı bozmasın: meşgul kalınır.
+                await this.newDrawingRunner?.();
+            }
+        } finally {
+            // Yeni Çizim başlamadıysa (ör. başka bir geçiş sürüyordu) bekleyen açılış sonrakine kalmasın.
+            this.pendingReopen = null;
+            this.busy = false;
+        }
+
+    }
+
+    /** Kopmuş bağın son fotoğrafını şimdiki (boş) çizime koyar ve klasörü yeniden bağlar. */
+    private async linkReopened(target: StoredLink, photo: LinkedPhotoData): Promise<void> {
+
+        this.folderPath = target.folderPath;
+        this.fileName = target.fileName;
+        this.writeStoredLink();
+        this.writeLastFolder(target.folderPath);
+
+        if (this.toolManager !== null && this.selectionTool !== null) {
+            this.toolManager.setTool(this.selectionTool);
+        }
+        this.addHolder(photo, true);
+
+        await this.refreshNavState();
+        this.selectionTool?.refreshOverlays();
+        this.refreshButton();
+
+    }
+
+    private currentPageIsEmpty(): boolean {
+
+        const page = this.drawingDocument.getCurrentPage();
+
+        return page.getStrokes().length === 0 && page.getImages().length === 0 && page.getTexts().length === 0;
 
     }
 
@@ -839,12 +979,15 @@ export class LinkedPhotoManager {
 
             this.statusElement.textContent = this.photoLabel(this.folderPath, this.fileName);
             this.statusElement.classList.remove("link-status--unlinked");
+            this.setReopenable(false);
             this.statusElement.hidden = false;
         } else if (lastPhoto !== null) {
             this.statusElement.textContent = `${lastPhoto} (bağ yok)`;
             this.statusElement.classList.add("link-status--unlinked");
+            this.setReopenable(this.readLastPhotoTarget() !== null);
             this.statusElement.hidden = false;
         } else {
+            this.setReopenable(false);
             this.statusElement.hidden = true;
         }
 
@@ -883,6 +1026,61 @@ export class LinkedPhotoManager {
 
     }
 
+    private setReopenable(reopenable: boolean): void {
+
+        this.statusElement.classList.toggle("link-status--reopen", reopenable);
+
+        if (reopenable) {
+            this.statusElement.title = "Son fotoğrafı yeniden aç";
+            this.statusElement.setAttribute("role", "button");
+            this.statusElement.tabIndex = 0;
+        } else {
+            this.statusElement.removeAttribute("title");
+            this.statusElement.removeAttribute("role");
+            this.statusElement.removeAttribute("tabindex");
+        }
+
+    }
+
+    /** Soluk adın gösterdiği fotoğrafın yolu; ad ile eşleşmiyorsa ya da bulunamıyorsa null. */
+    private readLastPhotoTarget(): StoredLink | null {
+
+        const label = this.readLastPhoto();
+
+        if (label === null) {
+            return null;
+        }
+
+        try {
+            const raw = window.localStorage.getItem(LAST_PHOTO_FILE_KEY);
+            const parsed: unknown = raw === null ? null : JSON.parse(raw);
+
+            if (typeof parsed === "object" && parsed !== null) {
+                const record = parsed as Record<string, unknown>;
+
+                if (typeof record.folderPath === "string" && typeof record.fileName === "string" &&
+                    this.photoLabel(record.folderPath, record.fileName) === label) {
+                    return { folderPath: record.folderPath, fileName: record.fileName };
+                }
+            }
+        } catch {
+            // Bozuk kayıt: son bağlanan klasörden bulmayı dene.
+        }
+
+        const folderPath = this.readLastFolder();
+
+        if (folderPath === undefined) {
+            return null;
+        }
+
+        const prefix = this.photoLabel(folderPath, "");
+
+        return label.startsWith(prefix) && label.length > prefix.length
+            ? { folderPath, fileName: label.slice(prefix.length) }
+            : null;
+
+    }
+
     private readLastPhoto(): string | null {
 
         try {
@@ -893,13 +1091,20 @@ export class LinkedPhotoManager {
 
     }
 
-    private writeLastPhoto(label: string | null): void {
+    private writeLastPhoto(label: string | null, target?: StoredLink): void {
 
         try {
             if (label === null) {
                 window.localStorage.removeItem(LAST_PHOTO_KEY);
+                window.localStorage.removeItem(LAST_PHOTO_FILE_KEY);
             } else {
                 window.localStorage.setItem(LAST_PHOTO_KEY, label);
+
+                if (target === undefined) {
+                    window.localStorage.removeItem(LAST_PHOTO_FILE_KEY);
+                } else {
+                    window.localStorage.setItem(LAST_PHOTO_FILE_KEY, JSON.stringify(target));
+                }
             }
         } catch {
             // Depoya yazılamazsa ad yalnız bu oturumda görünmez; bağ işleri etkilenmez.

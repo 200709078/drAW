@@ -115,13 +115,17 @@ test('bağlı fotoğraf: kenardan kırpma', async ({ page }) => {
   expect(cropped.frame).toEqual(frame);
   expect(cropped.crop.bottom).toBeCloseTo(-up / first.scale / frame.height, 2);
   expect(cropped.crop.top + cropped.crop.left + cropped.crop.right).toBe(0);
-  expect(cropped.nav).toEqual(first.nav);
+  // Düğmeler görünen kısmın solunda ortalı: alttan kırpınca yukarı kayar, soldaki konumları aynı kalır.
+  const top = (nav: (string[] | null)[], index: number) => parseFloat(nav[index]![1]);
+  expect(cropped.nav[0]![0]).toBe(first.nav[0]![0]);
+  expect(top(first.nav, 0) - top(cropped.nav, 0)).toBeCloseTo(-up / 2, 0);
 
   await page.locator('button[aria-label="Sonraki Fotoğraf"]').click();
   await expect.poll(async () => (await state()).source).not.toBe(first.source);
   const second = await state();
   expect(second.crop).toEqual({ top: 0, right: 0, bottom: 0, left: 0 });
   expect(second.frame).toEqual(frame);
+  expect(second.nav).toEqual(first.nav);
 
   await page.locator('button[aria-label="Önceki Fotoğraf"]').click();
   await expect.poll(async () => (await state()).source).toBe(first.source);
@@ -135,4 +139,35 @@ test('bağlı fotoğraf: kenardan kırpma', async ({ page }) => {
   expect(opened.frame).toEqual(frame);
   await page.keyboard.press('Control+z');
   expect((await state()).crop.bottom).toBeCloseTo(cropped.crop.bottom, 5);
+});
+
+test('kopmuş bağ: soluk ada dokununca son fotoğraf yeni çizimde açılır', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto('/tests/crop-ui.html');
+  await expect(page.locator('#result')).toHaveText('READY');
+  await page.locator('button[aria-label="Klasör bağla"]').click();
+  await page.waitForFunction(() => (window as any).cropUi.holder() !== null);
+  const source = () => page.evaluate(() => (window as any).cropUi.holder()?.getDataUrl().slice(-40) ?? null);
+  const firstSource = await source();
+  await page.locator('button[aria-label="Sonraki Fotoğraf"]').click();
+  await expect.poll(source).not.toBe(firstSource);
+  const lastSource = await source();
+
+  await page.locator('button[aria-label="Klasör bağını kopar"]').click();
+  const label = page.locator('.link-status');
+  await expect(label).toHaveText('\\sorular\\2.png (bağ yok)');
+  await expect(label).toHaveClass(/link-status--reopen/);
+  await expect(label).toHaveAttribute('title', 'Son fotoğrafı yeniden aç');
+  const before = await page.evaluate(() => (window as any).cropUi.state());
+
+  await label.click();
+  await expect(label).toHaveText('\\sorular\\2.png');
+  const after = await page.evaluate(() => (window as any).cropUi.state());
+  expect(after.drawingId).not.toBe(before.drawingId);
+  expect(after.images).toBe(1);
+  expect(await source()).toBe(lastSource);
+  await expect(page.locator('button[aria-label="Önceki Fotoğraf"]')).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath('son-fotograf-yeniden.png') });
+  // Önceki çizim fotoğrafıyla kayıtlı kaldı.
+  await expect.poll(() => page.evaluate((id) => (window as any).cropUi.savedImages(id), before.drawingId)).toBe(1);
 });

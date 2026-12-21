@@ -60,7 +60,12 @@ window.cropUi = {
     holder: () => managers.getDocument().getCurrentPage().getImages()[0] ?? null,
     viewport: () => managers.getDrawingContext().getViewport(),
     canvas: () => managers.getDrawingContext().getCanvas?.() ?? document.querySelector("canvas"),
-    history: () => managers.getHistoryManager()
+    history: () => managers.getHistoryManager(),
+    state: () => ({
+        drawingId: managers.getAutoSaveManager().getActiveDocument()?.getId() ?? null,
+        images: managers.getDocument().getCurrentPage().getImages().length
+    }),
+    savedImages: (id) => records.get(id)?.canvasState?.data?.images?.length ?? null
 };
 document.getElementById("result").textContent = "READY";
 </script>

@@ -325,7 +325,7 @@ test("with several objects selected an edge handle still stretches them", (t) =>
     assert.equal(f.image.isCropped() || second.isCropped(), false);
 });
 
-test("photo navigation buttons stay in place while the linked photo is cropped", (t) => {
+test("photo navigation buttons sit at the left middle of the visible part of the linked photo", (t) => {
     const f = fixture(t);
     f.selection.setPhotoNavigator({ isLinkedHolder: (candidate) => candidate === f.image, canStepPhoto: () => true, requestStepPhoto() {} });
     const buttons = [];
@@ -338,17 +338,35 @@ test("photo navigation buttons stay in place while the linked photo is cropped",
     f.selection.selectImage(f.image);
     const navButtons = () => buttons.filter((button) => /Fotoğraf/.test(button.title ?? ""));
     const positions = () => navButtons().map((button) => [button.style.left, button.style.top]);
-    const before = positions();
-    assert.equal(before.length, 2);
+    // Görünen kısmın sol kenarından 40 birim içeride, dikey ortasının 26 birim üstünde ve altında (ölçek 1, başlık yok).
+    const expected = () => {
+        const visible = f.image.getVisibleRect();
+        const midY = visible.y + visible.height / 2;
+        return [[`${visible.x + 40}px`, `${midY - 26}px`], [`${visible.x + 40}px`, `${midY + 26}px`]];
+    };
+    const uncropped = positions();
+    assert.equal(uncropped.length, 2);
+    assert.deepEqual(uncropped, [["140px", "274px"], ["140px", "326px"]], "uncropped: left middle of the frame");
 
+    // Alttan, üstten ve soldan kırpınca düğmeler görünen kısımla birlikte kayar; sağdan kırpmak onları oynatmaz.
     for (const [start, end] of [[[300, 500], [300, 300]], [[300, 100], [300, 150]], [[100, 200], [200, 200]]]) {
         f.send("pointerdown", 1, ...start);
+        f.send("pointermove", 1, ...end);
+        assert.deepEqual(positions(), expected(), "buttons follow the visible part while dragging");
         f.send("pointerup", 1, ...end);
-        assert.deepEqual(positions(), before, "cropping moved the previous/next buttons");
+        assert.deepEqual(positions(), expected());
     }
+    assert.deepEqual(positions(), [["240px", "199px"], ["240px", "251px"]]);
+    const afterLeftCrop = positions();
+    f.send("pointerdown", 1, 500, 200);
+    f.send("pointerup", 1, 450, 200);
+    assert.deepEqual(positions(), afterLeftCrop, "cropping the right edge does not move the buttons");
 
-    const visible = f.image.getVisibleRect();
-    f.send("pointerdown", 2, visible.x + visible.width, visible.y + visible.height);
-    f.send("pointerup", 2, visible.x + visible.width + 100, visible.y + visible.height + 100);
-    assert.notDeepEqual(positions(), before, "a corner resize moves the buttons with the frame");
+    // Kırpma tutamaçlarla geri açılınca düğmeler çerçevenin sol ortasına döner.
+    for (const [start, end] of [[[200, 225], [0, 225]], [[275, 150], [275, 0]], [[275, 300], [275, 700]]]) {
+        f.send("pointerdown", 1, ...start);
+        f.send("pointerup", 1, ...end);
+    }
+    assert.equal(f.image.isCropped(), true, "only the right edge is still cropped");
+    assert.deepEqual(positions(), uncropped);
 });
