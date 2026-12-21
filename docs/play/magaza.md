@@ -72,6 +72,12 @@ drAW ücretsizdir. Öneri ve sorunlar için: destek@madematik.com
 
 Play Console'da sürüm oluşturulurken `<tr-TR>` ile `</tr-TR>` arasına yazılır. En yenisi üstte.
 
+### 0.0.12
+
+<!-- not-0.0.12 -->
+Bilgisayar sürümünde (Pardus, Windows) resimler kenarlarından kırpılabiliyor: kenar ortasındaki tutamaçla bir kısmı gizlenir, geri çekince yeniden görünür. Klasörden açılan fotoğrafta Önceki/Sonraki düğmeleri görünen kısmın ortasında durur; bağ koptuğunda köşedeki son fotoğraf adına dokununca o fotoğraf yeniden açılır. Telefonda görünen bir değişiklik yok.
+<!-- /not-0.0.12 -->
+
 ### 0.0.11
 
 <!-- not-0.0.11 -->

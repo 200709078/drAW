@@ -78,7 +78,7 @@ yönde altta olduğu için yön kilidi yok.
   açılışta çağrılmıyor; son klasör hatırlanıyor, yeniden bağlama kullanıcıyla.
 - Bağlı butonun ipucunda klasör adı (şu an yalnız "Klasör Bağını Kopar").
 - Tutucu silinerek bağ koptuğunda kısa bilgi notu (şu an sessiz).
-- **Fotoğrafı kenarlardan kırpma (2026-12-21, kullanıcı isteği; denemede, yayımlanmadı).** Kullanıcı: "fotoğraf tutucunun
+- **Fotoğrafı kenarlardan kırpma (2026-12-21, kullanıcı isteği). Yapıldı (0.0.12, 2026-12-21).** Kullanıcı: "fotoğraf tutucunun
   kenar orta noktalarından tutarak fotoğrafın kenarlarından istediğim kadar kısmının gözükmemesini istiyorum … fotoğraf
   yeniden boyutlanmayacak alttan istediğim kadar kısmı kırpılacak … alt orta tutamacı aşağı doğru kaydırdığımda daha önce
   gözükmeyen kısım tekrar gözükecek … köşe tutamaçlar da yine aynı görevlerini yapmaya devam edecekler." Ör. altındaki
@@ -108,6 +108,8 @@ yönde altta olduğu için yön kilidi yok.
     **Geri almak:** `git switch main` (dal silinmek istenirse `git branch -D fotograf-kirpma`); tahtaya 0.0.11 .deb'i
     (`~/Masaüstü/DEBLER/drAW_0.0.11_amd64.deb`) yeniden kurulur. Beğenilirse: dal `main`'e alınır, deneme sürüm
     numarası geri çevrilip `npm version patch` ile yayımlanır.
+  - **Yayın (2026-12-21, kullanıcı: "pcde de tahtada süper. yayınlayabiliriz."):** dal `main`'e alındı (ileri sarma), `npm version patch`
+    deneme numarasından 0.0.12'ye geçti; GitHub, madematik.com/drAW, Projelerim SQL'i ve Play.
   - **Tahta denemesi (2026-12-21, kullanıcı):** "ekran alıntısı hariç denedim. sorun yok." Ekran alıntısında kırpma
     tahtada denenmedi (kod aynı; Node testleri her resimde çalışır).
   - **İki ek istek (2026-12-21, tahta denemesinden sonra; kullanıcı onayladı):**
@@ -127,7 +129,7 @@ yönde altta olduğu için yön kilidi yok.
     eski etiketlerde son bağlanan klasörden bulunur; dolu çizimde Yeni Çizim akışını `setNewDrawingRunner` ile
     `ToolbarPanel`'den kullanır; kayıt sürerken ikinci dokunuş açılışı bozmaz). Denendi: tip denetimi, `npm test`
     (Node testleri, gerçek fareyle iki Playwright testi: düğmelerin yeri, soluk ada dokunma). Deneme paketi
-    `0.0.12-kirpma.2` → `~/Masaüstü/drAW_0.0.12-kirpma.2_amd64.deb`; hiçbir yerde yayımlanmadı.
+    `0.0.12-kirpma.2` → `~/Masaüstü/drAW_0.0.12-kirpma.2_amd64.deb`; kullanıcı PC'de ve tahtada denedi, sorun yok.
 - **Fotoğraf çerçevesinin yüksekliği sabit kalsın (2026-12-06, kullanıcı isteği). Yapıldı (0.0.11, 2026-12-13).** Kullanıcı:
   "klasör bağlamada eklenen fotoğraf çerçevesinde yükseklik değişmesin ki sonraki önceki butonu hep aynı yerinde
   kalsın." Bugün: fotoğraf ekran yüksekliğinin yarısı boyunda eklenir, en-boy oranı korunur ve ekrandan geniş
