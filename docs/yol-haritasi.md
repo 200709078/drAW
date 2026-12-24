@@ -11,6 +11,36 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
 
 ## Kullanıcı kararı / isteği bekleyenler
 
+- **Elle çizilen şekli düzeltme (2026-12-24, kullanıcı isteği; öneri, kodlanmadı).** Kullanıcı: "drAW a otomatik şekil
+  çizme/düzeltme özelliğini nasıl ekleyebiliriz? Mesela elle çember çizdiğimde çemberi düzeltecek, üçgen çizdiğimde üçgeni
+  düzeltecek vb. kodlama yapma sadece öneride bulun."
+  - **Nasıl açılır (öneri):** kalem grubuna üçüncü seçenek "Şekil Kalemi" (Normal Kalem, Fosforlu Kalem yanında). Yalnız
+    bu kalemle çizilen çizgi bırakılınca tanınır; normal kalemle yazılan yazı ve rakamlar asla şekle dönmez. Seçenek:
+    ek olarak normal kalemde "sonunda bekle" hareketi (kalemi kaldırmadan ~0,6 sn durunca düzelir; Apple Notlar gibi);
+    tahtada yanlışlıkla tetiklenebileceği için önce tahtada denenmeli.
+  - **Tanınacaklar:** düz çizgi (yataya/dikeye/45°'ye birkaç derece yakınsa oraya oturur), çember (eksenleri yakınsa) ve
+    elips, üçgen (dik açıya yakın köşe 90°'ye oturur), dikdörtgen ve kare (eksenlere yakınsa düz durur), istenirse beşgen
+    ve altıgen. Tanınamayan çizgi olduğu gibi kalır.
+  - **Yöntem:** yapay zekâ/model yok, geometri: kapalı mı (uç noktalar yakın mı), köşe bulma (Douglas–Peucker /
+    ShortStraw), çembere en küçük kareler uydurma, her aday için sapma oranı; en iyi ve eşiği geçen seçilir. Telefon ve
+    tahtada anlık çalışır, çevrimdışı.
+  - **Sonuç:** Şekiller aracının ürettiği şekil çizgisinin aynısı (aynı renk ve kalınlık); seçme, taşıma, boyutlandırma,
+    silgi bugünkü şekiller gibi. Geri al bir kez: elle çizilmiş hâli geri gelir; bir daha: çizgi silinir.
+  - **Sonra (isteğe bağlı):** kareli zemin açıkken çember merkezini ve köşeleri kare köşelerine yapıştırma; ok tanıma.
+  - **Kullanıcı kararı bekleyenler:** açılış yolu (Şekil Kalemi / sonunda bekle / ikisi), hangi şekiller, ızgaraya yapıştırma.
+- **Koordinat eksenleri aracı (2026-12-24, kullanıcı isteği; öneri, kodlanmadı).** Kullanıcı: "drAW da bir de koordinat
+  eksenleri çizme aracı gibi bir şey daha lazım. O araç sayesinde koordinat eksenleri hazır gelecek."
+  - **Yer (öneri):** Şekiller grubuna "Koordinat Eksenleri". Tuvale dokununca o noktada başlangıçlı hazır eksen takımı
+    gelir; sürükleyerek çizilirse sürüklenen alanı doldurur.
+  - **İçerik:** okları olan x ve y eksenleri, "x", "y", "O" yazıları, birim çentikleri ve sayılar (…−2, −1, 1, 2…). Birim
+    kareli zeminin karesiyle aynı (50 birim) ve kareli zemin açıkken başlangıç kare köşesine oturur, eksenler zeminin
+    çizgileriyle çakışır. Seçenekler: dört bölge / yalnız I. bölge (fizik grafikleri için), sayılar açık/kapalı.
+  - **Nesne olarak:** tek parça seçilir, taşınır ve silinir; kenar tutamaçları eksen uzunluğunu değiştirir, sayılar ve
+    çizgi kalınlığı büyüyüp küçülmez. Bunun için çizime yeni bir nesne türü eklenir: `.drw` biçimine yeni bir alan girer,
+    eski sürümler bu nesneyi göstermez (kullanıcı verisi biçimi: onay gerekir). Seçenek: eksenleri çizgi + metinlerden
+    oluşturmak (biçim değişmez ama parçalar ayrı ayrı seçilir, boyutlandırınca sayılar bozulur; önerilmez).
+  - drAW2D'nin eksen çizimi (ok, çentik, sayı yerleşimi) görünüş için örnek alınabilir.
+  - **Kullanıcı kararı bekleyenler:** yeni nesne türü (önerilen) mi çizgi + metin mi, varsayılan bölge ve boyut, sayılar.
 - ~~**Dosya uzantısı (24 Ekim 2026):**~~ **Yapıldı (0.0.11, 2026-12-13)**, aşağıdaki "Yapıldı" notu.
 - **Avuçla silme (24 Ekim 2026, beklemede; kullanıcı 2026-12-13: "şimdilik avuçla silme beklesin"):** Silgi seçmeden avuçla silme. Plan:
   büyük temas (ör. >3 cm, `PointerEvent.width/height`) temas süresince geniş silgi
