@@ -11,7 +11,7 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
 
 ## Kullanıcı kararı / isteği bekleyenler
 
-- **Elle çizilen şekli düzeltme (2026-12-24, kullanıcı isteği; öneri, kodlanmadı).** Kullanıcı: "drAW a otomatik şekil
+- **Elle çizilen şekli düzeltme (2026-12-24, kullanıcı isteği; öneri, kodlanmadı; karar kullanıcıda, sonra verecek).** Kullanıcı: "drAW a otomatik şekil
   çizme/düzeltme özelliğini nasıl ekleyebiliriz? Mesela elle çember çizdiğimde çemberi düzeltecek, üçgen çizdiğimde üçgeni
   düzeltecek vb. kodlama yapma sadece öneride bulun."
   - **Nasıl açılır (öneri):** kalem grubuna üçüncü seçenek "Şekil Kalemi" (Normal Kalem, Fosforlu Kalem yanında). Yalnız
@@ -28,7 +28,7 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     silgi bugünkü şekiller gibi. Geri al bir kez: elle çizilmiş hâli geri gelir; bir daha: çizgi silinir.
   - **Sonra (isteğe bağlı):** kareli zemin açıkken çember merkezini ve köşeleri kare köşelerine yapıştırma; ok tanıma.
   - **Kullanıcı kararı bekleyenler:** açılış yolu (Şekil Kalemi / sonunda bekle / ikisi), hangi şekiller, ızgaraya yapıştırma.
-- **Koordinat eksenleri aracı (2026-12-24, kullanıcı isteği; öneri, kodlanmadı).** Kullanıcı: "drAW da bir de koordinat
+- **Koordinat eksenleri aracı (2026-12-24, kullanıcı isteği; öneri, kodlanmadı; karar kullanıcıda, sonra verecek).** Kullanıcı: "drAW da bir de koordinat
   eksenleri çizme aracı gibi bir şey daha lazım. O araç sayesinde koordinat eksenleri hazır gelecek."
   - **Yer (öneri):** Şekiller grubuna "Koordinat Eksenleri". Tuvale dokununca o noktada başlangıçlı hazır eksen takımı
     gelir; sürükleyerek çizilirse sürüklenen alanı doldurur.
