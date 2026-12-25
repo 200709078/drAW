@@ -975,7 +975,8 @@ body.zoom-above-toolbar .zoom-controls {
 
 .sidebar__pen-option[hidden],
 .sidebar__eraser-option[hidden],
-.sidebar__shape-option[hidden] {
+.sidebar__shape-option[hidden],
+.sidebar__guideline-option[hidden] {
     display: none;
 }
 

@@ -116,7 +116,11 @@ try {
         const rect = guidePalette.getBoundingClientRect();
         assert(rect.left >= -1 && rect.top >= -1 && rect.right <= innerWidth + 1 && rect.bottom <= innerHeight + 1,
             `${dock}: guide palette outside viewport ${JSON.stringify(rect)}`);
-        for (const option of guidePalette.querySelectorAll("button")) {
+        // The palette shows only the guides that are not selected (the trigger shows the selected one).
+        const shown = [...guidePalette.querySelectorAll("button")].filter((option) => getComputedStyle(option).display !== "none");
+        assert(shown.map((option) => option.title).join("|") === "Kareli|Yatay Çizgili|Dikey Çizgili",
+            `${dock}: with no guides selected the palette shows ${shown.map((option) => option.title).join("|")}`);
+        for (const option of shown) {
             const b = option.getBoundingClientRect();
             assert(b.width >= 44 && b.height >= 44, `${dock}: guide option too small ${b.width}x${b.height}`);
         }
@@ -133,6 +137,12 @@ try {
         assert(guidePalette.hidden && renderer.getGuideLines() === "rows", `${dock}: selecting a guide did not apply and close`);
         assert(menu.hidden, `${dock}: selecting a guide left the menu open`);
         assert(trigger().getAttribute("aria-label") === "Kılavuz Çizgileri: Yatay Çizgili", `${dock}: trigger label not updated`);
+        button.click();
+        const visibleTitles = [...guidePalette.querySelectorAll("button")]
+            .filter((option) => getComputedStyle(option).display !== "none").map((option) => option.title);
+        assert(visibleTitles.join("|") === "Çizgisiz|Kareli|Dikey Çizgili",
+            `${dock}: with rows selected the palette shows ${visibleTitles.join("|")}`);
+        document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
         checks++;
     }
 

@@ -107,7 +107,13 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     şekil düğmede, palette öteki dördü. Üç grup da gizlediği için `hideSelectedOption` ayarı kaldırıldı: `ToolGroup`
     seçili seçeneği her zaman gizler (CSS `.sidebar__shape-option[hidden]` eklendi). Denendi: `npm test` (Node 333,
     Playwright 10; `storage-ui`'de beş şeklin her biri için denetim), yerel Electron'da Çizgi ve Çember seçiliyken
-    ekran görüntüsüyle. Kullanıcı denemesi bekleniyor.
+    ekran görüntüsüyle. Kullanıcı denedi: "şekil paleti de tamam" (2026-12-25).
+  - **Kılavuz paleti de aynı (yerelde, 2026-12-25; kullanıcı: "sayfa klavuz çizgileri paleti de aynı olur mu?" / "evet
+    uygula, yerelde kalsın"):** `GuideControl` seçili kılavuzu palette gizler (CSS `.sidebar__guideline-option[hidden]`);
+    açılışta ve Yeni Çizim'de Çizgisiz seçili, palette öteki üçü. Kılavuz bir araç olmadığı için düğme her basışta
+    paleti açar (değişmedi). `guides-ui` testi uyarlandı: seçenek boyutu yalnız görünenlerde ölçülür, Çizgisiz ve
+    Yatay Çizgili seçiliyken görünen üç seçenek denetlenir. Denendi: `npm test` (Node 333, Playwright 10; 1600 ve 760 px,
+    tahta açık/kapalı), yerel Electron'da Çizgisiz ve Kareli seçiliyken ekran görüntüsüyle. Kullanıcı denemesi bekleniyor.
 - ~~**Dosya uzantısı (24 Ekim 2026):**~~ **Yapıldı (0.0.11, 2026-12-13)**, aşağıdaki "Yapıldı" notu.
 - **Avuçla silme (24 Ekim 2026, beklemede; kullanıcı 2026-12-13: "şimdilik avuçla silme beklesin"):** Silgi seçmeden avuçla silme. Plan:
   büyük temas (ör. >3 cm, `PointerEvent.width/height`) temas süresince geniş silgi

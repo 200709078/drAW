@@ -6,7 +6,8 @@ import columnsIcon from "../../assets/icons/columns.svg";
 import { copyButtonIcon, createControl, createFlyoutPanel, createIconButton, markSelected } from "./buttons";
 import type { Flyouts } from "./Flyouts";
 
-// Kılavuz çizgileri: çizgisiz, kareli, yatay ve dikey çizgili. Yeni çizimde çizgisize döner.
+// Kılavuz çizgileri: çizgisiz, kareli, yatay ve dikey çizgili. Yeni çizimde çizgisize döner. Seçili kılavuz düğmede
+// görünür; palet yalnız ötekileri gösterir (kullanıcı isteği, 2026-12-25; kalem, silgi ve şekil paletleri gibi).
 
 const OPTIONS: Array<{ type: GuideLineType; label: string; icon: string }> = [
     { type: "none", label: "Çizgisiz", icon: squareIcon },
@@ -39,6 +40,7 @@ export class GuideControl {
             selectedClass: "sidebar__guideline-option--selected",
             onSelect: () => this.select(index)
         }));
+        this.optionButtons[0].hidden = true;
         this.palette.append(...this.optionButtons);
         this.control = createControl(this.button, this.palette);
         flyouts.add(this.button, this.palette);
@@ -61,6 +63,7 @@ export class GuideControl {
         this.button.title = selected.title;
         this.button.setAttribute("aria-label", `Kılavuz Çizgileri: ${selected.title}`);
         markSelected(this.optionButtons, selected, "sidebar__guideline-option--selected");
+        for (const button of this.optionButtons) button.hidden = button === selected;
         this.flyouts.closeAll();
 
     }
