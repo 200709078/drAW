@@ -508,7 +508,13 @@ Hakkında'nın solunda tek grup, menüye Hakkında'dan hemen sonra takım olarak
 yapmaz). Genişlik: 1920 px'te çubuk 1179 px, tahta büyütmesiyle (1,2) 1414 px, ☰ çıkmıyor. `guides-ui` testi: geniş
 pencerede Hakkında'nın hemen solunda, dar pencerede menüde; menüde iki kez Yakınlaş menüyü kapatmaz, etiket bir şey
 yapmaz, sıfırla %100'e döner. Denendi: `npm test` (Node 333, Playwright 10), yerel Electron'da gerçek fareyle
-Yakınlaş/Sıfırla. Kullanıcı denemesi bekleniyor.
+Yakınlaş/Sıfırla. Kullanıcı denedi: "sorun yok" (2026-12-25).
+- **Menüde alt alta (yerelde, 2026-12-25; kullanıcı: "☰ menüsü içinde zoom butonları alt alta olsa olmaz mı? - Uzaklaştır /
+  % 100 Sıfırla / + Yakınlaştır / i Hakkında şeklinde."):** menüde üç ayrı satır (düğme + yazı), hemen altında Hakkında;
+  yazıya dokunmak düğmeye basmaktır, menü açık kalır. Çubukta görünüş değişmedi. Düğme adları "Uzaklaştır" /
+  "Yakınlaştır" oldu ("Uzaklaş" / "Yakınlaş" idi). `guides-ui`: satır sırası ve alt alta durma, Hakkında altta, yazıyla
+  yakınlaştırma ve sıfırlama. Denendi: `npm test` (Node 333, Playwright 10), 760 px, 390 px ve tahta 1000 px menü ekran
+  görüntüleri. Kullanıcı denemesi bekleniyor.
 
 Kullanıcı: "Hakkında yardım gibi ayrı pencerede açılsa nasıl olur?" → "tamam öyle yapalım. Diğer kardeşlere de bunu not et
 (özellikle hakkında kısmı hepsinde olmalı)." Aile kuralı: drAW, drAW2D, drAW3D, awPDF ve awCELL'in **hepsinde** Hakkında olur.

@@ -126,17 +126,23 @@ try {
             menuButton.click();
             assert(!menu.hidden && menuButton.getAttribute("aria-label") === "Menüyü Kapat", "☰ did not open the menu");
             assert(menuButton.title === "Menüyü Kapat", "✕ has the wrong tooltip");
-            // Menüde yakınlaştırınca menü açık kalır (art arda basılabilir); etikete dokunmak bir şey yapmaz.
-            const zoomIn = menu.querySelector('button[aria-label="Yakınlaş"]');
+            // Menüde yakınlaştırma alt alta üç satır: Uzaklaştır, Sıfırla, Yakınlaştır; hemen ardından Hakkında.
+            // Basınca menü açık kalır (art arda basılabilir); satır yazısına dokunmak düğmeye basmaktır.
+            const zoomRows = [...menu.querySelectorAll(".sidebar__zoom-row")];
+            const rowText = (row) => row.querySelector(".sidebar__zoom-text").textContent;
+            assert(zoomRows.map(rowText).join("|") === "Uzaklaştır|Sıfırla|Yakınlaştır", "menu: zoom rows are not Uzaklaştır, Sıfırla, Yakınlaştır");
+            const tops = zoomRows.map((row) => row.getBoundingClientRect().top);
+            assert(tops[0] < tops[1] && tops[1] < tops[2], `menu: zoom rows are not stacked ${tops.join(",")}`);
+            const aboutTop = menu.querySelector('button[aria-label="Hakkında"]').getBoundingClientRect().top;
+            assert(aboutTop > tops[2], "menu: Hakkında is not below the zoom rows");
+            const zoomIn = menu.querySelector('button[aria-label="Yakınlaştır"]');
             const zoomLabel = menu.querySelector('button[aria-label="Yakınlaştırmayı sıfırla"]');
             zoomIn.click();
-            zoomIn.click();
+            zoomRows[2].querySelector(".sidebar__zoom-text").click();
             assert(!menu.hidden && viewport.getScale() > 1.5 && zoomLabel.textContent === `${Math.round(viewport.getScale() * 100)}%`,
                 `menu: zooming in closed the menu or did not zoom (${viewport.getScale()})`);
-            zoomLabel.closest(".sidebar__menu-item").querySelector(".sidebar__menu-label").click();
-            assert(!menu.hidden && viewport.getScale() > 1.5, "menu: the Yakınlaştırma label acted like a button");
-            zoomLabel.click();
-            assert(!menu.hidden && viewport.getScale() === 1 && zoomLabel.textContent === "100%", "menu: reset did not return to 100%");
+            zoomRows[1].querySelector(".sidebar__zoom-text").click();
+            assert(!menu.hidden && viewport.getScale() === 1 && zoomLabel.textContent === "100%", "menu: Sıfırla did not return to 100%");
         }
         const button = trigger();
         const buttonBounds = button?.getBoundingClientRect();

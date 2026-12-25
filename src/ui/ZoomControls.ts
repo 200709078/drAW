@@ -20,7 +20,8 @@ const ZOOM_OUT_SVG = [
 ].join("");
 
 // Yakınlaştırma üçlüsü (− | % | +): alt çubukta Hakkında'nın solunda tek grup; dar ekranda Hakkında'dan sonra ☰ menüsüne
-// birlikte geçer (kullanıcı isteği, 2026-12-25). Tıklama yayılmaz: menüdeyken art arda basılabilsin diye menü açık kalır.
+// birlikte geçer ve orada alt alta üç satır olur: "Uzaklaştır", "Sıfırla", "Yakınlaştır" (kullanıcı istekleri, 2026-12-25).
+// Satır yazıları çubukta gizlidir. Tıklama yayılmaz: menüdeyken art arda basılabilsin diye menü açık kalır.
 
 export class ZoomControls {
 
@@ -39,7 +40,7 @@ export class ZoomControls {
         container.setAttribute("role", "group");
         container.setAttribute("aria-label", "Yakınlaştırma");
 
-        const zoomOut = this.createButton("Uzaklaş", () => {
+        const zoomOut = this.createButton("Uzaklaştır", () => {
             this.viewport.zoomAt(window.innerWidth / 2, window.innerHeight / 2, 0.8);
         });
         zoomOut.innerHTML = ZOOM_OUT_SVG;
@@ -50,16 +51,36 @@ export class ZoomControls {
         });
         this.label.classList.add("sidebar__zoom-label");
 
-        const zoomIn = this.createButton("Yakınlaş", () => {
+        const zoomIn = this.createButton("Yakınlaştır", () => {
             this.viewport.zoomAt(window.innerWidth / 2, window.innerHeight / 2, 1.25);
         });
         zoomIn.innerHTML = ZOOM_IN_SVG;
         this.zoomInButton = zoomIn;
 
-        container.append(zoomOut, this.label, zoomIn);
+        container.append(
+            ZoomControls.row(zoomOut, "Uzaklaştır"),
+            ZoomControls.row(this.label, "Sıfırla"),
+            ZoomControls.row(zoomIn, "Yakınlaştır")
+        );
 
         this.viewport.addChangeListener(this.refresh);
         this.refresh();
+
+    }
+
+    /** Menüdeki satır: düğme ve yazısı; yazıya dokunmak düğmeye basmaktır. Çubukta yalnız düğme görünür. */
+    private static row(button: HTMLButtonElement, text: string): HTMLDivElement {
+
+        const row = document.createElement("div");
+        row.className = "sidebar__zoom-row";
+        const label = document.createElement("span");
+        label.className = "sidebar__menu-label sidebar__zoom-text";
+        label.setAttribute("aria-hidden", "true");
+        label.textContent = text;
+        label.addEventListener("click", () => button.click());
+        row.append(button, label);
+
+        return row;
 
     }
 

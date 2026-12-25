@@ -670,8 +670,42 @@ body .sidebar.sidebar--collapsed .sidebar__toolbar {
     gap: inherit;
 }
 
+/* Çubukta yalnız düğmeler; ☰ menüsünde alt alta üç satır (düğme + yazı), Hakkında'nın üstünde. */
+.sidebar__zoom-row {
+    display: contents;
+}
+
+.sidebar__zoom-text {
+    display: none;
+}
+
 .sidebar__menu .sidebar__zoom {
+    flex: 1 1 100%;
+    flex-direction: column;
+    align-items: stretch;
     gap: 6px;
+}
+
+.sidebar__menu .sidebar__zoom-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sidebar__menu .sidebar__zoom-row > * {
+    flex-shrink: 0;
+}
+
+.sidebar__menu .sidebar__zoom-text {
+    display: block;
+    flex: 1 1 auto;
+}
+
+.sidebar__menu .sidebar__zoom .sidebar__zoom-label {
+    width: var(--tool-size);
+    min-width: 0;
+    padding: 0;
+    font-size: 13px;
 }
 
 .sidebar__zoom .sidebar__zoom-label {

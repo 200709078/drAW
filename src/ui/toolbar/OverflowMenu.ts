@@ -13,9 +13,8 @@ const CLOSE_ICON = '<path d="M6 6l12 12"/><path d="M18 6L6 18"/>';
 /** Menüye geçebilen bir çubuk öğesi; etiket menü açılırken okunur (ör. klasör düğmesinin o anki adı). */
 export interface OverflowEntry {
     item: HTMLElement;
-    label: () => string;
-    /** Etikete dokunmak öğenin ilk düğmesine basar (varsayılan); birden çok düğmeli öğede (yakınlaştırma) kapalıdır. */
-    labelActivates?: boolean;
+    /** Satır yazısı; yoksa öğe kendi yazılarını taşır (yakınlaştırma üçlüsü). */
+    label?: () => string;
 }
 
 export class OverflowMenu implements FlyoutMenuHost {
@@ -23,7 +22,7 @@ export class OverflowMenu implements FlyoutMenuHost {
     public readonly button: HTMLButtonElement;
     public readonly element: HTMLDivElement;
     private readonly icon: SVGSVGElement;
-    private readonly rows = new Map<HTMLElement, { row: HTMLDivElement; text: HTMLSpanElement; label: () => string }>();
+    private readonly rows = new Map<HTMLElement, { row: HTMLDivElement; text?: HTMLSpanElement; label?: () => string }>();
 
     private readonly flyouts: Flyouts;
     private readonly sidebar: HTMLElement;
@@ -56,18 +55,20 @@ export class OverflowMenu implements FlyoutMenuHost {
         this.element.setAttribute("aria-label", "Menü");
         this.button.setAttribute("aria-controls", this.element.id);
 
-        for (const { item, label, labelActivates = true } of entries) {
+        for (const { item, label } of entries) {
             const row = document.createElement("div");
             row.className = "sidebar__menu-item";
+
+            if (label === undefined) {
+                this.rows.set(item, { row });
+                continue;
+            }
+
             const text = document.createElement("span");
             text.className = "sidebar__menu-label";
             text.setAttribute("aria-hidden", "true");
             // Etikete dokunmak düğmeye dokunmakla aynıdır.
             text.addEventListener("click", () => {
-                if (!labelActivates) {
-                    return;
-                }
-
                 const trigger = item instanceof HTMLButtonElement ? item : item.querySelector("button");
                 trigger?.click();
             });
@@ -118,7 +119,9 @@ export class OverflowMenu implements FlyoutMenuHost {
             this.flyouts.closeAll();
 
             for (const { text, label } of this.rows.values()) {
-                text.textContent = label();
+                if (text !== undefined && label !== undefined) {
+                    text.textContent = label();
+                }
             }
         } else {
             this.flyouts.closeIn(this.element);
