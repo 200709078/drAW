@@ -52,7 +52,8 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     `CoordinatePlaneTool` (yalnız düzlem), `ShapeFactory.ts` ve dört şekil simgesi silindi, Şekil grubu ve paleti
     kalktı, çubukta paletsiz "Koordinat Düzlemi" düğmesi (☰ menüsünde de bu adla). Tahtadaki şekil kalınlığı denetimi
     (`storage-ui`) Sihirli Kalem'e taşındı. Yayın ancak Sihirli Kalem tahtada denendikten sonra; sorun çıkarsa bu commit
-    geri alınır. Denendi: `npm test` (Node 342, Playwright 10), yerel Electron.
+    geri alınır. **Kullanıcı kararı (2026-12-25):** tahta denemesi beklenmeden 0.0.13'te yayınlandı ("Şimdi yayınla");
+    tahtada parmakla deneme hâlâ bekliyor, sorun çıkarsa düzeltme sürümü. Denendi: `npm test` (Node 342, Playwright 10), yerel Electron.
 - **Yayın öncesi telefon ve Chrome denemesi (2026-12-25, kullanıcı isteği; yerelde, gönderilmedi).** Kullanıcı: "bir yerde
   yayınlamadan önce telefonum bağlı. hem telefonda hem de chrome tarayıcıda dene. Gerekli testleri yap." / "daha sonra rapor
   ver yayınlamaya geçme." / "testler sırasında hata çıkarsa bana sormadan düzelt. raporda bildirirsin." Telefon: Xiaomi
@@ -93,6 +94,9 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     360 px telefon öykünmesi (dokunma); fareyle Sihirli Kalem (çember + merkez, yatay hipotenüslü ve eksenlere oturan dik
     üçgen + sembol, kare), düzlem yerleştirme. APK'da ayrıca Android geri tuşu (menü, Hakkında, seçim) ve 823 px'te düzlem.
   - Kullanıcı deneme APK'sında denedi: "denedim sorun yok" (2026-12-25); deneme uygulaması telefondan kaldırıldı.
+  - **Yayın 0.0.13 (2026-12-25, kullanıcı: "github'a gönder, yeni sürümü her yerde yayınla" / "incelemeye de gönder play
+    için."):** GitHub sürümü, madematik.com/drAW, Projelerim SQL'i, Play üretimi. Play tam açıklaması Sihirli Kalem ve
+    Koordinat Düzlemi'ne göre güncellendi (`docs/play/magaza.md`).
 - **Kalınlık paleti olduğu gibi kalır (2026-12-25, kullanıcı kararı):** öteki paletler seçili seçeneği gizler; kalınlıkta
   seçili kalınlık işaretli görünmeye devam eder ("biraz daha kalın/ince" seçimi için). Ekran Alıntısı paletinde
   gizlenecek seçili seçenek yok.
