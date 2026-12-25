@@ -11,7 +11,7 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
 
 ## Kullanıcı kararı / isteği bekleyenler
 
-- **Elle çizilen şekli düzeltme (2026-12-24, kullanıcı isteği; öneri, kodlanmadı; karar kullanıcıda, sonra verecek).** Kullanıcı: "drAW a otomatik şekil
+- **Elle çizilen şekli düzeltme (2026-12-24, kullanıcı isteği). Sihirli Kalem olarak kodlandı (2026-12-25), yalnız yerelde.** Kullanıcı: "drAW a otomatik şekil
   çizme/düzeltme özelliğini nasıl ekleyebiliriz? Mesela elle çember çizdiğimde çemberi düzeltecek, üçgen çizdiğimde üçgeni
   düzeltecek vb. kodlama yapma sadece öneride bulun."
   - **Nasıl açılır (öneri):** kalem grubuna üçüncü seçenek "Şekil Kalemi" (Normal Kalem, Fosforlu Kalem yanında). Yalnız
@@ -31,8 +31,17 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
   - **Sihirli Kalem (2026-12-25, kullanıcı; kodlanmadı):** "kalem paletine fosforlu kalemden önce bir tane sihirli kalem
     (daha önce konuştuğumuz, şekilleri otomatik düzeltme olayı için) eklesek sorun olur mu? kodlamaya geçme." → Açılış yolu
     "Şekil Kalemi" önerisi, adı **Sihirli Kalem**; sıra Normal Kalem, Sihirli Kalem, Fosforlu Kalem. Kalem paleti seçili
-    kalemi gizlediği için palette artık iki kalem görünür. Hâlâ bekleyen: hangi şekiller, ızgaraya yapıştırma, "sonunda
-    bekle" hareketi gerekli mi.
+    kalemi gizlediği için palette artık iki kalem görünür.
+  - **Kararlar ve uygulama (2026-12-25; kullanıcı: "önerilerin uygun, uygula yerelde kalsın"; "dik üçgen tanınacak
+    mı?" → evet):** ilk aşamada düz çizgi, çember/elips, üçgen (dik üçgen dahil), dikdörtgen/kare; ızgaraya yapıştırma
+    yok; "sonunda bekle" hareketi yok. `src/tools/MagicPenTool.ts` (`PenTool`'un `strokeFinished` kancası),
+    `src/shapes/ShapeRecognizer.ts`. Ayrıntılar: kapanışta başlangıcı geçen çizgi kesilir; eğik dörtgen düzeltilmiş
+    dörtgen olarak kalır (eksenlere yakınsa dikdörtgen, oranı %10'a kadar kareyse kare); elips eksenlere paralel
+    (eğik elips eksenlere oturur); ekranda 24 pikselden küçük çizim şekle dönmez. Simge: kalem + parıltı; imleç: mor
+    uçlu kalem + yıldız. Denendi: `npm test` (Node 342, Playwright 10; yeni `tests/shape-recognizer.test.cjs`, her
+    şekil 40 tohumla), 100 tohumluk ölçümde hepsi doğru; yerel Electron'da gerçek fare olaylarıyla sekiz çizim (çember,
+    elips, üçgen, dik üçgen, dikdörtgen, kare, çizgi, S eğrisi) ve geri al. Bekleyen: kullanıcının PC ve tahta
+    denemesi (tahtada parmakla titrek çizgide eşikler).
 - **Koordinat eksenleri aracı (2026-12-24, kullanıcı isteği). Kodlandı (2026-12-25), yalnız yerelde (kullanıcı: "yerelde kalsın değişiklikler"); GitHub'a gönderilmedi, sürüm yok.** Kullanıcı: "drAW da bir de koordinat
   eksenleri çizme aracı gibi bir şey daha lazım. O araç sayesinde koordinat eksenleri hazır gelecek."
   - **Yer (öneri):** Şekiller grubuna "Koordinat Eksenleri". Tuvale dokununca o noktada başlangıçlı hazır eksen takımı

@@ -104,6 +104,14 @@ orantılı büyütme, taşırken kareye oturma, yalnız eksen çizgisinden seçi
 Çizgi Silgi / Normal Silgi, geri alma, kayıt biçimi (eksensiz çizimde alan
 yazılmaz, eski ve bozuk kayıtlar açılır).
 
+`shape-recognizer.test.cjs` Sihirli Kalem'i sınar: sabit tohumlu gürültüyle elle
+çizilmiş gibi çember (başlangıcı geçse de), elips, dikdörtgen, kare, üçgen, dik
+üçgen (döndürülmüş de; açı tam 90°) ve düz çizgi (yatay/dikey/45°'ye oturma,
+30° korunur) her tohumda tanınır; S eğrisi, açık yay, sekiz, karalama, zikzak ve
+küçük çizimler olduğu gibi kalır. Araçta: şekil aynı renk ve şekil kalınlığıyla
+(tahtada yarı) gelir, bir geri al elle çizilmiş hâli getirir, ikincisi siler;
+normal kalem hiçbir zaman şekle çevirmez.
+
 Alıntı testleri, tek ekranlı Linux'ta farklı ekran kimliklerini ve JavaScript'in
 kesin temsil aralığını aşan kimlikleri de kapsar. Tam Ekran/Alan için 4K kaynak,
 ikinci ekran, değişen hedef ekran, boş görüntü ve düşük çözünürlük sınanır.

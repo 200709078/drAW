@@ -31,6 +31,7 @@ export class Application {
             this.managers.getPenTool(),
             this.managers.getEraserTool(),
             this.managers.getHighlighterTool(),
+            this.managers.getMagicPenTool(),
             this.managers.getSelectionTool(),
             this.managers.getPartialEraserTool(),
             this.managers.getDocument(),

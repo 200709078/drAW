@@ -115,6 +115,7 @@ await check("text activation and every tool transition", () => {
     const targets = [
         [pen, () => document.querySelector('button[aria-label="Kalem: Normal Kalem"]')],
         [managers.getHighlighterTool(), () => document.querySelector('button[aria-label="Kalem: Fosforlu Kalem"]')],
+        [managers.getMagicPenTool(), () => document.querySelector('button[aria-label="Kalem: Sihirli Kalem"]')],
         [selection, () => selectionButton],
         [managers.getShapesTool(), () => document.querySelector('button[aria-label^="Şekil"]')],
         [managers.getEraserTool(), () => document.querySelector('button[aria-label^="Silgi:"]')],

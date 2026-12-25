@@ -666,11 +666,16 @@ try {
     // The pen palette shows only the pen that is not selected.
     const penOption = (label) => document.querySelector(`.sidebar__pen-option[aria-label="${label}"]`);
     document.querySelector('button[aria-label="Kalem: Normal Kalem"]').click();
-    assert(penOption("Normal Kalem").hidden && !penOption("Fosforlu Kalem").hidden,
-        "pen palette should show only the highlighter while the normal pen is selected");
+    assert(penOption("Normal Kalem").hidden && !penOption("Sihirli Kalem").hidden && !penOption("Fosforlu Kalem").hidden,
+        "pen palette should show the magic pen and the highlighter while the normal pen is selected");
+    const penOrder = [...document.querySelectorAll(".sidebar__pen-option")].map((option) => option.getAttribute("aria-label"));
+    assert(penOrder.join("|") === "Normal Kalem|Sihirli Kalem|Fosforlu Kalem", `pen order is ${penOrder.join("|")}`);
+    penOption("Sihirli Kalem").click();
+    assert(tools.getActiveTool() === managers.getMagicPenTool() && penOption("Sihirli Kalem").hidden
+        && document.querySelector('button[aria-label="Kalem: Sihirli Kalem"]'), "choosing the magic pen did not select it");
     penOption("Fosforlu Kalem").click();
-    assert(!penOption("Normal Kalem").hidden && penOption("Fosforlu Kalem").hidden,
-        "pen palette should show only the normal pen while the highlighter is selected");
+    assert(!penOption("Normal Kalem").hidden && !penOption("Sihirli Kalem").hidden && penOption("Fosforlu Kalem").hidden,
+        "pen palette should show the normal and magic pens while the highlighter is selected");
     // The eraser palette shows only the eraser that is not selected.
     const eraserOption = (label) => document.querySelector(`.sidebar__eraser-option[aria-label="${label}"]`);
     eraserOption("Normal Silgi").click();

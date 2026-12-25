@@ -11,6 +11,7 @@ import { DocumentRenderer } from "../renderers/DocumentRenderer";
 import { PenTool } from "../tools/PenTool";
 import { EraserTool } from "../tools/EraserTool";
 import { HighlighterTool } from "../tools/HighlighterTool";
+import { MagicPenTool } from "../tools/MagicPenTool";
 import { SelectionTool } from "../tools/SelectionTool";
 import { PartialEraserTool } from "../tools/PartialEraserTool";
 import { TextTool } from "../tools/TextTool";
@@ -34,6 +35,7 @@ export class ManagerContainer {
     private readonly penTool: PenTool;
     private readonly eraserTool: EraserTool;
     private readonly highlighterTool: HighlighterTool;
+    private readonly magicPenTool: MagicPenTool;
     private readonly selectionTool: SelectionTool;
     private readonly partialEraserTool: PartialEraserTool;
     private readonly textTool: TextTool;
@@ -122,6 +124,13 @@ export class ManagerContainer {
             this.document,
             this.documentRenderer,
             this.historyManager
+        );
+        this.magicPenTool = new MagicPenTool(
+            this.drawingContext,
+            this.document,
+            this.documentRenderer,
+            this.historyManager,
+            lineProfile
         );
         this.selectionTool = new SelectionTool(
             this.drawingContext,
@@ -231,6 +240,12 @@ export class ManagerContainer {
     public getHighlighterTool(): HighlighterTool {
 
         return this.highlighterTool;
+
+    }
+
+    public getMagicPenTool(): MagicPenTool {
+
+        return this.magicPenTool;
 
     }
 

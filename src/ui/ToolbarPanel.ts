@@ -3,6 +3,7 @@ import { Document } from "../document/Document";
 import { DocumentRenderer } from "../renderers/DocumentRenderer";
 import { EraserTool } from "../tools/EraserTool";
 import { HighlighterTool } from "../tools/HighlighterTool";
+import { MagicPenTool } from "../tools/MagicPenTool";
 import { SelectionTool } from "../tools/SelectionTool";
 import { PenTool } from "../tools/PenTool";
 import { PartialEraserTool } from "../tools/PartialEraserTool";
@@ -31,6 +32,7 @@ import { ToolGroup } from "./toolbar/ToolGroup";
 import { WidthControl } from "./toolbar/WidthControl";
 import pencilIcon from "../assets/icons/pencil.svg";
 import highlighterIcon from "../assets/icons/highlighter.svg";
+import magicPenIcon from "../assets/icons/magic_pen.svg";
 import eraserNormalIcon from "../assets/icons/eraser_normal.svg";
 import eraserStrokeIcon from "../assets/icons/eraser_stroke.svg";
 import selectMoveIcon from "../assets/icons/select_move.svg";
@@ -86,6 +88,7 @@ export class ToolbarPanel {
         penTool: PenTool,
         eraserTool: EraserTool,
         highlighterTool: HighlighterTool,
+        magicPenTool: MagicPenTool,
         selectionTool: SelectionTool,
         partialEraserTool: PartialEraserTool,
         drawingDocument: Document,
@@ -142,14 +145,18 @@ export class ToolbarPanel {
         const toolButtons: HTMLButtonElement[] = [];
         const markTool = (button: HTMLButtonElement | null): void => markSelected(toolButtons, button, "sidebar__tool--selected");
 
+        // Kalem grubunun sırası: Normal Kalem, Sihirli Kalem, Fosforlu Kalem (palet ve düğme bu sırayı kullanır).
+        const penTools: PenTool[] = [penTool, magicPenTool, highlighterTool];
         const pen = new ToolGroup({
             buttonLabel: "Kalem", buttonIcon: pencilIcon, ariaPrefix: "Kalem",
             paletteClass: "sidebar__pen-palette", paletteLabel: "Kalem türü", optionClass: "sidebar__pen-option",
             options: [
                 { label: "Normal Kalem", icon: pencilIcon, activate: () => toolManager.setTool(penTool) },
+                // Sihirli Kalem: çizilen şekli düzeltir (2026-12-25).
+                { label: "Sihirli Kalem", icon: magicPenIcon, activate: () => toolManager.setTool(magicPenTool) },
                 { label: "Fosforlu Kalem", icon: highlighterIcon, activate: () => toolManager.setTool(highlighterTool) }
             ],
-            isActive: () => toolManager.getActiveTool() === penTool || toolManager.getActiveTool() === highlighterTool,
+            isActive: () => penTools.some((tool) => tool === toolManager.getActiveTool()),
             markTool
         }, flyouts);
         const eraser = new ToolGroup({
@@ -196,11 +203,12 @@ export class ToolbarPanel {
         markTool(pen.button);
 
         const color = new ColorControl(flyouts, (value) => {
-            penTool.setColor(value);
-            highlighterTool.setColor(value);
+            for (const tool of penTools) {
+                tool.setColor(value);
+            }
         });
         const width = new WidthControl(flyouts, (lineWidth) => {
-            for (const tool of [penTool, highlighterTool, eraserTool, partialEraserTool]) {
+            for (const tool of [...penTools, eraserTool, partialEraserTool]) {
                 tool.setLineWidth(lineWidth);
             }
         });
@@ -326,9 +334,11 @@ export class ToolbarPanel {
             const activeTool = toolManager.getActiveTool();
             markTool(null);
 
-            if (activeTool === penTool || activeTool === highlighterTool) {
+            const penIndex = penTools.findIndex((tool) => tool === activeTool);
+
+            if (penIndex !== -1) {
                 markTool(pen.button);
-                pen.show(activeTool === penTool ? 0 : 1);
+                pen.show(penIndex);
             } else if (activeTool === partialEraserTool || activeTool === eraserTool) {
                 markTool(eraser.button);
                 eraser.show(activeTool === partialEraserTool ? 0 : 1);

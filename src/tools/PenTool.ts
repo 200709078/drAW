@@ -12,9 +12,9 @@ export class PenTool extends Tool {
 
     private static readonly CURSOR = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath fill='%23111827' d='m5 27 3-8L23 4l5 5-15 15z'/%3E%3Cpath fill='%23fff' d='m21.6 5.4 5 5-1.7 1.7-5-5z'/%3E%3Cpath fill='%232563eb' d='m5 27 3-8 5 5z'/%3E%3C/svg%3E\") 5 27, crosshair";
 
-    private readonly document: Document;
-    private readonly renderer: DocumentRenderer;
-    private readonly history: HistoryManager;
+    protected readonly document: Document;
+    protected readonly renderer: DocumentRenderer;
+    protected readonly history: HistoryManager;
 
     private currentStroke: Stroke | null;
     private activePointerId: number | null;
@@ -120,14 +120,16 @@ export class PenTool extends Tool {
 
         this.appendPointerPoint(event);
 
+        const stroke = this.currentStroke;
         this.document
             .getCurrentPage()
-            .addStroke(this.currentStroke);
+            .addStroke(stroke);
 
         this.currentStroke = null;
         this.activePointerId = null;
 
         this.history.commit();
+        this.strokeFinished(stroke);
 
         this.renderer.render();
 
@@ -139,6 +141,13 @@ export class PenTool extends Tool {
         this.activePointerId = null;
         this.history.discard();
         this.renderer.render();
+
+    }
+
+    /** Çizgi sayfaya eklenip geçmişe yazıldıktan sonra (Sihirli Kalem şekle çevirir). */
+    protected strokeFinished(_stroke: Stroke): void {
+
+        // Normal kalem ve fosforlu kalem bir şey yapmaz.
 
     }
 
