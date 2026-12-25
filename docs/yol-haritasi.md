@@ -53,6 +53,39 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     kalktı, çubukta paletsiz "Koordinat Düzlemi" düğmesi (☰ menüsünde de bu adla). Tahtadaki şekil kalınlığı denetimi
     (`storage-ui`) Sihirli Kalem'e taşındı. Yayın ancak Sihirli Kalem tahtada denendikten sonra; sorun çıkarsa bu commit
     geri alınır. Denendi: `npm test` (Node 342, Playwright 10), yerel Electron.
+- **Yayın öncesi telefon ve Chrome denemesi (2026-12-25, kullanıcı isteği; yerelde, gönderilmedi).** Kullanıcı: "bir yerde
+  yayınlamadan önce telefonum bağlı. hem telefonda hem de chrome tarayıcıda dene. Gerekli testleri yap." / "daha sonra rapor
+  ver yayınlamaya geçme." / "testler sırasında hata çıkarsa bana sormadan düzelt. raporda bildirirsin." Telefon: Xiaomi
+  2201116TG, Android 13, Chrome (392 px) ve hata ayıklama imzalı deneme APK'sı (`com.madematik.draw.deneme`, Play
+  sürümünün yanına kurulur, Play'deki uygulamaya ve çizimlerine dokunmaz; yayın anahtarı kullanılmadı). Denemede çıkan ve
+  istenenler:
+  - **O sol/alt kenarda tutucu büyüyordu** (kullanıcı bildirdi): `getBounds` sol ve alt payı O'nun yerine göre
+    değiştiriyordu; artık pay sabit (`NEGATIVE_ROOM`). Commit 49d2a72.
+  - **Telefonda düğmeler iç içe, ikinci renk rozeti sıkışık** (kullanıcı bildirdi): 480 px altında aralık ekrana göre
+    3–6 px, drAW yazısı 16/15 px, rozet 16 px. **Açık ☰ menüsünün üstüne çizimler paneli oku biniyordu** (denemede
+    bulundu): açık menü/palet z-index 35. Commit 4577f76.
+  - **Telefonda koordinat düzlemi daha küçük** (kullanıcı: "telefonda koordinat düzlemini daha küçük ekleyebiliriz ve x ile
+    y ekseni sayıları ekran genişliğine göre daha az olabilir. x ile y de farklı olabilir yani."): dokunarak yerleşen
+    düzlem görünür alana kaydırılır; 5 birim sığmazsa her yarı eksen sığdığı kadar, birim 40'a, 30'a iner. 392 px
+    telefonda birim 40, x −3…4, y −5…5. Commit 1a28ec8.
+  - **Panel oku yerinde kalır** (kullanıcı: "çizim paneli okunu panelin üstüne mi alsak?"; öneri: tahtada üst kenar zor
+    erişilir, sağ üstte fotoğraf etiketi var, menü çakışması z-index ile çözüldü; kullanıcı: "tamam").
+  - **Yatay hipotenüslü dik üçgen** (kullanıcı: "hipotenüs yatayda kalacak şekildeki dik üçgenleri de denemeye çalış"):
+    dik açı düzeltilince yataya yakın kenar düzeltilmiyordu; artık Thales düzeltmesinden önce hipotenüs yataya (ya da
+    dikeye) oturur. 100 tohumluk ölçüm (45°, 30°, 60°, 20° dik kenarlar): önce 0–2/100, sonra 100/100 yatay.
+  - **Diklik sembolü** (kullanıcı: "bu dik üçgenlerin köşelerine diklik sembolü de ekleyelim." / "diklik sembolü de üçgenin
+    çizildiği kalınlıktan daha ince olsun. böyle baya kalın oldu diklik sembolü." / "diklik sembolünün ortasında da nokta
+    olmalı. küçük bir tane"): dik köşede küçük kare (kenarı kısa dik kenarın %18'i, en çok ekranda 24 px), üçgenin yarı
+    kalınlığında (en az 2) ayrı şekil çizgisi, ortasında çember merkeziyle aynı boyda nokta; üçgenle aynı geri alma
+    adımında, kayıt biçimi değişmez. İlk sürümde sembol üçgenle aynı çizgiydi ve aynı kalınlıktaydı.
+  - **Çember merkez noktası** (kullanıcı: "çemberlere de merkez noktası eklesek Sorun olur mu?" / "merkez noktası çemberin
+    çizildiği boyuttan daha küçük boyutta olabilir."): yalnız çemberde (elipste yok), çember çizgisinin 0,75'i (en az 3)
+    çaplı ayrı nokta; çemberle aynı geri alma adımında. Kullanıcı ilk denemede noktayı göremedi: şekil çizici tek noktalı
+    çizgiyi boyamıyordu (yalnız `moveTo`'lu yol); artık dolu daire (`StrokeRenderer`, testli). APK'da gerçek dokunuşla
+    denendi (eksenlere oturan, yatay hipotenüslü ve küçük dik üçgen, çember, elips).
+  - **İkinci renk düğmesinde dolu kare** (kullanıcı: "ikinci renk düğmesinin içine renk çember yerine birincil renk
+    düğmesindeki gibi oturabilir mi?" / "ikincil renk butonu?"): daire yerine birincil renk gibi düğmeyi dolduran yuvarlak
+    köşeli renk (düğme − 9 px, 6 px köşe); telefonda 28 px şeritte 20 × 32 px (400 px altı) / 20 × 36 px.
 - **Kalınlık paleti olduğu gibi kalır (2026-12-25, kullanıcı kararı):** öteki paletler seçili seçeneği gizler; kalınlıkta
   seçili kalınlık işaretli görünmeye devam eder ("biraz daha kalın/ince" seçimi için). Ekran Alıntısı paletinde
   gizlenecek seçili seçenek yok.
