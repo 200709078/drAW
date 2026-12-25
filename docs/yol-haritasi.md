@@ -28,6 +28,11 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     silgi bugünkü şekiller gibi. Geri al bir kez: elle çizilmiş hâli geri gelir; bir daha: çizgi silinir.
   - **Sonra (isteğe bağlı):** kareli zemin açıkken çember merkezini ve köşeleri kare köşelerine yapıştırma; ok tanıma.
   - **Kullanıcı kararı bekleyenler:** açılış yolu (Şekil Kalemi / sonunda bekle / ikisi), hangi şekiller, ızgaraya yapıştırma.
+  - **Sihirli Kalem (2026-12-25, kullanıcı; kodlanmadı):** "kalem paletine fosforlu kalemden önce bir tane sihirli kalem
+    (daha önce konuştuğumuz, şekilleri otomatik düzeltme olayı için) eklesek sorun olur mu? kodlamaya geçme." → Açılış yolu
+    "Şekil Kalemi" önerisi, adı **Sihirli Kalem**; sıra Normal Kalem, Sihirli Kalem, Fosforlu Kalem. Kalem paleti seçili
+    kalemi gizlediği için palette artık iki kalem görünür. Hâlâ bekleyen: hangi şekiller, ızgaraya yapıştırma, "sonunda
+    bekle" hareketi gerekli mi.
 - **Koordinat eksenleri aracı (2026-12-24, kullanıcı isteği). Kodlandı (2026-12-25), yalnız yerelde (kullanıcı: "yerelde kalsın değişiklikler"); GitHub'a gönderilmedi, sürüm yok.** Kullanıcı: "drAW da bir de koordinat
   eksenleri çizme aracı gibi bir şey daha lazım. O araç sayesinde koordinat eksenleri hazır gelecek."
   - **Yer (öneri):** Şekiller grubuna "Koordinat Eksenleri". Tuvale dokununca o noktada başlangıçlı hazır eksen takımı
