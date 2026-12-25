@@ -395,3 +395,55 @@ test("hiding the axes leaves only the grid; axes and grid never disappear togeth
     delete older.axes;
     assert.equal(CoordinateAxes.fromJSON(older).getShowAxes(), true, "records without the field show their axes");
 });
+
+test("dragging the origin handle moves O by whole units inside a fixed frame; right and up keep at least one unit", (t) => {
+    const f = fixture(t);
+    f.tap(400, 300);
+    const axes = f.axes()[0];
+    const gridFrame = () => {
+        const { left, right, up, down } = axes.getExtent();
+        const u = axes.getUnit();
+        return [axes.getOriginX() - left * u, axes.getOriginX() + right * u,
+            axes.getOriginY() - up * u, axes.getOriginY() + down * u];
+    };
+    const frame = gridFrame();
+
+    // Two units right and one unit up (a little off the exact step).
+    f.send("pointerdown", 2, 400, 300, "touch");
+    f.send("pointermove", 2, 470, 280, "touch");
+    f.send("pointermove", 2, 506, 262, "touch");
+    f.send("pointerup", 2, 506, 262, "touch");
+    assert.deepEqual([axes.getOriginX(), axes.getOriginY()], [500, 250]);
+    assert.deepEqual(axes.getExtent(), { left: 7, right: 3, up: 4, down: 6 });
+    assert.deepEqual(gridFrame(), frame, "the frame stays where it was");
+
+    // Far beyond the bottom-left corner: O stops at the corner, the set becomes first quadrant.
+    f.send("pointerdown", 3, 500, 250);
+    f.send("pointermove", 3, -2000, 4000);
+    f.send("pointerup", 3, -2000, 4000);
+    assert.deepEqual(axes.getExtent(), { left: 0, right: 10, up: 10, down: 0 });
+    assert.equal(axes.isFirstQuadrant(), true);
+    assert.equal(f.button("Yalnız I. bölge").attributes["aria-pressed"], "true");
+
+    // Far beyond the top-right corner: one unit stays to the right and above.
+    f.send("pointerdown", 4, axes.getOriginX(), axes.getOriginY());
+    f.send("pointermove", 4, 5000, -5000);
+    f.send("pointerup", 4, 5000, -5000);
+    assert.deepEqual(axes.getExtent(), { left: 9, right: 1, up: 1, down: 9 });
+    assert.deepEqual(gridFrame(), frame);
+
+    assert.equal(f.history.undo(), true);
+    assert.deepEqual(f.axes()[0].getExtent(), { left: 0, right: 10, up: 10, down: 0 }, "each drag is one undo step");
+});
+
+test("with the axes hidden there is no origin handle: pressing at O does not move it", (t) => {
+    const f = fixture(t);
+    f.tap(400, 300);
+    const axes = f.axes()[0];
+    f.button("Eksenler").click();
+    f.send("pointerdown", 2, 400, 300);
+    f.send("pointermove", 2, 500, 200);
+    f.send("pointerup", 2, 500, 200);
+    assert.deepEqual([axes.getOriginX(), axes.getOriginY()], [400, 300]);
+    assert.deepEqual(axes.getExtent(), { left: 5, right: 5, up: 5, down: 5 });
+});

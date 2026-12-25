@@ -116,6 +116,13 @@ export class SelectionTool extends Tool {
     // Tek eksen takımı seçiliyken tutamaçlar: kenarlar ekseni birim birim uzatır, köşeler orantılı büyütür.
     private resizeAxes: CoordinateAxes | null = null;
     private axesButtons: Map<AxesOption, HTMLButtonElement> | null = null;
+    // Başlangıç (O) tutamacı sürüklenirken: dış çerçeve yerinde kalır, O birim birim kayar (kullanıcı kararı 2026-12-25).
+    private originDrag: {
+        axes: CoordinateAxes;
+        originX: number;
+        originY: number;
+        extent: AxesExtent;
+    } | null = null;
     private isDragging: boolean;
     private isSelecting: boolean;
     private isAdditiveSelection: boolean;
@@ -268,7 +275,7 @@ export class SelectionTool extends Tool {
 
     private readonly handleHover = (event: MouseEvent): void => {
 
-        if (this.isResizing) {
+        if (this.isResizing || this.originDrag !== null) {
             this.canvas.title = "Basılı tutarak sürükleyin.";
             this.canvas.style.cursor = this.activeHandle !== null ?
                 getResizeCursor(this.activeHandle) : "move";
@@ -286,6 +293,13 @@ export class SelectionTool extends Tool {
         const worldX = this.worldX(event);
         const worldY = this.worldY(event);
         const unit = 1 / this.drawingContext.getViewport().getScale();
+        if (this.originHandleAt(worldX, worldY, HANDLE_HIT_RADIUS * unit) !== null) {
+            this.canvas.title = "Başlangıç noktasını taşımak için basılı tutarak sürükleyin.";
+            this.canvas.style.cursor = "move";
+
+            return;
+        }
+
         const handle = this.getHandleAt(worldX, worldY, HANDLE_HIT_RADIUS * unit);
 
         if (handle !== null) {
@@ -355,6 +369,20 @@ export class SelectionTool extends Tool {
             return;
         }
 
+        const originAxes = this.isAdditiveSelection ? null : this.originHandleAt(this.startX, this.startY, handleRadius);
+
+        if (originAxes !== null) {
+            this.originDrag = {
+                axes: originAxes,
+                originX: originAxes.getOriginX(),
+                originY: originAxes.getOriginY(),
+                extent: originAxes.getExtent()
+            };
+            this.renderer.render();
+
+            return;
+        }
+
         const handle = this.getHandleAt(this.startX, this.startY, handleRadius);
 
         if (handle !== null && !this.isAdditiveSelection) {
@@ -418,6 +446,12 @@ export class SelectionTool extends Tool {
         if (this.isSelecting) {
             this.renderer.setSelectionBounds(this.startX, this.startY, worldMoveX, worldMoveY);
             this.renderer.render();
+
+            return;
+        }
+
+        if (this.originDrag !== null) {
+            this.moveOrigin(worldMoveX, worldMoveY);
 
             return;
         }
@@ -524,6 +558,7 @@ export class SelectionTool extends Tool {
         this.resizeOriginals = null;
         this.resizeAxes = null;
         this.axesDragOrigin = null;
+        this.originDrag = null;
         this.endCrop();
         this.renderer.clearSelectionBounds();
         this.history.commit();
@@ -543,6 +578,15 @@ export class SelectionTool extends Tool {
 
         if (this.isDragging || this.isResizing) {
             this.lastTextClick = null;
+        }
+
+        if (this.originDrag !== null) {
+            this.moveOrigin(this.worldX(event), this.worldY(event));
+            this.originDrag = null;
+            this.lastTextClick = null;
+            this.history.commit();
+
+            return;
         }
 
         if (this.isResizing) {
@@ -588,6 +632,7 @@ export class SelectionTool extends Tool {
         this.resizeOriginals = null;
         this.resizeAxes = null;
         this.axesDragOrigin = null;
+        this.originDrag = null;
         this.endCrop();
         closeTextEditor();
         this.history.commit();
@@ -821,6 +866,51 @@ export class SelectionTool extends Tool {
     private selectionCount(): number {
 
         return this.selectedStrokes.size + this.selectedImages.size + this.selectedTexts.size + this.selectedAxes.size;
+
+    }
+
+    /** Başlangıç tutamacı yalnız tek eksen takımı seçiliyken ve eksenler görünürken vardır. */
+    private originHandleTarget(): CoordinateAxes | null {
+
+        const axes = this.singleSelectedAxes();
+
+        return axes !== null && axes.getShowAxes() ? axes : null;
+
+    }
+
+    private originHandleAt(x: number, y: number, hitRadius: number): CoordinateAxes | null {
+
+        const axes = this.originHandleTarget();
+
+        return axes !== null && Math.hypot(x - axes.getOriginX(), y - axes.getOriginY()) <= hitRadius ? axes : null;
+
+    }
+
+    /**
+     * O'yu çerçeve içinde tam birim kaydırır: sol + sağ ve yukarı + aşağı toplamı aynı kalır, sağ ve yukarı en az 1,
+     * sol ve aşağı en az 0 (O sol alt köşeye gelince I. bölge olur).
+     */
+    private moveOrigin(pointerX: number, pointerY: number): void {
+
+        if (this.originDrag === null) {
+            return;
+        }
+
+        const { axes, originX, originY, extent } = this.originDrag;
+        const unit = axes.getUnit();
+        const clamp = (value: number, min: number, max: number): number => Math.max(min, Math.min(value, max));
+        const stepX = clamp(Math.round((pointerX - this.startX) / unit), -extent.left, extent.right - 1);
+        const stepY = clamp(Math.round((pointerY - this.startY) / unit), 1 - extent.up, extent.down);
+
+        axes.setOrigin(originX + stepX * unit, originY + stepY * unit);
+        axes.setExtent({
+            left: extent.left + stepX,
+            right: extent.right - stepX,
+            up: extent.up + stepY,
+            down: extent.down - stepY
+        });
+        this.renderer.render();
+        this.updateDeleteButton();
 
     }
 
@@ -1354,6 +1444,7 @@ export class SelectionTool extends Tool {
         this.renderer.setSelectedImages([...this.selectedImages]);
         this.renderer.setSelectedTexts([...this.selectedTexts]);
         this.renderer.setSelectedAxes([...this.selectedAxes]);
+        this.renderer.setOriginHandle(this.originHandleTarget());
         this.updateDeleteButton();
 
     }
@@ -1616,8 +1707,9 @@ export class SelectionTool extends Tool {
         }
 
         this.history.commit();
+        // Eksenler gizlenince başlangıç tutamacı da kalkar.
+        this.updateRendererSelection();
         this.renderer.render();
-        this.updateDeleteButton();
 
     }
 

@@ -69,7 +69,7 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     (kılavuz) değişmedi, Yeni Çizim yine çizgisiz başlar.
   - **Kullanıcı denemesi (2026-12-25):** "Denemeler tamam sorun yok." Kareli zemin: "sayfayı kastetmedim. kendi ızgarasını
     kastettim." (uygulandığı gibi).
-  - **Başlangıcı çerçeve içinde taşıma (2026-12-25, kullanıcı isteği; öneri, kodlanmadı).** Kullanıcı: "orijin (eksenler)
+  - **Başlangıcı çerçeve içinde taşıma (2026-12-25, kullanıcı isteği). Kodlandı, yalnız yerelde.** Kullanıcı: "orijin (eksenler)
     gözükürken orijini tutup eksenler penceresi içerisindeki konumunu kendim değiştirebilir miyim? Sadece öneride bulun
     değişiklik yapma."
     - Öneri: tek eksen takımı seçiliyken O'da yuvarlak mavi bir tutamaç; sürükleyince O birim birim kayar, dış çerçeve
@@ -81,6 +81,10 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     - Kullanıcı kararı bekleyen: görünür tutamaç (önerilen) mi, tutamaçsız doğrudan O'yu sürüklemek mi; sağ/yukarı da 0'a
       inebilsin mi (yalnız II., III. ya da IV. bölge); I. bölgeden Dört Bölge'ye geçince çerçeve büyüsün mü (bugünkü)
       yoksa aynı çerçevede O ortaya mı gelsin.
+    - **Karar (kullanıcı, 2026-12-25):** "görünür tutamaç olsun, sağ ve üst en az 1 kalsın, bir bölgeden dört bölgeye geçiş
+      çerçeve iki katına çıkacak şekilde kalsın. uygula yerelde". Uygulandı: O'da dolu mavi, beyaz kenarlı daire (tek eksen
+      takımı seçili ve eksenler görünürken); öncelik kare tutamaçlardan önce; dokunma alanı köşe tutamaçlarınınki kadar.
+      Denendi: `npm test` (Node 333, Playwright 10; `coordinate-axes`'a iki test), yerel Electron'da fareyle sürükleme.
 - ~~**Dosya uzantısı (24 Ekim 2026):**~~ **Yapıldı (0.0.11, 2026-12-13)**, aşağıdaki "Yapıldı" notu.
 - **Avuçla silme (24 Ekim 2026, beklemede; kullanıcı 2026-12-13: "şimdilik avuçla silme beklesin"):** Silgi seçmeden avuçla silme. Plan:
   büyük temas (ör. >3 cm, `PointerEvent.width/height`) temas süresince geniş silgi

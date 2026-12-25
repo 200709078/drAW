@@ -26,6 +26,8 @@ export class DocumentRenderer {
     private selectedAxes: Set<CoordinateAxes>;
     // Koordinat Eksenleri aracı sürüklenirken gösterilen eksen takımı.
     private previewAxes: CoordinateAxes | null;
+    // Tek eksen takımı seçiliyken başlangıçtaki (O) yuvarlak tutamaç.
+    private originHandle: CoordinateAxes | null = null;
     private selectionBounds: { startX: number; startY: number; endX: number; endY: number } | null;
     private readonly loadedImages: Map<string, HTMLImageElement>;
     private guideLines: GuideLineType;
@@ -154,6 +156,12 @@ export class DocumentRenderer {
 
     }
 
+    public setOriginHandle(axes: CoordinateAxes | null): void {
+
+        this.originHandle = axes;
+
+    }
+
     public setPreviewAxes(axes: CoordinateAxes | null): void {
 
         this.previewAxes = axes;
@@ -190,6 +198,7 @@ export class DocumentRenderer {
         this.selectedImages.clear();
         this.selectedTexts.clear();
         this.selectedAxes.clear();
+        this.originHandle = null;
         this.selectionBounds = null;
 
     }
@@ -309,6 +318,23 @@ export class DocumentRenderer {
                 handleSize * 2,
                 handleSize * 2
             );
+        }
+
+        // Başlangıç tutamacı: dolu mavi daire, beyaz kenarlı (kare tutamaçlardan ayrılsın).
+        if (this.originHandle !== null) {
+            context.beginPath();
+            context.arc(
+                this.originHandle.getOriginX(),
+                this.originHandle.getOriginY(),
+                (handleSize + 1.5 * unit),
+                0,
+                Math.PI * 2
+            );
+            context.fillStyle = "#2563eb";
+            context.fill();
+            context.strokeStyle = "#ffffff";
+            context.lineWidth = 2 * unit;
+            context.stroke();
         }
 
         context.restore();
