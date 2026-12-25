@@ -271,55 +271,6 @@ body.drawings-closed .drawings-panel {
     height: 20px;
 }
 
-.zoom-controls {
-    position: fixed;
-    right: calc(var(--drawings-panel-width) + 16px);
-    bottom: 16px;
-    z-index: 15;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    padding: 4px;
-    border: 1px solid #d1d5db;
-    border-radius: 12px;
-    background: rgb(255 255 255 / 92%);
-    box-shadow: 0 8px 24px rgb(15 23 42 / 12%);
-    font-family: system-ui, sans-serif;
-    transition: right 0.36s ease;
-}
-
-body.drawings-closed .zoom-controls {
-    right: 16px;
-}
-
-.zoom-controls button {
-    display: grid;
-    place-items: center;
-    min-width: 40px;
-    height: 40px;
-    padding: 0 8px;
-    border: 1px solid #d1d5db;
-    border-radius: 8px;
-    background: white;
-    color: #374151;
-    cursor: pointer;
-    font-size: 16px;
-    font-weight: 700;
-}
-
-.zoom-controls button:hover {
-    background: #f3f4f6;
-}
-
-.zoom-controls button:disabled {
-    opacity: 0.4;
-    cursor: default;
-}
-
-.zoom-controls button:disabled:hover {
-    background: white;
-}
-
 .link-status {
     position: fixed;
     top: 12px;
@@ -420,17 +371,6 @@ body.board-mode .link-notice {
 
 body.board-mode.has-custom-titlebar .link-notice {
     top: 92px;
-}
-
-.zoom-controls__label {
-    width: 68px;
-    min-width: 68px;
-    font-size: 13px;
-}
-
-body.board-mode .zoom-controls button {
-    min-width: 48px;
-    height: 48px;
 }
 
 .drawings-panel__toggle {
@@ -595,12 +535,6 @@ body.has-custom-titlebar .modal-backdrop {
     :root {
         --drawings-panel-width: 60vw;
     }
-
-    /* Dar ekranda panel genişken düğmeler kayınca ekrandan taşıp araç çubuğuna biniyordu;
-       yerinde kalırlar, açık panel onları örter. */
-    .zoom-controls {
-        right: 16px;
-    }
 }
 
 /* Araç çubuğu her zaman altta ve yataydır. Sol kenar ve azami genişlik ToolbarPanel
@@ -685,10 +619,6 @@ body .sidebar.sidebar--collapsed .sidebar__toolbar {
     }
 }
 
-body.zoom-above-toolbar .zoom-controls {
-    bottom: calc(var(--toolbar-height, 65px) + 24px);
-}
-
 .sidebar__tool {
     display: flex;
     align-items: center;
@@ -731,6 +661,36 @@ body.zoom-above-toolbar .zoom-controls {
     color: #374151;
     cursor: pointer;
     font-size: 22.5px;
+}
+
+/* Yakınlaştırma üçlüsü (− | % | +): çubukta tek grup, menüde de satırında yan yana. */
+.sidebar__zoom {
+    display: flex;
+    align-items: center;
+    gap: inherit;
+}
+
+.sidebar__menu .sidebar__zoom {
+    gap: 6px;
+}
+
+.sidebar__zoom .sidebar__zoom-label {
+    width: auto;
+    min-width: calc(var(--tool-size) + 14px);
+    padding: 0 6px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.sidebar__zoom svg {
+    width: 24px;
+    height: 24px;
+    pointer-events: none;
+}
+
+.sidebar__zoom .sidebar__tool:disabled {
+    color: #9ca3af;
+    cursor: default;
 }
 
 .sidebar__history:disabled {

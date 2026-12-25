@@ -13,7 +13,7 @@ export class ToolbarLayout {
     public readonly handle: HTMLButtonElement;
     private readonly zoomProbe: HTMLDivElement;
     private collapsed = false;
-    private layout = { expanded: 0, folded: 0, left: 0, width: 0 };
+    private layout = { expanded: 0, folded: 0 };
     private layoutFrame = 0;
     private menu: OverflowMenu | null = null;
 
@@ -98,8 +98,6 @@ export class ToolbarLayout {
         this.sidebar.append(this.toolbar, menu.element);
         document.body.appendChild(this.sidebar);
 
-        new MutationObserver(() => this.updateZoomPlacement())
-            .observe(document.body, { attributes: true, attributeFilter: ["class"] });
         this.update();
 
         window.addEventListener("resize", () => this.schedule());
@@ -227,7 +225,6 @@ export class ToolbarLayout {
         const availableWidth = window.innerWidth - 2 * margin;
         this.fit(availableWidth);
         const rowWidth = this.naturalWidth();
-        const rowHeight = toolbar.getBoundingClientRect().height;
         const handleBounds = this.handle.getBoundingClientRect();
         const frame = (toolbar.offsetWidth - toolbar.clientWidth) + 2 * parseFloat(getComputedStyle(toolbar).paddingLeft);
         sidebar.classList.toggle("sidebar--collapsed", wasCollapsed);
@@ -235,34 +232,12 @@ export class ToolbarLayout {
         const width = Math.min(rowWidth, availableWidth);
         const left = Math.max(margin, (window.innerWidth - width) / 2);
         sidebar.style.left = `${left / zoom}px`;
-        this.layout = { expanded: width / zoom, folded: handleBounds.width / zoom + frame, left, width };
-        document.body.style.setProperty("--toolbar-height", `${rowHeight}px`);
+        this.layout = { expanded: width / zoom, folded: handleBounds.width / zoom + frame };
 
-        this.updateZoomPlacement();
         this.applySize();
         void toolbar.offsetWidth;
         sidebar.classList.remove("sidebar--measuring");
         this.flyouts.placeOpen();
-
-    }
-
-    /** Alttaki çubuk yakınlaştırma düğmeleriyle çakışıyorsa düğmeler çubuğun üstüne çıkar (çizimler paneliyle kayar). */
-    private updateZoomPlacement(): void {
-
-        const body = document.body;
-        const zoomControls = document.querySelector<HTMLElement>(".zoom-controls");
-        let above = false;
-
-        if (zoomControls !== null) {
-            const panel = body.classList.contains("drawings-closed")
-                ? 0 : document.querySelector(".drawings-panel")?.getBoundingClientRect().width ?? 0;
-            const zoomLeft = window.innerWidth - panel - 16 - zoomControls.offsetWidth;
-            above = zoomLeft < this.layout.left + this.layout.width;
-        }
-
-        if (body.classList.contains("zoom-above-toolbar") !== above) {
-            body.classList.toggle("zoom-above-toolbar", above);
-        }
 
     }
 

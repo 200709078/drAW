@@ -14,6 +14,8 @@ const CLOSE_ICON = '<path d="M6 6l12 12"/><path d="M18 6L6 18"/>';
 export interface OverflowEntry {
     item: HTMLElement;
     label: () => string;
+    /** Etikete dokunmak öğenin ilk düğmesine basar (varsayılan); birden çok düğmeli öğede (yakınlaştırma) kapalıdır. */
+    labelActivates?: boolean;
 }
 
 export class OverflowMenu implements FlyoutMenuHost {
@@ -54,7 +56,7 @@ export class OverflowMenu implements FlyoutMenuHost {
         this.element.setAttribute("aria-label", "Menü");
         this.button.setAttribute("aria-controls", this.element.id);
 
-        for (const { item, label } of entries) {
+        for (const { item, label, labelActivates = true } of entries) {
             const row = document.createElement("div");
             row.className = "sidebar__menu-item";
             const text = document.createElement("span");
@@ -62,6 +64,10 @@ export class OverflowMenu implements FlyoutMenuHost {
             text.setAttribute("aria-hidden", "true");
             // Etikete dokunmak düğmeye dokunmakla aynıdır.
             text.addEventListener("click", () => {
+                if (!labelActivates) {
+                    return;
+                }
+
                 const trigger = item instanceof HTMLButtonElement ? item : item.querySelector("button");
                 trigger?.click();
             });

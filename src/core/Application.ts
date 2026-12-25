@@ -25,8 +25,7 @@ export class Application {
 
         new TitleBar();
         this.managers = new ManagerContainer();
-        // Toolbar yerleşimi yakınlaştırma düğmeleriyle çakışmayı ölçer; önce onlar oluşur.
-        new ZoomControls(this.managers.getDrawingContext().getViewport());
+        const zoomControls = new ZoomControls(this.managers.getDrawingContext().getViewport());
         const toolbar = new ToolbarPanel(
             this.managers.getToolManager(),
             this.managers.getPenTool(),
@@ -43,7 +42,8 @@ export class Application {
             this.managers.getCanvasManager().getCanvas(),
             this.managers.getPhotoLinkManager(),
             this.managers.getTextTool(),
-            this.managers.getQuickCapture()
+            this.managers.getQuickCapture(),
+            zoomControls.element
         );
 
         // Uygulama bağlı kapatıldıysa bağ geri kurulur: bağlı fotoğraftan sonraki boş çizime gelir (Yeni Çizim gibi).

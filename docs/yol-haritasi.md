@@ -497,7 +497,18 @@ Kullanıcı: "drAW araç çubuğu senin önerdiğin gibi olsun." Görüşülenle
 geniş ekranda en sağda dursun. dar ekranda ☰ menüsüne ilk olarak o girsin." Çizimler panelindeki ⓘ ve menünün ayrı
 Hakkında satırı kaldırıldı; ⓘ artık alt çubuğun en sağındaki düğme (`ToolbarPanel`), taşma sırasında ilk (çubuktaki sırası
 gereği menüde yine son satır). `guides-ui` testi: geniş pencerede en sağda, dar pencerede ☰ menüsünde, tek Hakkında düğmesi.
-Denendi: `npm test` (Node 333, Playwright 10), yerel Electron'da 1920 px çubuk. Kullanıcı denemesi bekleniyor.
+Denendi: `npm test` (Node 333, Playwright 10), yerel Electron'da 1920 px çubuk. Kullanıcı denedi: "hakkında ve şekiller
+tamam" (2026-12-25).
+
+**Yakınlaştırma düğmeleri çubukta (yerelde, 2026-12-25, kullanıcı kararı):** "zoom- sıfırlama ve zoom+ butonlarını da
+hakkında butonunun soluna alsak ve küçük ekranlarda onlar da takım olarak ☰ menüsüne girse sorun olur mu? böyle çok kopuk
+duruyorlar." → "evet uygula, yerelde kalsın" (önerilen iki nokta da kabul: çubuk katlanınca yakınlaştırma da katlanır;
+menüde yakınlaştırırken menü açık kalır). Sağ alttaki ayrı kutu ve onun çubuk/panelden kaçma kodu kaldırıldı; üçlü
+Hakkında'nın solunda tek grup, menüye Hakkında'dan hemen sonra takım olarak geçer ("Yakınlaştırma" satırı; etiket bir şey
+yapmaz). Genişlik: 1920 px'te çubuk 1179 px, tahta büyütmesiyle (1,2) 1414 px, ☰ çıkmıyor. `guides-ui` testi: geniş
+pencerede Hakkında'nın hemen solunda, dar pencerede menüde; menüde iki kez Yakınlaş menüyü kapatmaz, etiket bir şey
+yapmaz, sıfırla %100'e döner. Denendi: `npm test` (Node 333, Playwright 10), yerel Electron'da gerçek fareyle
+Yakınlaş/Sıfırla. Kullanıcı denemesi bekleniyor.
 
 Kullanıcı: "Hakkında yardım gibi ayrı pencerede açılsa nasıl olur?" → "tamam öyle yapalım. Diğer kardeşlere de bunu not et
 (özellikle hakkında kısmı hepsinde olmalı)." Aile kuralı: drAW, drAW2D, drAW3D, awPDF ve awCELL'in **hepsinde** Hakkında olur.

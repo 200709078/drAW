@@ -109,6 +109,16 @@ try {
         } else {
             assert(about[0].closest(".sidebar__menu"), `${dock}: Hakkında did not move into the ☰ menu`);
         }
+        // Yakınlaştırma üçlüsü Hakkında'nın hemen solunda; menüye onunla birlikte geçer.
+        const zoomGroup = document.querySelector(".sidebar__zoom");
+        assert(zoomGroup && zoomGroup.querySelectorAll("button").length === 3, `${dock}: zoom group is missing`);
+        assert(document.querySelectorAll(".sidebar__zoom").length === 1, `${dock}: zoom controls exist twice`);
+        if (dock === "toolbar") {
+            assert(zoomGroup.nextElementSibling === about[0] && zoomGroup.parentElement.classList.contains("sidebar__toolbar"),
+                `${dock}: zoom group is not left of Hakkında on the toolbar`);
+        } else {
+            assert(zoomGroup.closest(".sidebar__menu"), `${dock}: zoom group did not move into the ☰ menu`);
+        }
         assert(!document.body.classList.contains("dock-left"), "toolbar left the bottom edge");
         assert(menuButton.hidden === (dock === "toolbar"), `${dock}: ☰ visibility does not match`);
         if (dock === "menu") {
@@ -116,6 +126,17 @@ try {
             menuButton.click();
             assert(!menu.hidden && menuButton.getAttribute("aria-label") === "Menüyü Kapat", "☰ did not open the menu");
             assert(menuButton.title === "Menüyü Kapat", "✕ has the wrong tooltip");
+            // Menüde yakınlaştırınca menü açık kalır (art arda basılabilir); etikete dokunmak bir şey yapmaz.
+            const zoomIn = menu.querySelector('button[aria-label="Yakınlaş"]');
+            const zoomLabel = menu.querySelector('button[aria-label="Yakınlaştırmayı sıfırla"]');
+            zoomIn.click();
+            zoomIn.click();
+            assert(!menu.hidden && viewport.getScale() > 1.5 && zoomLabel.textContent === `${Math.round(viewport.getScale() * 100)}%`,
+                `menu: zooming in closed the menu or did not zoom (${viewport.getScale()})`);
+            zoomLabel.closest(".sidebar__menu-item").querySelector(".sidebar__menu-label").click();
+            assert(!menu.hidden && viewport.getScale() > 1.5, "menu: the Yakınlaştırma label acted like a button");
+            zoomLabel.click();
+            assert(!menu.hidden && viewport.getScale() === 1 && zoomLabel.textContent === "100%", "menu: reset did not return to 100%");
         }
         const button = trigger();
         const buttonBounds = button?.getBoundingClientRect();

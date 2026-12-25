@@ -19,8 +19,12 @@ const ZOOM_OUT_SVG = [
     `</svg>`
 ].join("");
 
+// Yakınlaştırma üçlüsü (− | % | +): alt çubukta Hakkında'nın solunda tek grup; dar ekranda Hakkında'dan sonra ☰ menüsüne
+// birlikte geçer (kullanıcı isteği, 2026-12-25). Tıklama yayılmaz: menüdeyken art arda basılabilsin diye menü açık kalır.
+
 export class ZoomControls {
 
+    public readonly element: HTMLDivElement;
     private readonly viewport: ViewportManager;
     private readonly label: HTMLButtonElement;
     private readonly zoomInButton: HTMLButtonElement;
@@ -30,8 +34,9 @@ export class ZoomControls {
 
         this.viewport = viewport;
 
-        const container = document.createElement("div");
-        container.className = "zoom-controls";
+        const container = this.element = document.createElement("div");
+        container.className = "sidebar__zoom";
+        container.setAttribute("role", "group");
         container.setAttribute("aria-label", "Yakınlaştırma");
 
         const zoomOut = this.createButton("Uzaklaş", () => {
@@ -43,7 +48,7 @@ export class ZoomControls {
         this.label = this.createButton("Yakınlaştırmayı sıfırla", () => {
             this.viewport.reset();
         });
-        this.label.classList.add("zoom-controls__label");
+        this.label.classList.add("sidebar__zoom-label");
 
         const zoomIn = this.createButton("Yakınlaş", () => {
             this.viewport.zoomAt(window.innerWidth / 2, window.innerHeight / 2, 1.25);
@@ -52,7 +57,6 @@ export class ZoomControls {
         this.zoomInButton = zoomIn;
 
         container.append(zoomOut, this.label, zoomIn);
-        document.body.appendChild(container);
 
         this.viewport.addChangeListener(this.refresh);
         this.refresh();
@@ -63,10 +67,12 @@ export class ZoomControls {
 
         const button = document.createElement("button");
         button.type = "button";
+        button.className = "sidebar__tool";
         button.title = label;
         button.setAttribute("aria-label", label);
         button.addEventListener("click", (event) => {
             event.preventDefault();
+            // ☰ menüsü düğme tıklamasıyla kapanır; yakınlaştırmada açık kalsın.
             event.stopPropagation();
             onClick();
         });

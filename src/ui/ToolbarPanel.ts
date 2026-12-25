@@ -97,7 +97,8 @@ export class ToolbarPanel {
         canvas: HTMLCanvasElement,
         photoLinkManager: LinkedPhotoManager | null = null,
         textTool: TextTool,
-        quickCapture: QuickCaptureController
+        quickCapture: QuickCaptureController,
+        zoomControls: HTMLElement
     ) {
 
         const sidebar = document.createElement("aside");
@@ -299,10 +300,13 @@ export class ToolbarPanel {
             textButton,
             ...(quickCapture.isAvailable() ? [capture.control] : []),
             guides.control,
+            zoomControls,
             aboutButton
         );
+        // Yakınlaştırma üçlüsü Hakkında'dan hemen sonra, takım olarak menüye geçer; etiketi bir işe basmaz.
         overflow.push(
             { item: aboutButton, label: () => "Hakkında" },
+            { item: zoomControls, label: () => "Yakınlaştırma", labelActivates: false },
             { item: guides.control, label: () => "Kılavuz Çizgileri" },
             ...(quickCapture.isAvailable() ? [{ item: capture.control, label: () => "Ekran Alıntısı" }] : []),
             { item: linkButton, label: () => linkButton.title || "Klasör Bağla" },
