@@ -92,6 +92,7 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     öykünme (☰: Önceki/Sonraki Çizim, Kılavuz, Uzaklaştır/Sıfırla/Yakınlaştır, Hakkında), tahta `?tahta=1` 1920 px,
     360 px telefon öykünmesi (dokunma); fareyle Sihirli Kalem (çember + merkez, yatay hipotenüslü ve eksenlere oturan dik
     üçgen + sembol, kare), düzlem yerleştirme. APK'da ayrıca Android geri tuşu (menü, Hakkında, seçim) ve 823 px'te düzlem.
+  - Kullanıcı deneme APK'sında denedi: "denedim sorun yok" (2026-12-25); deneme uygulaması telefondan kaldırıldı.
 - **Kalınlık paleti olduğu gibi kalır (2026-12-25, kullanıcı kararı):** öteki paletler seçili seçeneği gizler; kalınlıkta
   seçili kalınlık işaretli görünmeye devam eder ("biraz daha kalın/ince" seçimi için). Ekran Alıntısı paletinde
   gizlenecek seçili seçenek yok.
