@@ -60,11 +60,11 @@ const AXES_OPTION_ICONS: Record<AxesOption, string> = {
         `<path d="m6 9-3 3 3 3"/><path d="m18 9 3 3-3 3"/>`,
         `</svg>`
     ].join(""),
+    // Sayılar: aralıklı "1  2" (kullanıcı isteği, 2026-12-25; eskisi "1 2 |" gibi okunuyordu).
     numbers: [
         `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"`,
         ` stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">`,
-        `<path d="M4 9h2v8"/><path d="M4 17h4"/><path d="M12 10a2 2 0 0 1 4 0c0 2-4 3-4 7h4"/>`,
-        `<path d="M19 8v9"/>`,
+        `<path d="M2 7.5 6 4v16"/><path d="M14 8a4 4 0 0 1 8 0c0 4-8 6-8 12h8"/>`,
         `</svg>`
     ].join(""),
     grid: [

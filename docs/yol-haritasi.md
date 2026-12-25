@@ -86,6 +86,12 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
   - **İkinci renk düğmesinde dolu kare** (kullanıcı: "ikinci renk düğmesinin içine renk çember yerine birincil renk
     düğmesindeki gibi oturabilir mi?" / "ikincil renk butonu?"): daire yerine birincil renk gibi düğmeyi dolduran yuvarlak
     köşeli renk (düğme − 9 px, 6 px köşe); telefonda 28 px şeritte 20 × 32 px (400 px altı) / 20 × 36 px.
+  - **Sayılar düğmesinin simgesi** (kullanıcı: "bu eksen sayılarını göster ikonu kötü oldu biraz. Bunun yerine 1  2 yapabilir
+    misin ikonu." / "bir tık daha büyük puntoyla."): aralıklı, kutuyu dolduran "1  2" (rakamlar 16/24 boy).
+  - **Panel oku** kararı yukarıda; **masaüstü Chrome** (google-chrome, ayrı profil): 1920 px (menü yok, 18 öğe), 760 px
+    öykünme (☰: Önceki/Sonraki Çizim, Kılavuz, Uzaklaştır/Sıfırla/Yakınlaştır, Hakkında), tahta `?tahta=1` 1920 px,
+    360 px telefon öykünmesi (dokunma); fareyle Sihirli Kalem (çember + merkez, yatay hipotenüslü ve eksenlere oturan dik
+    üçgen + sembol, kare), düzlem yerleştirme. APK'da ayrıca Android geri tuşu (menü, Hakkında, seçim) ve 823 px'te düzlem.
 - **Kalınlık paleti olduğu gibi kalır (2026-12-25, kullanıcı kararı):** öteki paletler seçili seçeneği gizler; kalınlıkta
   seçili kalınlık işaretli görünmeye devam eder ("biraz daha kalın/ince" seçimi için). Ekran Alıntısı paletinde
   gizlenecek seçili seçenek yok.
