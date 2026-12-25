@@ -170,6 +170,21 @@ yönde altta olduğu için yön kilidi yok.
     `ToolbarPanel`'den kullanır; kayıt sürerken ikinci dokunuş açılışı bozmaz). Denendi: tip denetimi, `npm test`
     (Node testleri, gerçek fareyle iki Playwright testi: düğmelerin yeri, soluk ada dokunma). Deneme paketi
     `0.0.12-kirpma.2` → `~/Masaüstü/drAW_0.0.12-kirpma.2_amd64.deb`; kullanıcı PC'de ve tahtada denedi, sorun yok.
+- **Fotoğraf tutucunun yeri ve en büyük genişliği (2026-12-25, kullanıcı isteği; öneri, kodlanmadı).** Kullanıcı: "fotoğraf
+  tutucu çok az daha alta yerleşsin ve sağ panel kapalı iken genişlik en fazla sağ panel açma kapama okuna (hatta bu okun
+  biraz daha soluna) kadar genişleyebilsin. Kodlama yapma açıkla sadece." Bulgu: "Analitik Dönüşümler" klasöründe 1920×1080
+  ekranda 7 fotoğraf ((3), (4), (5), (6), (8), (9), (10); en/boy 3,6–4,4) ekran genişliğine dayanıyor, sağ ucu panel okunun
+  altına giriyor.
+  - Bugün: tutucu çizimin sol üstünde (16, 16) (`HOLDER_MARGIN`); boy ekranın yarısı; en fazla genişlik pencere − 2×16,
+    yani sağda 16 px kalır; panel kapalıyken ok (40 px) sağ kenarda durduğu için fotoğrafın ucu okun altında kalır.
+  - Öneri: (1) üst boşluk 16 → 32 px (yalnız aşağı; sol 16 kalır); seçimin ✕ düğmesi ve sağ üstteki soluk ad için yer
+    açılır. (2) en fazla genişlik: sağda ok (40 px) + 16 px boşluk bırakılır → pencere − 16 − 56 (1920'de 1888 → 1848 px).
+    Çerçeve boyu değişmez; geniş fotoğraf çerçeveye sığdırılır (altında/üstünde boşluk), Önceki/Sonraki düğmeleri yerinde.
+    (3) yalnız yeni yerleşen fotoğraflar (bağlama, ◀▶, Yeni Çizim, açılışta geri kurma, soluk ada dokunma); kayıtlı
+    çizimler değişmez; kullanıcının verdiği boy korunur, yalnız yeni sınırı aşmaz. Tahtada da ok 40 px genişlikte.
+  - Kullanıcı kararı bekleyen: panel **açıkken** sınır ne olsun — (a) panelden bağımsız aynı sınır (önerilen: paneli
+    açıp kapamak fotoğrafı değiştirmez, açık panel geçici olarak üstünü örter) ya da (b) panel açıkken yerleşen fotoğraf
+    panelin soluna kadar. Üst boşluk değeri (32 önerisi) kullanıcı deneyince ayarlanabilir.
 - **Fotoğraf çerçevesinin yüksekliği sabit kalsın (2026-12-06, kullanıcı isteği). Yapıldı (0.0.11, 2026-12-13).** Kullanıcı:
   "klasör bağlamada eklenen fotoğraf çerçevesinde yükseklik değişmesin ki sonraki önceki butonu hep aynı yerinde
   kalsın." Bugün: fotoğraf ekran yüksekliğinin yarısı boyunda eklenir, en-boy oranı korunur ve ekrandan geniş
