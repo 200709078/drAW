@@ -189,7 +189,8 @@ yönde altta olduğu için yön kilidi yok.
     genişlik pencere − 16 − 56. Denendi: `npm test` (Node 313, Playwright 10; `photo-autosave`'daki ölçüler 1248 → 1208),
     yerel Electron'da 1920×1080'de "Dönüşümler (10).jpg": çerçeve 16…1864 px, ok 1880'de başlıyor.
   - **Gözlem:** çok geniş fotoğrafta seçimin ✕ düğmesi (çerçevenin sağ üst köşesinde) sağ üstteki soluk adın ucunu
-    örtüyor; önceden de vardı. Tamamen ayırmak için çerçevenin yaklaşık 60 px aşağı inmesi gerekir; kullanıcıya soruldu.
+    örtüyor; önceden de vardı. Tamamen ayırmak için çerçevenin yaklaşık 60 px aşağı inmesi gerekir. Kullanıcı (2026-12-25):
+    "32 px'te kalsın".
 - **Fotoğraf çerçevesinin yüksekliği sabit kalsın (2026-12-06, kullanıcı isteği). Yapıldı (0.0.11, 2026-12-13).** Kullanıcı:
   "klasör bağlamada eklenen fotoğraf çerçevesinde yükseklik değişmesin ki sonraki önceki butonu hep aynı yerinde
   kalsın." Bugün: fotoğraf ekran yüksekliğinin yarısı boyunda eklenir, en-boy oranı korunur ve ekrandan geniş
