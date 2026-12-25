@@ -380,6 +380,55 @@ body.board-mode .link-status--reopen {
     padding: 8px 14px;
 }
 
+/* Bağ kendiliğinden kopunca (fotoğraf silindi) sağ üstteki adın altında birkaç saniye görünen not. */
+.link-notice {
+    position: fixed;
+    top: 46px;
+    right: calc(var(--drawings-panel-width) + 12px);
+    z-index: 6;
+    max-width: 40vw;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: rgb(31 41 55 / 90%);
+    color: white;
+    font: 500 13px system-ui, sans-serif;
+    pointer-events: none;
+    transition: right 0.36s ease;
+}
+
+.link-notice[hidden] {
+    display: none;
+}
+
+.link-notice--visible {
+    animation: link-notice 4s ease forwards;
+}
+
+@keyframes link-notice {
+    0% { opacity: 0; }
+    8% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+body.drawings-closed .link-notice {
+    right: 12px;
+}
+
+body.has-custom-titlebar .link-notice {
+    top: 82px;
+}
+
+body.board-mode .link-notice {
+    top: 56px;
+    padding: 10px 16px;
+    font-size: 16px;
+}
+
+body.board-mode.has-custom-titlebar .link-notice {
+    top: 92px;
+}
+
 .zoom-controls__label {
     width: 68px;
     min-width: 68px;

@@ -104,10 +104,20 @@ yönde altta olduğu için yön kilidi yok.
 
 ## Klasör bağlama — bekleyen ayrıntılar
 
-- Açılışta otomatik bağ geri yükleme: `LinkedPhotoManager.restore()` var ama
-  açılışta çağrılmıyor; son klasör hatırlanıyor, yeniden bağlama kullanıcıyla.
-- Bağlı butonun ipucunda klasör adı (şu an yalnız "Klasör Bağını Kopar").
-- Tutucu silinerek bağ koptuğunda kısa bilgi notu (şu an sessiz).
+- **Üç küçük iş (2026-12-25, kullanıcı: "klasör bağlamadaki üç küçük işi yap. ancak sadece yerelde kalsın. yeni sürüm vb
+  yayınlama henüz."). Kodlandı, yalnız yerelde commit'li; GitHub'a gönderilmedi, sürüm yok.**
+  1. ~~Açılışta otomatik bağ geri yükleme~~: `restore()` Eylül'deki araç çubuğu birleştirmesinde açılıştan düşmüştü;
+     yeniden `Application`'dan çağrılıyor. Uygulama bağlıyken kapatıldıysa açılışta bağ kurulur ve bağlı fotoğraftan
+     sonraki fotoğraf boş çizime gelir (Yeni Çizim gibi). Son fotoğrafta kapatıldıysa ya da dosya artık yoksa bağ
+     kurulmaz; son fotoğrafın adı sağ üstte soluk "(bağ yok)" kalır, dokununca yeniden açılır. Sayfa doluysa fotoğraf
+     konmaz (açılışta sayfa hep boş). Klasöre erişilemiyorsa (ör. USB takılı değil) sessizce normal açılır, bağ
+     sonraki açılış için saklı kalır.
+  2. ~~Bağlı butonun ipucunda klasör adı~~: "Klasör Bağını Kopar (Dönüşümler)"; erişilebilir ad değişmedi.
+  3. ~~Tutucu silinince kısa bilgi notu~~: fotoğraf kendi çiziminde silinince (silgi, seçip silme, Temizle) sağ üstteki
+     adın altında 4 saniye "Fotoğraf silindiği için klasör bağı koptu." görünür (`.link-notice`, CSS animasyonu);
+     elle Klasör Bağını Kopar'da çıkmaz.
+  Denendi: tip denetimi, `npm test` (Node 313, Playwright 10; `photo-autosave`'a beş test), yerel Electron'da ayrı
+  profille: açılışta 2. fotoğraf geldi, ipucu, silince not, son fotoğrafta kapatılınca soluk ad.
 - **Fotoğrafı kenarlardan kırpma (2026-12-21, kullanıcı isteği). Yapıldı (0.0.12, 2026-12-21).** Kullanıcı: "fotoğraf tutucunun
   kenar orta noktalarından tutarak fotoğrafın kenarlarından istediğim kadar kısmının gözükmemesini istiyorum … fotoğraf
   yeniden boyutlanmayacak alttan istediğim kadar kısmı kırpılacak … alt orta tutamacı aşağı doğru kaydırdığımda daha önce

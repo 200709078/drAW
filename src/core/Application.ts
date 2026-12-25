@@ -46,6 +46,10 @@ export class Application {
             this.managers.getQuickCapture()
         );
 
+        // Uygulama bağlı kapatıldıysa bağ geri kurulur: bağlı fotoğraftan sonraki boş çizime gelir (Yeni Çizim gibi).
+        // Son fotoğrafta kapatıldıysa ya da dosya yoksa bağ kurulmaz, adı sağ üstte soluk kalır.
+        void this.managers.getPhotoLinkManager().restore();
+
         registerShutdownHandlers(this.managers.getAutoSaveManager(), closeTextEditor);
 
         const autoSave = this.managers.getAutoSaveManager();

@@ -86,6 +86,8 @@ function fixture(t) {
         photos, auto, document, history, local, storage, records,
         // Sağ üstteki bağ etiketi (LinkedPhotoManager'ın oluşturduğu ilk öğe).
         status: elements[0],
+        // Bağ kendiliğinden kopunca çıkan kısa not (ilk gerektiğinde oluşturulan ikinci öğe).
+        notice: () => elements[1],
         storedPhoto: () => records.get(auto.getActiveDocument().getId()).getCanvasState().getData().images[0].dataUrl,
         linkedName: () => JSON.parse(local.get("draw:photo-link")).fileName,
         draw() {
@@ -1438,4 +1440,74 @@ test("a photo cropped before the link broke comes back with its crop in the same
     const [image] = f.document.getCurrentPage().getImages();
     assert.equal(image.getDataUrl(), "data:image/png;base64,3.png");
     assert.deepEqual(image.getCrop(), { top: 0, right: 0, bottom: 0.25, left: 0 });
+});
+
+test("at start-up a link closed at the last photo is not restored; its name stays faded and tappable", async (t) => {
+    const f = fixture(t);
+    f.local.set("draw:photo-link", JSON.stringify({ folderPath: "/photos", fileName: "3.png" }));
+    await f.photos.restore();
+    assert.equal(f.photos.isLinked(), false);
+    assert.equal(f.document.getCurrentPage().getImages().length, 0);
+    assert.equal(f.local.has("draw:photo-link"), false);
+    assert.equal(f.status.textContent, "\\photos\\3.png (bağ yok)");
+    assert.equal(f.status.classList.contains("link-status--reopen"), true);
+});
+
+test("at start-up a link whose photo is gone keeps only the faded name", async (t) => {
+    const f = fixture(t);
+    f.local.set("draw:photo-link", JSON.stringify({ folderPath: "/photos", fileName: "silinen.png" }));
+    await f.photos.restore();
+    assert.equal(f.photos.isLinked(), false);
+    assert.equal(f.document.getCurrentPage().getImages().length, 0);
+    assert.equal(f.status.textContent, "\\photos\\silinen.png (bağ yok)");
+});
+
+test("restoring the link never puts the photo over a page that already has content", async (t) => {
+    const f = fixture(t);
+    f.local.set("draw:photo-link", JSON.stringify({ folderPath: "/photos", fileName: "1.png" }));
+    f.draw();
+    await f.photos.restore();
+    assert.equal(f.photos.isLinked(), false);
+    assert.equal(f.document.getCurrentPage().getImages().length, 0);
+    assert.equal(f.linkedName(), "1.png", "the stored link is kept for a later start");
+});
+
+test("the link button's tooltip names the linked folder", async (t) => {
+    const f = fixture(t);
+    const attributes = {};
+    const button = {
+        hidden: false, innerHTML: "", title: "",
+        addEventListener() {},
+        setAttribute: (name, value) => { attributes[name] = value; }
+    };
+    f.photos.attachButton(button);
+    assert.equal(button.title, "Klasör Bağla");
+    window.drAWDesktop.photoFolder.selectPhoto = async () => ({ folderPath: "/home/ogretmen/Dönüşümler", fileName: "1.png" });
+    await f.photos.toggle();
+    assert.equal(button.title, "Klasör Bağını Kopar (Dönüşümler)");
+    assert.equal(attributes["aria-label"], "Klasör bağını kopar");
+    await f.photos.toggle();
+    assert.equal(button.title, "Klasör Bağla");
+    assert.equal(attributes["aria-label"], "Klasör bağla");
+});
+
+test("deleting the linked photo shows a short notice; a manual unlink does not", async (t) => {
+    const f = fixture(t);
+    await f.photos.toggle();
+    await f.photos.toggle();
+    assert.equal(f.notice(), undefined, "manual unlink shows no notice");
+
+    await f.photos.toggle();
+    const holder = f.document.getCurrentPage().getImages().find((image) => f.photos.isLinkedHolder(image));
+    f.history.begin();
+    f.document.getCurrentPage().removeImage(holder);
+    f.history.commit();
+    assert.equal(f.photos.isLinked(), false);
+    const notice = f.notice();
+    assert.equal(notice.textContent, "Fotoğraf silindiği için klasör bağı koptu.");
+    assert.equal(notice.hidden, false);
+    assert.equal(notice.classList.contains("link-notice--visible"), true);
+    notice.dispatch("animationend");
+    assert.equal(notice.hidden, true);
+    assert.equal(notice.classList.contains("link-notice--visible"), false);
 });

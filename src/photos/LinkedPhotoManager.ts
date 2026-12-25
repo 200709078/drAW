@@ -59,6 +59,8 @@ export class LinkedPhotoManager {
     private toolManager: ToolManager | null;
     private linkButton: HTMLButtonElement | null;
     private readonly statusElement: HTMLDivElement;
+    // Bağ kendiliğinden kopunca birkaç saniye görünen kısa not (ilk gerektiğinde oluşturulur).
+    private noticeElement: HTMLDivElement | null;
 
     private folderPath: string | null;
     private lastFolderPath: string | undefined;
@@ -114,6 +116,7 @@ export class LinkedPhotoManager {
             }
         });
         document.body.appendChild(this.statusElement);
+        this.noticeElement = null;
         this.folderPath = null;
         this.lastFolderPath = undefined;
         this.fileName = null;
@@ -180,7 +183,7 @@ export class LinkedPhotoManager {
             } else if (change === "undo" || change === "redo") {
                 this.restoreHolderAfterHistory();
             } else if (!this.suppressValidation && !this.holderOnPage()) {
-                this.unlink();
+                this.unlinkDeleted();
             }
         });
 
@@ -294,9 +297,11 @@ export class LinkedPhotoManager {
 
         const index = files.indexOf(stored.fileName);
 
-        // Son fotoğraftaysak veya dosya yoksa sessizce normal açılış.
+        // Son fotoğraftaysak veya dosya yoksa bağ kurulmaz; son fotoğrafın adı soluk kalır (dokununca yeniden açılır).
         if (index === -1 || index + 1 >= files.length) {
             this.clearStoredLink();
+            this.writeLastPhoto(this.photoLabel(stored.folderPath, stored.fileName), stored);
+            this.refreshButton();
 
             return;
         }
@@ -309,7 +314,8 @@ export class LinkedPhotoManager {
             return;
         }
 
-        if (photo === null) {
+        // Açılışta çizim boş gelir; yine de dolu bir sayfanın üstüne fotoğraf konmaz.
+        if (photo === null || !this.currentPageIsEmpty()) {
             return;
         }
 
@@ -364,7 +370,7 @@ export class LinkedPhotoManager {
 
         // Bu oturumda tutucu kendi çizimine eklendiyse yokluğu silinme sayılır.
         if (this.holderDeleted()) {
-            this.unlink();
+            this.unlinkDeleted();
         }
 
         const revision = this.linkRevision;
@@ -465,7 +471,7 @@ export class LinkedPhotoManager {
         this.suppressValidation = false;
 
         if (this.holderDeleted()) {
-            this.unlink();
+            this.unlinkDeleted();
         }
 
     }
@@ -579,6 +585,40 @@ export class LinkedPhotoManager {
 
     }
 
+    // Tutucu kendi çiziminde silinince (silgi, seçip silme, Temizle) bağ kopar ve bunu kısa bir notla söyler.
+    private unlinkDeleted(): void {
+
+        this.unlink();
+        this.showNotice("Fotoğraf silindiği için klasör bağı koptu.");
+
+    }
+
+    private showNotice(message: string): void {
+
+        if (this.noticeElement === null) {
+            const notice = document.createElement("div");
+            notice.className = "link-notice";
+            notice.setAttribute("role", "status");
+            notice.hidden = true;
+            // Görünme süresini CSS animasyonu belirler; bitince gizlenir.
+            notice.addEventListener("animationend", () => {
+                notice.hidden = true;
+                notice.classList.remove("link-notice--visible");
+            });
+            document.body.appendChild(notice);
+            this.noticeElement = notice;
+        }
+
+        const notice = this.noticeElement;
+        notice.textContent = message;
+        notice.hidden = false;
+        // Animasyonu baştan başlat (art arda iki not).
+        notice.classList.remove("link-notice--visible");
+        void notice.offsetWidth;
+        notice.classList.add("link-notice--visible");
+
+    }
+
     /**
      * Bağ kopukken sağ üstteki soluk ada dokunulunca son fotoğrafı yeniden açar ve klasörü yeniden bağlar (kullanıcı
      * isteği 2026-12-21). Şimdiki çizim boşsa fotoğraf ona gelir; değilse Yeni Çizim gibi çizim kaydedilir ve fotoğraf
@@ -672,7 +712,7 @@ export class LinkedPhotoManager {
         }
 
         if (this.holderDeleted()) {
-            this.unlink();
+            this.unlinkDeleted();
 
             return;
         }
@@ -1006,9 +1046,10 @@ export class LinkedPhotoManager {
 
         this.linkButton.hidden = false;
 
-        if (this.isLinked()) {
+        if (this.isLinked() && this.folderPath !== null) {
             this.linkButton.innerHTML = ICON_UNLINK;
-            this.linkButton.title = "Klasör Bağını Kopar";
+            // İpucu bağlı klasörü de söyler; erişilebilir ad sabit kalır.
+            this.linkButton.title = `Klasör Bağını Kopar (${this.folderName(this.folderPath)})`;
             this.linkButton.setAttribute("aria-label", "Klasör bağını kopar");
         } else {
             this.linkButton.innerHTML = ICON_LINK;
@@ -1018,11 +1059,15 @@ export class LinkedPhotoManager {
 
     }
 
+    private folderName(folderPath: string): string {
+
+        return folderPath.split(/[/\\]/).filter((part) => part !== "").pop() ?? folderPath;
+
+    }
+
     private photoLabel(folderPath: string, fileName: string): string {
 
-        const folderName = folderPath.split(/[/\\]/).filter((part) => part !== "").pop() ?? folderPath;
-
-        return `\\${folderName}\\${fileName}`;
+        return `\\${this.folderName(folderPath)}\\${fileName}`;
 
     }
 
