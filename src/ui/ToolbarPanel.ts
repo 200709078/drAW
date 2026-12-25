@@ -159,7 +159,8 @@ export class ToolbarPanel {
                 { label: "Çizgi Silgi", icon: eraserStrokeIcon, activate: () => toolManager.setTool(eraserTool) }
             ],
             isActive: () => toolManager.getActiveTool() === partialEraserTool || toolManager.getActiveTool() === eraserTool,
-            markTool
+            markTool,
+            hideSelectedOption: true
         }, flyouts);
         const shapeOptions: Array<{ type: ShapeKind; label: string; icon: string }> = [
             { type: "line", label: "Çizgi", icon: lineIcon },

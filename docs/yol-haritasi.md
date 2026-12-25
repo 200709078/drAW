@@ -95,7 +95,11 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
   - **Yapıldı (yerelde, 2026-12-25; kullanıcı: "kalemi böyle yap bi bakayım önce yerelde"):** yalnız kalem grubu;
     `ToolGroup`'a `hideSelectedOption` eklendi, seçili kalem palette `hidden` (CSS `.sidebar__pen-option[hidden]`).
     Silgi ve şekil grupları değişmedi. Denendi: `npm test` (Node 333, Playwright 10; `storage-ui`'ye iki denetim),
-    yerel Electron'da iki yön de ekran görüntüsüyle. Kullanıcı denemesi bekleniyor.
+    yerel Electron'da iki yön de ekran görüntüsüyle. Kullanıcı denedi: "kalem tamam" (2026-12-25).
+  - **Silgi de aynı (yerelde, 2026-12-25; kullanıcı: "silgiyi de aynı yap"):** silgi grubu da `hideSelectedOption`;
+    Normal Silgi seçiliyken palette yalnız Çizgi Silgi, tersi de öyle (CSS `.sidebar__eraser-option[hidden]`). Şekil
+    grubu değişmedi. Denendi: `npm test` (Node 333, Playwright 10; `storage-ui`'ye iki denetim daha), yerel Electron'da
+    iki yön de ekran görüntüsüyle. Kullanıcı denemesi bekleniyor.
 - ~~**Dosya uzantısı (24 Ekim 2026):**~~ **Yapıldı (0.0.11, 2026-12-13)**, aşağıdaki "Yapıldı" notu.
 - **Avuçla silme (24 Ekim 2026, beklemede; kullanıcı 2026-12-13: "şimdilik avuçla silme beklesin"):** Silgi seçmeden avuçla silme. Plan:
   büyük temas (ör. >3 cm, `PointerEvent.width/height`) temas süresince geniş silgi

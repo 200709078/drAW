@@ -973,7 +973,8 @@ body.zoom-above-toolbar .zoom-controls {
     font-weight: 700;
 }
 
-.sidebar__pen-option[hidden] {
+.sidebar__pen-option[hidden],
+.sidebar__eraser-option[hidden] {
     display: none;
 }
 

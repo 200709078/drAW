@@ -671,6 +671,14 @@ try {
     penOption("Fosforlu Kalem").click();
     assert(!penOption("Normal Kalem").hidden && penOption("Fosforlu Kalem").hidden,
         "pen palette should show only the normal pen while the highlighter is selected");
+    // The eraser palette shows only the eraser that is not selected.
+    const eraserOption = (label) => document.querySelector(`.sidebar__eraser-option[aria-label="${label}"]`);
+    eraserOption("Normal Silgi").click();
+    assert(eraserOption("Normal Silgi").hidden && !eraserOption("Çizgi Silgi").hidden,
+        "eraser palette should show only the stroke eraser while the normal eraser is selected");
+    eraserOption("Çizgi Silgi").click();
+    assert(!eraserOption("Normal Silgi").hidden && eraserOption("Çizgi Silgi").hidden,
+        "eraser palette should show only the normal eraser while the stroke eraser is selected");
     for (const label of ["Normal Silgi", "Çizgi Silgi"]) {
         document.querySelector('button[aria-label="Fosforlu Kalem"]').click();
         document.querySelector(`button[aria-label="${label}"]`).click();
