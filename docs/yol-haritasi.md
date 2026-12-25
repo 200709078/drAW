@@ -40,8 +40,8 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     (eğik elips eksenlere oturur); ekranda 24 pikselden küçük çizim şekle dönmez. Simge: kalem + parıltı; imleç: mor
     uçlu kalem + yıldız. Denendi: `npm test` (Node 342, Playwright 10; yeni `tests/shape-recognizer.test.cjs`, her
     şekil 40 tohumla), 100 tohumluk ölçümde hepsi doğru; yerel Electron'da gerçek fare olaylarıyla sekiz çizim (çember,
-    elips, üçgen, dik üçgen, dikdörtgen, kare, çizgi, S eğrisi) ve geri al. Bekleyen: kullanıcının PC ve tahta
-    denemesi (tahtada parmakla titrek çizgide eşikler).
+    elips, üçgen, dik üçgen, dikdörtgen, kare, çizgi, S eğrisi) ve geri al. Kullanıcı denedi: "sihirli kalem de tamam"
+    (2026-12-25). Bekleyen: tahtada parmakla deneme (titrek çizgide eşikler).
 - **Koordinat eksenleri aracı (2026-12-24, kullanıcı isteği). Kodlandı (2026-12-25), yalnız yerelde (kullanıcı: "yerelde kalsın değişiklikler"); GitHub'a gönderilmedi, sürüm yok.** Kullanıcı: "drAW da bir de koordinat
   eksenleri çizme aracı gibi bir şey daha lazım. O araç sayesinde koordinat eksenleri hazır gelecek."
   - **Yer (öneri):** Şekiller grubuna "Koordinat Eksenleri". Tuvale dokununca o noktada başlangıçlı hazır eksen takımı
@@ -87,7 +87,8 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
   - **Şekillerde başta (yerelde, 2026-12-25; kullanıcı: "şekillerde koordinat eksenleri aracı başta olsun. doğru çıkmasın
     yani açılışta koordinat eksenleri çıksın."):** Koordinat Eksenleri şekil grubunun ilk seçeneği; açılışta Şekil
     düğmesi onu gösterir, ilk basış eksen aracını seçer (eskiden Çizgi). Sıra: Eksenler, Çizgi, Dikdörtgen, Çember,
-    Üçgen. Denendi: `npm test` (Node 333, Playwright 10), yerel Electron. Kullanıcı denemesi bekleniyor.
+    Üçgen. Denendi: `npm test` (Node 333, Playwright 10), yerel Electron. Kullanıcı denedi: "hakkında ve şekiller tamam"
+    (2026-12-25).
   - **Kullanıcı denemesi (2026-12-25):** "Denemeler tamam sorun yok." Kareli zemin: "sayfayı kastetmedim. kendi ızgarasını
     kastettim." (uygulandığı gibi).
   - **Başlangıcı çerçeve içinde taşıma (2026-12-25, kullanıcı isteği). Kodlandı, yalnız yerelde.** Kullanıcı: "orijin (eksenler)
@@ -534,7 +535,7 @@ Yakınlaş/Sıfırla. Kullanıcı denedi: "sorun yok" (2026-12-25).
 gibi sadeleştirebilir miyiz?" → "evet uygula, yerelde kalsın"):** seçili renk düğmede, palette öteki yedi renk sabit
 sırayla; önceki renk paletten gizlenmez (öneri kabul: iki renk birden yer değiştirmesin). Yeni Çizim yine Kırmızı.
 `guides-ui`: Kırmızı ve Mavi seçiliyken görünen yedi renk, önceki renk düğmesiyle geri dönüş. Denendi: `npm test`
-(Node 333, Playwright 10), yerel Electron'da ekran görüntüsüyle. Kullanıcı denemesi bekleniyor.
+(Node 333, Playwright 10), yerel Electron'da ekran görüntüsüyle. Kullanıcı denedi: "renk paleti de tamam" (2026-12-25).
 
 Kullanıcı: "Hakkında yardım gibi ayrı pencerede açılsa nasıl olur?" → "tamam öyle yapalım. Diğer kardeşlere de bunu not et
 (özellikle hakkında kısmı hepsinde olmalı)." Aile kuralı: drAW, drAW2D, drAW3D, awPDF ve awCELL'in **hepsinde** Hakkında olur.
