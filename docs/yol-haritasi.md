@@ -42,6 +42,16 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     şekil 40 tohumla), 100 tohumluk ölçümde hepsi doğru; yerel Electron'da gerçek fare olaylarıyla sekiz çizim (çember,
     elips, üçgen, dik üçgen, dikdörtgen, kare, çizgi, S eğrisi) ve geri al. Kullanıcı denedi: "sihirli kalem de tamam"
     (2026-12-25). Bekleyen: tahtada parmakla deneme (titrek çizgide eşikler).
+  - **Şekil araçlarını kaldırma (2026-12-25, kullanıcı isteği; kodlanmadı):** "şimdi sihirli kalemimiz olduğu için
+    çizgi, dikdörtgen, çember, üçgen araçlarını kaldıralım. Onların yerinde sadece koordinat eksenleri (Aslında
+    Koordinat Düzlemi olmalı ismi) aracı kalsın tek başına. Eğer bu şekil araçlarını kaldırırsak ileride geri
+    döndürebilir miyiz? Kodlama yapma." Anlaşılan: Şekil grubu tek düğme "Koordinat Düzlemi" olur (paletsiz); Çizgi,
+    Dikdörtgen, Çember, Üçgen kalkar; kayıtlı çizimlerdeki şekiller olduğu gibi kalır, kayıt biçimi (`axes`) değişmez.
+    Geri dönüş: kaldırma tek commit olursa `git revert` ile; kullanıcıya soruldu (kod da silinsin mi, yalnız çubuktan
+    mı kalksın; tahta denemesinden önce mi sonra mı).
+- **Kalınlık paleti olduğu gibi kalır (2026-12-25, kullanıcı kararı):** öteki paletler seçili seçeneği gizler; kalınlıkta
+  seçili kalınlık işaretli görünmeye devam eder ("biraz daha kalın/ince" seçimi için). Ekran Alıntısı paletinde
+  gizlenecek seçili seçenek yok.
 - **Koordinat eksenleri aracı (2026-12-24, kullanıcı isteği). Kodlandı (2026-12-25), yalnız yerelde (kullanıcı: "yerelde kalsın değişiklikler"); GitHub'a gönderilmedi, sürüm yok.** Kullanıcı: "drAW da bir de koordinat
   eksenleri çizme aracı gibi bir şey daha lazım. O araç sayesinde koordinat eksenleri hazır gelecek."
   - **Yer (öneri):** Şekiller grubuna "Koordinat Eksenleri". Tuvale dokununca o noktada başlangıçlı hazır eksen takımı
