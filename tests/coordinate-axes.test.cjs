@@ -237,15 +237,17 @@ test("option buttons change the selected axes, are undoable, and the last choice
     const f = fixture(t);
     f.tap(400, 300);
     const axes = f.axes()[0];
+    assert.equal(axes.getShowGrid(), true, "the grid is on at first use");
     f.button("Sayılar").click();
     f.button("Izgara").click();
     f.button("Yalnız I. bölge").click();
     assert.equal(axes.getShowNumbers(), true);
-    assert.equal(axes.getShowGrid(), true);
+    assert.equal(axes.getShowGrid(), false);
     assert.equal(axes.isFirstQuadrant(), true);
     assert.equal(f.button("Sayılar").attributes["aria-pressed"], "true");
+    assert.equal(f.button("Izgara").attributes["aria-pressed"], "false");
     assert.equal(f.button("Yalnız I. bölge").title, "Dört Bölge");
-    assert.deepEqual(readAxesPreferences(), { firstQuadrant: true, numbers: true, grid: true });
+    assert.deepEqual(readAxesPreferences(), { firstQuadrant: true, numbers: true, grid: false, axes: true });
 
     assert.equal(f.history.undo(), true);
     assert.equal(f.axes()[0].isFirstQuadrant(), false, "one undo takes back one option");
@@ -255,14 +257,15 @@ test("option buttons change the selected axes, are undoable, and the last choice
     const second = f.axes()[1];
     assert.equal(second.isFirstQuadrant(), true);
     assert.equal(second.getShowNumbers(), true);
-    assert.equal(second.getShowGrid(), true);
+    assert.equal(second.getShowGrid(), false);
 });
 
-test("a fresh device starts with four quadrants, numbers and grid off", (t) => {
+test("a fresh device starts with four quadrants, numbers off and the axes' own grid on", (t) => {
     fixture(t);
-    assert.deepEqual(readAxesPreferences(), four);
+    const fresh = { firstQuadrant: false, numbers: false, grid: true, axes: true };
+    assert.deepEqual(readAxesPreferences(), fresh);
     window.localStorage.setItem("draw:axes-options", "{bozuk");
-    assert.deepEqual(readAxesPreferences(), four);
+    assert.deepEqual(readAxesPreferences(), fresh);
     writeAxesPreferences({ firstQuadrant: false, numbers: true, grid: false });
     assert.equal(readAxesPreferences().numbers, true);
 });
@@ -337,4 +340,58 @@ test("Çizgi Silgi removes the whole axes set from its line; Normal Silgi leaves
     assert.equal(f.axes().length, 0);
     assert.equal(f.history.undo(), true);
     assert.equal(f.axes().length, 1);
+});
+
+test("the left and bottom handles sit outside the negative arrows and can close those halves completely", (t) => {
+    const f = fixture(t);
+    f.tap(400, 300);
+    const axes = f.axes()[0];
+    const bounds = axes.getBounds();
+    assert.ok(bounds.minX < axes.getXAxis().x1 && bounds.maxY > axes.getYAxis().y1, "arrow tips are inside the box");
+    const midY = (bounds.minY + bounds.maxY) / 2;
+    f.send("pointerdown", 2, bounds.minX, midY);
+    f.send("pointermove", 2, 420, midY);
+    f.send("pointerup", 2, 420, midY);
+    assert.equal(axes.getExtent().left, 0);
+    const closed = axes.getBounds();
+    f.send("pointerdown", 3, closed.minX, (closed.minY + closed.maxY) / 2);
+    f.send("pointermove", 3, closed.minX - 100, (closed.minY + closed.maxY) / 2);
+    f.send("pointerup", 3, closed.minX - 100, (closed.minY + closed.maxY) / 2);
+    assert.equal(axes.getExtent().left, 2, "two units back out");
+});
+
+test("hiding the axes leaves only the grid; axes and grid never disappear together; the choice is remembered", (t) => {
+    const f = fixture(t);
+    f.tap(400, 300);
+    const axes = f.axes()[0];
+    assert.equal(f.button("Eksenler").attributes["aria-pressed"], "true");
+    assert.equal(f.button("Eksenler").title, "Eksenleri Gizle");
+    f.button("Izgara").click();
+    assert.equal(axes.getShowGrid(), false);
+    f.button("Eksenler").click();
+    assert.equal(axes.getShowAxes(), false);
+    assert.equal(axes.getShowGrid(), true, "hiding the axes turns the grid back on");
+    assert.equal(f.button("Sayılar").disabled, true, "numbers go with the axes");
+    assert.deepEqual(readAxesPreferences(), { firstQuadrant: false, numbers: false, grid: true, axes: false });
+
+    // Hidden axes are grabbed on the grid lines (the empty axis line no longer counts as an axis).
+    assert.equal(axes.hitTest(475, 325, 8), false, "inside a cell, not on a line");
+    assert.equal(axes.hitTest(450, 330, 8), true, "on a grid line");
+    assert.equal(axes.intersectsRect(410, 210, 440, 240), false, "a rectangle inside one cell");
+
+    f.button("Izgara").click();
+    assert.equal(axes.getShowGrid(), false);
+    assert.equal(axes.getShowAxes(), true, "turning the grid off brings the axes back");
+
+    f.tools.setTool(f.shapes);
+    f.button("Eksenler");
+    f.tap(1000, 600);
+    assert.equal(f.axes()[1].getShowAxes(), true);
+    assert.equal(f.axes()[1].getShowGrid(), false);
+
+    const saved = CoordinateAxes.fromJSON({ ...axes.toJSON(), axes: false, grid: true });
+    assert.equal(saved.getShowAxes(), false);
+    const older = { ...axes.toJSON() };
+    delete older.axes;
+    assert.equal(CoordinateAxes.fromJSON(older).getShowAxes(), true, "records without the field show their axes");
 });

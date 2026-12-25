@@ -42,14 +42,22 @@ type ResizeOriginals = {
     axes: Array<{ originX: number; originY: number; unit: number; extent: AxesExtent }>;
 };
 
-type AxesOption = "quadrant" | "numbers" | "grid";
+type AxesOption = "quadrant" | "axes" | "numbers" | "grid";
 
 const AXES_OPTION_ICONS: Record<AxesOption, string> = {
-    // Dört bölge / I. bölge: oklu iki eksen.
+    // Dört bölge / I. bölge: I. bölgenin köşesi.
     quadrant: [
         `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"`,
         ` stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">`,
-        `<path d="M12 21V3"/><path d="m9 6 3-3 3 3"/><path d="M3 12h18"/><path d="m18 9 3 3-3 3"/>`,
+        `<path d="M5 20V3"/><path d="m2 6 3-3 3 3"/><path d="M5 20h16"/><path d="m18 17 3 3-3 3"/>`,
+        `</svg>`
+    ].join(""),
+    // Eksenleri göster / gizle: iki ucu oklu eksenler (aracın simgesi).
+    axes: [
+        `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"`,
+        ` stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">`,
+        `<path d="M12 3v18"/><path d="m9 6 3-3 3 3"/><path d="m9 18 3 3 3-3"/><path d="M3 12h18"/>`,
+        `<path d="m6 9-3 3 3 3"/><path d="m18 9 3 3-3 3"/>`,
         `</svg>`
     ].join(""),
     numbers: [
@@ -835,13 +843,14 @@ export class SelectionTool extends Tool {
                 extent.right = Math.round((pointerX - original.originX) / unit - 0.6);
                 break;
             case "left":
-                extent.left = Math.round((original.originX - pointerX) / unit - 0.5);
+                // Sol ve alt tutamaç okun ucundan çeyrek birim dışarıda (CoordinateAxes.getBounds).
+                extent.left = Math.round((original.originX - pointerX) / unit - 0.75);
                 break;
             case "top":
                 extent.up = Math.round((original.originY - pointerY) / unit - 0.6);
                 break;
             case "bottom":
-                extent.down = Math.round((pointerY - original.originY) / unit - 0.5);
+                extent.down = Math.round((pointerY - original.originY) / unit - 0.75);
                 break;
             default: {
                 const anchor = this.getTextResizeAnchor(this.activeHandle, this.resizeBounds);
@@ -1507,19 +1516,21 @@ export class SelectionTool extends Tool {
         }
 
         if (this.axesButtons === null) {
-            this.axesButtons = new Map((["quadrant", "numbers", "grid"] as const)
+            this.axesButtons = new Map((["quadrant", "axes", "numbers", "grid"] as const)
                 .map((option) => [option, this.createAxesButton(option)]));
         }
 
         const viewport = this.drawingContext.getViewport();
         const pressed: Record<AxesOption, boolean> = {
             quadrant: axes.isFirstQuadrant(),
+            axes: axes.getShowAxes(),
             numbers: axes.getShowNumbers(),
             grid: axes.getShowGrid()
         };
         // İpucu basınca ne olacağını söyler.
         const titles: Record<AxesOption, string> = {
             quadrant: pressed.quadrant ? "Dört Bölge" : "Yalnız I. Bölge",
+            axes: pressed.axes ? "Eksenleri Gizle" : "Eksenleri Göster",
             numbers: pressed.numbers ? "Sayıları Gizle" : "Sayıları Göster",
             grid: pressed.grid ? "Izgarayı Gizle" : "Izgarayı Göster"
         };
@@ -1535,6 +1546,8 @@ export class SelectionTool extends Tool {
             button.classList.toggle("axes-option--on", pressed[option]);
             button.setAttribute("aria-pressed", String(pressed[option]));
             button.title = titles[option];
+            // Sayılar eksenlerle birlikte görünür; eksenler gizliyken sayı düğmesi kapalı.
+            button.disabled = option === "numbers" && !axes.getShowAxes();
             button.hidden = false;
             index++;
         }
@@ -1545,6 +1558,7 @@ export class SelectionTool extends Tool {
 
         const labels: Record<AxesOption, string> = {
             quadrant: "Yalnız I. bölge",
+            axes: "Eksenler",
             numbers: "Sayılar",
             grid: "Izgara"
         };
@@ -1582,8 +1596,22 @@ export class SelectionTool extends Tool {
         } else if (option === "numbers") {
             axes.setShowNumbers(!axes.getShowNumbers());
             updateAxesPreference("numbers", axes.getShowNumbers());
+        } else if (option === "axes") {
+            axes.setShowAxes(!axes.getShowAxes());
+            // Eksenler ve ızgara birden gizlenmez: eksenleri gizleyince ızgara açılır.
+            if (!axes.getShowAxes() && !axes.getShowGrid()) {
+                axes.setShowGrid(true);
+            }
         } else {
             axes.setShowGrid(!axes.getShowGrid());
+            // Eksenler gizliyken ızgarayı kapatınca eksenler geri gelir.
+            if (!axes.getShowGrid() && !axes.getShowAxes()) {
+                axes.setShowAxes(true);
+            }
+        }
+
+        if (option === "axes" || option === "grid") {
+            updateAxesPreference("axes", axes.getShowAxes());
             updateAxesPreference("grid", axes.getShowGrid());
         }
 

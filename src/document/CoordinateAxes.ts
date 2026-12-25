@@ -32,6 +32,8 @@ const AXIS_OVERHANG = 0.5;
 const LABEL_ROOM = 0.6;
 // Başlangıcın solunda ve altında "O" ile y sayılarına kalan en küçük yer.
 const ORIGIN_ROOM = 0.8;
+// Sol ve alt uçtaki okun ucundan sonra sınır kutusuna kalan pay: ok, seçimin tutamacının altında kalmasın.
+const NEGATIVE_ARROW_ROOM = 0.25;
 
 export function snapToAxesGrid(value: number): number {
 
@@ -79,6 +81,9 @@ export class CoordinateAxes {
     private extent: AxesExtent;
     private showNumbers: boolean;
     private showGrid: boolean;
+    // Eksen çizgileri, oklar, çentikler, yazılar ve sayılar (kullanıcı isteği 2026-12-25). Gizliyken yalnız ızgara
+    // görünür; ikisi birden gizlenemez (SelectionTool), görünmez nesne kalmasın.
+    private showAxes: boolean;
 
     constructor(
         originX: number,
@@ -88,7 +93,8 @@ export class CoordinateAxes {
             left: AXES_DEFAULT_EXTENT, right: AXES_DEFAULT_EXTENT, up: AXES_DEFAULT_EXTENT, down: AXES_DEFAULT_EXTENT
         },
         showNumbers: boolean = false,
-        showGrid: boolean = false
+        showGrid: boolean = false,
+        showAxes: boolean = true
     ) {
 
         this.originX = originX;
@@ -97,6 +103,7 @@ export class CoordinateAxes {
         this.extent = normalizeExtent(extent);
         this.showNumbers = showNumbers;
         this.showGrid = showGrid;
+        this.showAxes = showAxes || !showGrid;
 
     }
 
@@ -181,6 +188,18 @@ export class CoordinateAxes {
 
     }
 
+    public getShowAxes(): boolean {
+
+        return this.showAxes;
+
+    }
+
+    public setShowAxes(show: boolean): void {
+
+        this.showAxes = show;
+
+    }
+
     /** Dört bölgeye geçince sol ve aşağı, sağ ve yukarı kadar açılır; I. bölgeye geçince kapanır. */
     public setFirstQuadrant(first: boolean): void {
 
@@ -223,16 +242,24 @@ export class CoordinateAxes {
         const unit = this.unit;
 
         return {
-            minX: this.originX - Math.max(left + AXIS_OVERHANG, ORIGIN_ROOM) * unit,
+            minX: this.originX - Math.max(left > 0 ? left + AXIS_OVERHANG + NEGATIVE_ARROW_ROOM : 0, ORIGIN_ROOM) * unit,
             maxX: this.originX + (right + LABEL_ROOM) * unit,
             minY: this.originY - (up + LABEL_ROOM) * unit,
-            maxY: this.originY + Math.max(down + AXIS_OVERHANG, ORIGIN_ROOM) * unit
+            maxY: this.originY + Math.max(down > 0 ? down + AXIS_OVERHANG + NEGATIVE_ARROW_ROOM : 0, ORIGIN_ROOM) * unit
         };
 
     }
 
-    /** Eksen çizgilerinden birine yakın mı (içteki boş alan sayılmaz; oraya çizilenler seçilebilsin). */
+    /**
+     * Eksen çizgilerinden birine yakın mı (içteki boş alan sayılmaz; oraya çizilenler seçilebilsin). Eksenler gizliyken
+     * görünen ızgara çizgilerinden biri.
+     */
     public hitTest(x: number, y: number, tolerance: number): boolean {
+
+        if (!this.showAxes) {
+            return this.gridLines().some((line) =>
+                distanceToSegment(x, y, line.x1, line.y1, line.x2, line.y2) <= tolerance);
+        }
 
         const xAxis = this.getXAxis();
         const yAxis = this.getYAxis();
@@ -242,8 +269,14 @@ export class CoordinateAxes {
 
     }
 
-    /** Seçim dikdörtgeni eksen çizgilerinden birini kesiyor mu. */
+    /** Seçim dikdörtgeni eksen çizgilerinden (eksenler gizliyken ızgara çizgilerinden) birini kesiyor mu. */
     public intersectsRect(minX: number, minY: number, maxX: number, maxY: number): boolean {
+
+        if (!this.showAxes) {
+            return this.gridLines().some((line) =>
+                Math.max(line.x1, line.x2) >= minX && Math.min(line.x1, line.x2) <= maxX &&
+                Math.max(line.y1, line.y2) >= minY && Math.min(line.y1, line.y2) <= maxY);
+        }
 
         const xAxis = this.getXAxis();
         const yAxis = this.getYAxis();
@@ -256,6 +289,31 @@ export class CoordinateAxes {
 
     }
 
+    /** Izgaranın dikey ve yatay çizgileri (her birimde, eksenlerin kapladığı dikdörtgende). */
+    public gridLines(): Array<{ x1: number; y1: number; x2: number; y2: number }> {
+
+        const { left, right, up, down } = this.extent;
+        const unit = this.unit;
+        const lines: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
+        const top = this.originY - up * unit;
+        const bottom = this.originY + down * unit;
+        const leftX = this.originX - left * unit;
+        const rightX = this.originX + right * unit;
+
+        for (let index = -left; index <= right; index++) {
+            const x = this.originX + index * unit;
+            lines.push({ x1: x, y1: top, x2: x, y2: bottom });
+        }
+
+        for (let index = -down; index <= up; index++) {
+            const y = this.originY - index * unit;
+            lines.push({ x1: leftX, y1: y, x2: rightX, y2: y });
+        }
+
+        return lines;
+
+    }
+
     public clone(): CoordinateAxes {
 
         return new CoordinateAxes(
@@ -264,7 +322,8 @@ export class CoordinateAxes {
             this.unit,
             this.getExtent(),
             this.showNumbers,
-            this.showGrid
+            this.showGrid,
+            this.showAxes
         );
 
     }
@@ -277,7 +336,8 @@ export class CoordinateAxes {
             unit: this.unit,
             extent: this.getExtent(),
             numbers: this.showNumbers,
-            grid: this.showGrid
+            grid: this.showGrid,
+            axes: this.showAxes
         };
 
     }
@@ -305,7 +365,9 @@ export class CoordinateAxes {
             record.unit,
             { left: extent.left, right: extent.right, up: extent.up, down: extent.down },
             record.numbers === true,
-            record.grid === true
+            record.grid === true,
+            // Alan yoksa eksenler görünür.
+            record.axes !== false
         );
 
     }

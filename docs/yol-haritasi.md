@@ -55,6 +55,18 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     0.0.12 ve öncesi eksenleri göstermez, yeniden kaydederse eksenler kaybolur).
   - Denendi: tip denetimi, `npm test` (Node 329, Playwright 10; yeni `tests/coordinate-axes.test.cjs`), yerel Electron'da
     dokunarak yerleştirme, sayılar, ızgara, I. bölge (ekran görüntüleriyle). Bekleyen: kullanıcının PC ve tahta denemesi.
+  - **Ek istekler (2026-12-25, kullanıcı):** "Koordinat Eksenleri butonunun simgesinden sayı işaretleri için kullandığın
+    çizgileri kaldır sadece eksenler olsun simgede. Ayrıca simgedeki eksenlerin her iki ucunda da ok olsun." / "Kareli
+    zemin açılışta açık gelsin." / "Koordinat eksenlerinin de her iki ucunda da ok olsun." / "bir de eksenleri göster
+    gizle de olsun seçenekler arasında." Uygulandı (yerelde): simge iki ucu oklu iki eksen, çentiksiz; eksenin kendi
+    ızgarası ilk kullanımda açık (sonra yine son seçim); eksenlerin iki ucunda ok (I. bölgede sol/alt uç başlangıç
+    olduğu için orada ok yok; sol ve alt oktan sonra tutamaçlara çeyrek birim pay); dördüncü seçenek "Eksenler"
+    (göster/gizle; gizliyken yalnız ızgara görünür, sayılar da gizlenir ve Sayılar düğmesi kapalı; eksenler ve ızgara
+    birden gizlenemez: eksen gizlenince ızgara açılır, eksenler gizliyken ızgara kapanınca eksenler geri gelir; gizli
+    eksenler ızgara çizgilerinden tutulur; son seçim hatırlanır; dosyada `axes: false`, alan yoksa görünür). Bölge
+    düğmesinin simgesi artık I. bölge köşesi. Denendi: `npm test` (Node 331, Playwright 10), yerel Electron ekran
+    görüntüleri. Not: "kareli zemin açılışta açık" eksenin kendi ızgarası olarak anlaşıldı; sayfanın kareli zemini
+    (kılavuz) değişmedi, Yeni Çizim yine çizgisiz başlar.
 - ~~**Dosya uzantısı (24 Ekim 2026):**~~ **Yapıldı (0.0.11, 2026-12-13)**, aşağıdaki "Yapıldı" notu.
 - **Avuçla silme (24 Ekim 2026, beklemede; kullanıcı 2026-12-13: "şimdilik avuçla silme beklesin"):** Silgi seçmeden avuçla silme. Plan:
   büyük temas (ör. >3 cm, `PointerEvent.width/height`) temas süresince geniş silgi

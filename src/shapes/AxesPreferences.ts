@@ -1,13 +1,14 @@
 /**
  * Koordinat eksenlerinin cihaz tercihi (kullanıcı kararı 2026-12-25): bölge, sayılar ve ızgara için en son ne seçildiyse
  * yeni eksenler öyle gelir. Çizime değil, bu cihaza kaydedilir (localStorage). İlk kullanımda dört bölge, sayılar kapalı,
- * ızgara kapalı.
+ * ızgara (eksenin kendi kareli zemini) açık (kullanıcı isteği 2026-12-25).
  */
 
 export type AxesPreferences = {
     firstQuadrant: boolean;
     numbers: boolean;
     grid: boolean;
+    axes: boolean;
 };
 
 const STORAGE_KEY = "draw:axes-options";
@@ -15,7 +16,8 @@ const STORAGE_KEY = "draw:axes-options";
 export const DEFAULT_AXES_PREFERENCES: AxesPreferences = {
     firstQuadrant: false,
     numbers: false,
-    grid: false
+    grid: true,
+    axes: true
 };
 
 export function readAxesPreferences(): AxesPreferences {
@@ -37,7 +39,12 @@ export function readAxesPreferences(): AxesPreferences {
         const read = (key: keyof AxesPreferences): boolean =>
             typeof record[key] === "boolean" ? record[key] as boolean : DEFAULT_AXES_PREFERENCES[key];
 
-        return { firstQuadrant: read("firstQuadrant"), numbers: read("numbers"), grid: read("grid") };
+        return {
+            firstQuadrant: read("firstQuadrant"),
+            numbers: read("numbers"),
+            grid: read("grid"),
+            axes: read("axes")
+        };
     } catch {
         return { ...DEFAULT_AXES_PREFERENCES };
     }

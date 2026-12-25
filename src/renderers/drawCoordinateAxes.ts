@@ -46,33 +46,36 @@ export function drawCoordinateAxes(
         context.lineWidth = Math.max(1, style.lineWidth / 2);
         context.beginPath();
 
-        for (let index = -left; index <= right; index++) {
-            const x = originX + index * unit;
-            context.moveTo(x, originY - up * unit);
-            context.lineTo(x, originY + down * unit);
-        }
-
-        for (let index = -down; index <= up; index++) {
-            const y = originY - index * unit;
-            context.moveTo(originX - left * unit, y);
-            context.lineTo(originX + right * unit, y);
+        for (const line of axes.gridLines()) {
+            context.moveTo(line.x1, line.y1);
+            context.lineTo(line.x2, line.y2);
         }
 
         context.stroke();
+    }
+
+    // Eksenler gizliyse yalnız ızgara kalır (sayılar ve yazılar da eksenle birlikte gizlenir).
+    if (!axes.getShowAxes()) {
+        context.restore();
+
+        return;
     }
 
     context.strokeStyle = AXES_COLOR;
     context.fillStyle = AXES_COLOR;
     context.lineWidth = style.lineWidth;
 
-    // Okun ucu çizginin ucundadır; çizgi okun içinde biter ki uç sivri kalsın.
+    // Okun ucu çizginin ucundadır; çizgi okun içinde biter ki uç sivri kalsın. Eksenin iki ucunda da ok var
+    // (kullanıcı isteği 2026-12-25); I. bölgede sol ve alt uç başlangıçtır, orada ok yok.
     const arrowLength = Math.max(unit * 0.24, style.lineWidth * 3);
     const arrowHalf = Math.max(unit * 0.1, style.lineWidth * 1.5);
+    const leftArrow = left > 0;
+    const downArrow = down > 0;
 
     context.beginPath();
-    context.moveTo(xAxis.x1, xAxis.y);
+    context.moveTo(xAxis.x1 + (leftArrow ? arrowLength / 2 : 0), xAxis.y);
     context.lineTo(xAxis.x2 - arrowLength / 2, xAxis.y);
-    context.moveTo(yAxis.x, yAxis.y1);
+    context.moveTo(yAxis.x, yAxis.y1 - (downArrow ? arrowLength / 2 : 0));
     context.lineTo(yAxis.x, yAxis.y2 + arrowLength / 2);
 
     // Çentikler (başlangıçta yok).
@@ -105,6 +108,21 @@ export function drawCoordinateAxes(
     context.lineTo(yAxis.x - arrowHalf, yAxis.y2 + arrowLength);
     context.lineTo(yAxis.x + arrowHalf, yAxis.y2 + arrowLength);
     context.closePath();
+
+    if (leftArrow) {
+        context.moveTo(xAxis.x1, xAxis.y);
+        context.lineTo(xAxis.x1 + arrowLength, xAxis.y - arrowHalf);
+        context.lineTo(xAxis.x1 + arrowLength, xAxis.y + arrowHalf);
+        context.closePath();
+    }
+
+    if (downArrow) {
+        context.moveTo(yAxis.x, yAxis.y1);
+        context.lineTo(yAxis.x - arrowHalf, yAxis.y1 - arrowLength);
+        context.lineTo(yAxis.x + arrowHalf, yAxis.y1 - arrowLength);
+        context.closePath();
+    }
+
     context.fill();
 
     const numberSize = unit * 0.34;

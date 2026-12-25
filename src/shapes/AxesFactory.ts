@@ -31,7 +31,8 @@ export function createTappedAxes(x: number, y: number, preferences: AxesPreferen
         AXES_GRID_STEP,
         extent,
         preferences.numbers,
-        preferences.grid
+        preferences.grid,
+        preferences.axes
     );
 
 }
@@ -63,7 +64,7 @@ export function createDraggedAxes(
             right: fit(maxX - originX, unit),
             up: fit(originY - minY, unit),
             down: 0
-        }, preferences.numbers, preferences.grid);
+        }, preferences.numbers, preferences.grid, preferences.axes);
     }
 
     const originX = snapToAxesGrid((minX + maxX) / 2);
@@ -74,6 +75,6 @@ export function createDraggedAxes(
         right: fit(maxX - originX, unit),
         up: fit(originY - minY, unit),
         down: fit(maxY - originY, unit)
-    }, preferences.numbers, preferences.grid);
+    }, preferences.numbers, preferences.grid, preferences.axes);
 
 }
