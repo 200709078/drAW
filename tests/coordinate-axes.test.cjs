@@ -48,6 +48,41 @@ test("a tapped axes set sits on the grid with five units in every direction; fir
     assert.equal(first.getShowGrid(), true);
 });
 
+test("a tapped axes set fits a small screen: fewer units per axis, x and y may differ, smaller unit if needed, inside the area", () => {
+    const inside = (axes, area) => {
+        const bounds = axes.getBounds();
+        assert.ok(bounds.minX >= area.minX && bounds.maxX <= area.maxX, `x ${bounds.minX}..${bounds.maxX}`);
+        assert.ok(bounds.minY >= area.minY && bounds.maxY <= area.maxY, `y ${bounds.minY}..${bounds.maxY}`);
+    };
+
+    // Sığan geniş ekranda eski davranış aynen.
+    const wide = createTappedAxes(412, 288, four, { minX: 0, minY: 0, maxX: 1600, maxY: 900 });
+    assert.deepEqual([wide.getOriginX(), wide.getOriginY(), wide.getUnit()], [400, 300, 50]);
+    assert.deepEqual(wide.getExtent(), { left: 5, right: 5, up: 5, down: 5 });
+
+    // Telefon (392 px genişlik): birim 40, x ekseni kısa, y ekseni 5'er birim.
+    const phone = { minX: 8, minY: 64, maxX: 344, maxY: 639 };
+    const tapped = createTappedAxes(30, 600, four, phone);
+    assert.equal(tapped.getUnit(), 40);
+    assert.deepEqual(tapped.getExtent(), { left: 3, right: 4, up: 5, down: 5 });
+    assert.equal(tapped.getOriginX() % 40, 0);
+    assert.equal(tapped.getOriginY() % 40, 0);
+    inside(tapped, phone);
+
+    const firstPhone = createTappedAxes(200, 300, { firstQuadrant: true, numbers: true, grid: true }, phone);
+    assert.equal(firstPhone.getUnit(), 50);
+    assert.deepEqual(firstPhone.getExtent(), { left: 0, right: 5, up: 5, down: 0 });
+    inside(firstPhone, phone);
+
+    // Daha dar: birim 30'a iner, her yarı eksen en az 1.
+    const tiny = { minX: 0, minY: 0, maxX: 150, maxY: 200 };
+    const small = createTappedAxes(75, 100, four, tiny);
+    assert.equal(small.getUnit(), 30);
+    const extent = small.getExtent();
+    assert.ok(Math.min(extent.left, extent.right, extent.up, extent.down) >= 1);
+    inside(small, tiny);
+});
+
 test("a dragged axes set fills the rectangle: centred origin for four quadrants, bottom-left for the first", () => {
     const axes = createDraggedAxes(100, 100, 700, 500, four);
     assert.deepEqual([axes.getOriginX(), axes.getOriginY()], [400, 300]);
@@ -224,6 +259,17 @@ for (const pointerType of ["mouse", "touch", "pen"]) {
         assert.equal(f.axes().length, 0);
     });
 }
+
+test("on a phone-sized canvas a tapped plane fits the screen above the toolbar", (t) => {
+    const f = fixture(t);
+    Object.assign(f.canvas, { clientWidth: 392, clientHeight: 735 });
+    f.tap(40, 620, "touch");
+    const axes = f.axes()[0];
+    assert.equal(axes.getUnit(), 40);
+    assert.deepEqual(axes.getExtent(), { left: 3, right: 4, up: 5, down: 5 });
+    const bounds = axes.getBounds();
+    assert.ok(bounds.minX >= 8 && bounds.maxX <= 392 - 48 && bounds.minY >= 64 && bounds.maxY <= 735 - 96, JSON.stringify(bounds));
+});
 
 test("dragging with the axes tool fills the dragged rectangle", (t) => {
     const f = fixture(t);
