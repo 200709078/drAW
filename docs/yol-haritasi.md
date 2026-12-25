@@ -67,6 +67,20 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     düğmesinin simgesi artık I. bölge köşesi. Denendi: `npm test` (Node 331, Playwright 10), yerel Electron ekran
     görüntüleri. Not: "kareli zemin açılışta açık" eksenin kendi ızgarası olarak anlaşıldı; sayfanın kareli zemini
     (kılavuz) değişmedi, Yeni Çizim yine çizgisiz başlar.
+  - **Kullanıcı denemesi (2026-12-25):** "Denemeler tamam sorun yok." Kareli zemin: "sayfayı kastetmedim. kendi ızgarasını
+    kastettim." (uygulandığı gibi).
+  - **Başlangıcı çerçeve içinde taşıma (2026-12-25, kullanıcı isteği; öneri, kodlanmadı).** Kullanıcı: "orijin (eksenler)
+    gözükürken orijini tutup eksenler penceresi içerisindeki konumunu kendim değiştirebilir miyim? Sadece öneride bulun
+    değişiklik yapma."
+    - Öneri: tek eksen takımı seçiliyken O'da yuvarlak mavi bir tutamaç; sürükleyince O birim birim kayar, dış çerçeve
+      (ızgara dikdörtgeni) yerinde kalır: sol + sağ ve yukarı + aşağı toplamı değişmez (5/5 → 2 birim sağa → 7/3). Sayılar
+      kendiliğinden yeniden yazılır; çentikler kare çizgilerinde kalır. Bir geri alma adımı. Dosya biçimi değişmez (uzunluklar
+      zaten saklanıyor). Eksenler gizliyken tutamaç yok. Tahtada dokunma alanı köşe tutamaçlarınınki kadar.
+    - Sınırlar: O çerçevenin dışına çıkmaz; sağ ve yukarı en az 1 birim (ok ve "x", "y" yazısı orada); sol ve aşağı 0'a
+      inebilir (O sol alt köşeye gelince I. bölge olur, Bölge düğmesi kendiliğinden işaretlenir).
+    - Kullanıcı kararı bekleyen: görünür tutamaç (önerilen) mi, tutamaçsız doğrudan O'yu sürüklemek mi; sağ/yukarı da 0'a
+      inebilsin mi (yalnız II., III. ya da IV. bölge); I. bölgeden Dört Bölge'ye geçince çerçeve büyüsün mü (bugünkü)
+      yoksa aynı çerçevede O ortaya mı gelsin.
 - ~~**Dosya uzantısı (24 Ekim 2026):**~~ **Yapıldı (0.0.11, 2026-12-13)**, aşağıdaki "Yapıldı" notu.
 - **Avuçla silme (24 Ekim 2026, beklemede; kullanıcı 2026-12-13: "şimdilik avuçla silme beklesin"):** Silgi seçmeden avuçla silme. Plan:
   büyük temas (ör. >3 cm, `PointerEvent.width/height`) temas süresince geniş silgi
