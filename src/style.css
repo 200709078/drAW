@@ -548,10 +548,10 @@ body.has-custom-titlebar .modal-backdrop {
     font-family: system-ui, sans-serif;
 }
 
-/* Açık menü ya da palet yakınlaştırma düğmelerinin ve çizimler panelinin üstünde kalır
-   (panel düğmesi, başlık çubuğu ve pencereler yine üstte). */
+/* Açık menü ya da palet çizimler panelinin ve panel düğmesinin (z-index 30) üstünde kalır; telefonda
+   yukarı açılan menü düğmenin altında kalıyordu (2026-12-25). Başlık çubuğu ve pencereler yine üstte. */
 .sidebar:has(.sidebar__menu:not([hidden]), .sidebar__flyout:not([hidden])) {
-    z-index: 25;
+    z-index: 35;
 }
 
 /* Sabit düğmeler bile sığmazsa (çok dar ekran) çubuk yana kaydırılır. Kaydırma çubuğu gizlidir:
@@ -593,18 +593,27 @@ body .sidebar.sidebar--collapsed .sidebar__toolbar {
         --tool-size: 44px;
     }
 
+    /* Boşluk ekrana göre 3–6 px: sabit düğmeler (drAW, renk, önceki renk 28 px, geri al, yinele, kalem, silgi, ☰ ve
+       12 + 2 px çerçeve = 350 px + 7 boşluk) iki yanda 8 px payla sığar. Telefonda düğmeler iç içe görünüyordu
+       (kullanıcı bildirimi, 2026-12-25). */
     .sidebar__toolbar {
-        gap: 3px;
+        gap: clamp(3px, calc((100vw - 366px) / 7), 6px);
         padding: 6px;
+    }
+
+    /* "drAW" 18 px'te ~44 px; düğmeye sığsın (genel kural sonra geldiği için seçici daha belirgin). */
+    .sidebar__toolbar > .sidebar__handle {
+        font-size: 16px;
     }
 
     .sidebar__toolbar > .sidebar__prev-color {
         width: 28px;
     }
 
+    /* 28 px şeritte daire iki yanda 5 px boşlukla (20 px'te çerçeveye yapışık görünüyordu, 2026-12-25). */
     .sidebar__toolbar > .sidebar__prev-color .sidebar__prev-color-swatch {
-        width: 20px;
-        height: 20px;
+        width: 16px;
+        height: 16px;
     }
 }
 
@@ -614,8 +623,13 @@ body .sidebar.sidebar--collapsed .sidebar__toolbar {
         --tool-size: 40px;
     }
 
+    /* 40 px düğmelerle sabit düğmeler 322 px + 7 boşluk: 360 px'te 3 px, 392 px'te 6 px. */
     .sidebar__toolbar {
-        gap: 2px;
+        gap: clamp(2px, calc((100vw - 338px) / 7), 6px);
+    }
+
+    .sidebar__toolbar > .sidebar__handle {
+        font-size: 15px;
     }
 }
 
