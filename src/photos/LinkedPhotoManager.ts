@@ -16,6 +16,11 @@ const LAST_PHOTO_KEY = "draw:photo-last-name";
 // anahtardan önce kopmuş bağlarda yol, son bağlanan klasörden (LAST_FOLDER_KEY) bulunur.
 const LAST_PHOTO_FILE_KEY = "draw:photo-last-file";
 const HOLDER_MARGIN = 16;
+// Tutucunun üst boşluğu: seçimin ✕ düğmesine ve sağ üstteki ada yer kalsın (kullanıcı isteği 2026-12-25).
+const HOLDER_TOP = 32;
+// Sağda Çizimler panelinin açma-kapama oku (40 px) ve önünde 16 px boşluk; panel açık da olsa kapalı da olsa aynı sınır
+// (kullanıcı kararı 2026-12-25), paneli açıp kapamak fotoğrafı değiştirmez.
+const HOLDER_RIGHT_RESERVE = 40 + 16;
 
 type StoredLink = {
     folderPath: string;
@@ -790,7 +795,7 @@ export class LinkedPhotoManager {
         const image = new DocumentImage(
             photo.dataUrl,
             HOLDER_MARGIN,
-            HOLDER_MARGIN,
+            HOLDER_TOP,
             size.width,
             size.height,
             undefined,
@@ -860,7 +865,7 @@ export class LinkedPhotoManager {
         const aspect = photo.width > 0 && photo.height > 0
             ? photo.width / photo.height
             : 1;
-        const maxWidth = Math.max(1, window.innerWidth - 2 * HOLDER_MARGIN);
+        const maxWidth = Math.max(1, window.innerWidth - HOLDER_MARGIN - HOLDER_RIGHT_RESERVE);
         const size = { width: Math.min(height * aspect, maxWidth), height };
 
         return size;

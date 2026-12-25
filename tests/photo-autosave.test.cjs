@@ -1108,7 +1108,7 @@ test("photo navigation stays outside undo history and the visible photo matches 
     }
     assert.equal(f.history.undo(), true, "the photo's earlier geometry must also remain undoable");
     const restored = f.document.getCurrentPage().getImages()[0];
-    assert.deepEqual([restored.getX(), restored.getY(), restored.getWidth(), restored.getHeight()], [16, 16, 800, 400]);
+    assert.deepEqual([restored.getX(), restored.getY(), restored.getWidth(), restored.getHeight()], [16, 32, 800, 400]);
     assert.equal(restored.getDataUrl(), "data:image/png;base64,2.png");
     assert.equal(f.photos.isLinked(), true);
     await f.auto.saveIfNeeded();
@@ -1191,13 +1191,16 @@ test("a linked photo wider than the screen keeps the frame height and is fitted 
     photoSizes(t, { "1.png": { width: 4000, height: 500 }, "2.png": { width: 100, height: 100 } });
     await f.photos.toggle();
     const holder = f.document.getCurrentPage().getImages()[0];
-    // Ekran 1280x800: çerçeve ekranın yarısı boyunda (400), en fazla 1248px geniş (iki yanda 16px pay).
+    // Ekran 1280x800: çerçeve ekranın yarısı boyunda (400), üstten 32px aşağıda; en fazla 1208px geniş (solda 16px,
+    // sağda Çizimler panelinin oku 40px + 16px boşluk).
     assert.equal(holder.getFit(), "contain");
-    assert.equal(holder.getWidth(), 1248);
+    assert.equal(holder.getX(), 16);
+    assert.equal(holder.getY(), 32);
+    assert.equal(holder.getWidth(), 1208);
     assert.equal(holder.getHeight(), 400);
-    assert.equal(holder.getX() + holder.getWidth(), 1280 - 16);
-    // Fotoğraf çerçevenin ortasında, oranı 8:1: 1248x156.
-    assert.deepEqual(containRect(holder, 4000, 500), { x: 16, y: 16 + (400 - 156) / 2, width: 1248, height: 156 });
+    assert.equal(holder.getX() + holder.getWidth(), 1280 - 40 - 16);
+    // Fotoğraf çerçevenin ortasında, oranı 8:1: 1208x151.
+    assert.deepEqual(containRect(holder, 4000, 500), { x: 16, y: 32 + (400 - 151) / 2, width: 1208, height: 151 });
     await f.step(1);
     const next = f.document.getCurrentPage().getImages()[0];
     assert.equal(next.getHeight(), 400, "the frame height changed");
@@ -1211,9 +1214,9 @@ test("navigating to a panorama keeps the frame height and the screen width", asy
     await f.photos.toggle();
     await f.step(1);
     const holder = f.document.getCurrentPage().getImages()[0];
-    assert.equal(holder.getWidth(), 1248);
+    assert.equal(holder.getWidth(), 1208);
     assert.equal(holder.getHeight(), 400);
-    assert.equal(containRect(holder, 6000, 1000).height, 208);
+    assert.ok(Math.abs(containRect(holder, 6000, 1000).height - 1208 / 6) < 1e-9);
 });
 
 test("a photo the user resized keeps the user's height for the next photos, within the screen width", async (t) => {
@@ -1228,9 +1231,9 @@ test("a photo the user resized keeps the user's height for the next photos, with
     assert.equal(second.getWidth(), 600);
     await f.step(1);
     const third = f.document.getCurrentPage().getImages()[0];
-    assert.equal(third.getWidth(), 1248);
+    assert.equal(third.getWidth(), 1208);
     assert.equal(third.getHeight(), 300);
-    assert.equal(containRect(third, 4000, 500).height, 156);
+    assert.equal(containRect(third, 4000, 500).height, 151);
 });
 
 // Kenardan kırpma (kullanıcı kararı 2026-12-21): sonraki fotoğraf tam gelir ve kırpılmamış çerçeve boyunu alır; önceki bir
