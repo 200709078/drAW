@@ -161,6 +161,18 @@ try {
             assert(b.width >= 44 && b.height >= 44, `${dock}: guide option too small ${b.width}x${b.height}`);
         }
         colorTrigger.click();
+        // Renk paleti seçili rengi göstermez: düğmede görünür, palette öteki yedi renk sabit sırayla durur.
+        const colorNames = () => [...colorPalette.querySelectorAll("button")]
+            .filter((swatch) => getComputedStyle(swatch).display !== "none").map((swatch) => swatch.title).join("|");
+        assert(colorTrigger.title === "Kırmızı" && colorNames() === "Mavi|Siyah|Turuncu|Sarı|Yeşil|Lacivert|Mor",
+            `${dock}: with red selected the color palette shows ${colorNames()}`);
+        colorPalette.querySelector('button[aria-label="Mavi"]').click();
+        assert(colorTrigger.title === "Mavi" && colorNames() === "Kırmızı|Siyah|Turuncu|Sarı|Yeşil|Lacivert|Mor",
+            `${dock}: with blue selected the color palette shows ${colorNames()}`);
+        document.querySelector(".sidebar__prev-color").click();
+        assert(colorTrigger.title === "Kırmızı" && colorNames() === "Mavi|Siyah|Turuncu|Sarı|Yeşil|Lacivert|Mor",
+            `${dock}: the previous-color button did not restore the palette (${colorNames()})`);
+        colorTrigger.click();
         assert(guidePalette.hidden && !colorPalette.hidden && button.getAttribute("aria-expanded") === "false",
             `${dock}: opening the color palette left the guide palette open`);
         assert(menu.hidden, `${dock}: opening a toolbar palette left the menu open`);

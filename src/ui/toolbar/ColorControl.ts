@@ -2,7 +2,8 @@ import { createControl, createFlyoutPanel, markSelected } from "./buttons";
 import type { Flyouts } from "./Flyouts";
 
 // Kalem rengi: renk düğmesi + palet, ve ayrı önceki renk düğmesi (tek dokunuşla son iki renk arası geçiş;
-// hiçbir zaman ☰ menüsüne geçmez, hep rengin yanındadır).
+// hiçbir zaman ☰ menüsüne geçmez, hep rengin yanındadır). Seçili renk düğmede görünür; palet yalnız öteki renkleri
+// sabit sırayla gösterir, önceki renk de paletteyken kalır (kullanıcı isteği, 2026-12-25).
 
 const COLORS = [
     { name: "Kırmızı", value: "#ff0000" },
@@ -106,6 +107,9 @@ export class ColorControl {
         this.previousButton.title = `Önceki Renk: ${previous.name}`;
         this.previousButton.setAttribute("aria-label", `Önceki renk: ${previous.name}`);
         markSelected(this.paletteButtons, this.paletteButtons[this.current], "sidebar__color--selected");
+        this.paletteButtons.forEach((button, index) => {
+            button.hidden = index === this.current;
+        });
 
     }
 

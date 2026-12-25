@@ -514,7 +514,13 @@ Yakınlaş/Sıfırla. Kullanıcı denedi: "sorun yok" (2026-12-25).
   yazıya dokunmak düğmeye basmaktır, menü açık kalır. Çubukta görünüş değişmedi. Düğme adları "Uzaklaştır" /
   "Yakınlaştır" oldu ("Uzaklaş" / "Yakınlaş" idi). `guides-ui`: satır sırası ve alt alta durma, Hakkında altta, yazıyla
   yakınlaştırma ve sıfırlama. Denendi: `npm test` (Node 333, Playwright 10), 760 px, 390 px ve tahta 1000 px menü ekran
-  görüntüleri. Kullanıcı denemesi bekleniyor.
+  görüntüleri. Kullanıcı denedi: "yakınlaştırma menüsü de tamam" (2026-12-25).
+
+**Renk paletinde yalnız seçili olmayan renkler (yerelde, 2026-12-25; kullanıcı: "Renk paletini de silgi, kalem paletleri
+gibi sadeleştirebilir miyiz?" → "evet uygula, yerelde kalsın"):** seçili renk düğmede, palette öteki yedi renk sabit
+sırayla; önceki renk paletten gizlenmez (öneri kabul: iki renk birden yer değiştirmesin). Yeni Çizim yine Kırmızı.
+`guides-ui`: Kırmızı ve Mavi seçiliyken görünen yedi renk, önceki renk düğmesiyle geri dönüş. Denendi: `npm test`
+(Node 333, Playwright 10), yerel Electron'da ekran görüntüsüyle. Kullanıcı denemesi bekleniyor.
 
 Kullanıcı: "Hakkında yardım gibi ayrı pencerede açılsa nasıl olur?" → "tamam öyle yapalım. Diğer kardeşlere de bunu not et
 (özellikle hakkında kısmı hepsinde olmalı)." Aile kuralı: drAW, drAW2D, drAW3D, awPDF ve awCELL'in **hepsinde** Hakkında olur.
