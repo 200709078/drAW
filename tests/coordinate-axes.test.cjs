@@ -405,6 +405,9 @@ test("dragging the origin handle moves O by whole units inside a fixed frame; ri
             axes.getOriginY() - up * u, axes.getOriginY() + down * u];
     };
     const frame = gridFrame();
+    // Seçim çerçevesi (tutucu) da hiç değişmez; O sol ya da alt kenara gelince de (kullanıcı bildirimi, 2026-12-25).
+    const bounds = () => Object.values(axes.getBounds()).map((value) => Math.round(value * 1e6) / 1e6);
+    const holder = bounds();
 
     // Two units right and one unit up (a little off the exact step).
     f.send("pointerdown", 2, 400, 300, "touch");
@@ -420,6 +423,7 @@ test("dragging the origin handle moves O by whole units inside a fixed frame; ri
     f.send("pointermove", 3, -2000, 4000);
     f.send("pointerup", 3, -2000, 4000);
     assert.deepEqual(axes.getExtent(), { left: 0, right: 10, up: 10, down: 0 });
+    assert.deepEqual(bounds(), holder, "the holder grew when O reached the left and bottom edges");
     assert.equal(axes.isFirstQuadrant(), true);
     assert.equal(f.button("Yalnız I. bölge").attributes["aria-pressed"], "true");
 
@@ -429,6 +433,7 @@ test("dragging the origin handle moves O by whole units inside a fixed frame; ri
     f.send("pointerup", 4, 5000, -5000);
     assert.deepEqual(axes.getExtent(), { left: 9, right: 1, up: 1, down: 9 });
     assert.deepEqual(gridFrame(), frame);
+    assert.deepEqual(bounds(), holder);
 
     assert.equal(f.history.undo(), true);
     assert.deepEqual(f.axes()[0].getExtent(), { left: 0, right: 10, up: 10, down: 0 }, "each drag is one undo step");

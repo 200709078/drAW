@@ -30,10 +30,12 @@ export type AxesBounds = {
 const AXIS_OVERHANG = 0.5;
 // Sınır kutusunun okun ucundan ve "x", "y" yazılarından sonraki payı.
 const LABEL_ROOM = 0.6;
-// Başlangıcın solunda ve altında "O" ile y sayılarına kalan en küçük yer.
-const ORIGIN_ROOM = 0.8;
 // Sol ve alt uçtaki okun ucundan sonra sınır kutusuna kalan pay: ok, seçimin tutamacının altında kalmasın.
 const NEGATIVE_ARROW_ROOM = 0.25;
+// Sol ve altta başlangıçtan ya da son çentikten sonra kalan yer: ok ucu ve payı; başlangıç kenardayken "O" ile y sayıları
+// da buraya sığar (en genişi "−10" gibi, ~0,72 birim). İkisi eşit olduğu için O kenara kayınca tutucu büyümez
+// (kullanıcı bildirimi, 2026-12-25; eskiden O kenardayken 0,8 birimdi).
+const NEGATIVE_ROOM = AXIS_OVERHANG + NEGATIVE_ARROW_ROOM;
 
 export function snapToAxesGrid(value: number): number {
 
@@ -242,10 +244,10 @@ export class CoordinateAxes {
         const unit = this.unit;
 
         return {
-            minX: this.originX - Math.max(left > 0 ? left + AXIS_OVERHANG + NEGATIVE_ARROW_ROOM : 0, ORIGIN_ROOM) * unit,
+            minX: this.originX - (left + NEGATIVE_ROOM) * unit,
             maxX: this.originX + (right + LABEL_ROOM) * unit,
             minY: this.originY - (up + LABEL_ROOM) * unit,
-            maxY: this.originY + Math.max(down > 0 ? down + AXIS_OVERHANG + NEGATIVE_ARROW_ROOM : 0, ORIGIN_ROOM) * unit
+            maxY: this.originY + (down + NEGATIVE_ROOM) * unit
         };
 
     }
