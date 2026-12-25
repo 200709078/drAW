@@ -148,8 +148,7 @@ export class ToolbarPanel {
                 { label: "Fosforlu Kalem", icon: highlighterIcon, activate: () => toolManager.setTool(highlighterTool) }
             ],
             isActive: () => toolManager.getActiveTool() === penTool || toolManager.getActiveTool() === highlighterTool,
-            markTool,
-            hideSelectedOption: true
+            markTool
         }, flyouts);
         const eraser = new ToolGroup({
             buttonLabel: "Normal Silgi", buttonIcon: eraserNormalIcon, ariaPrefix: "Silgi",
@@ -159,8 +158,7 @@ export class ToolbarPanel {
                 { label: "Çizgi Silgi", icon: eraserStrokeIcon, activate: () => toolManager.setTool(eraserTool) }
             ],
             isActive: () => toolManager.getActiveTool() === partialEraserTool || toolManager.getActiveTool() === eraserTool,
-            markTool,
-            hideSelectedOption: true
+            markTool
         }, flyouts);
         const shapeOptions: Array<{ type: ShapeKind; label: string; icon: string }> = [
             { type: "line", label: "Çizgi", icon: lineIcon },

@@ -2,7 +2,7 @@ import { copyButtonIcon, createControl, createFlyoutPanel, createIconButton, mar
 import type { Flyouts } from "./Flyouts";
 
 // Kalem, silgi ve şekil grupları: çubukta tek düğme, son seçilen seçeneğin simgesiyle. Grubun aracı etkin değilken
-// düğme son seçeneği seçer; etkinken paletini açar. Kalem ve silgi gruplarının paleti yalnız seçili olmayan seçeneği gösterir.
+// düğme son seçeneği seçer; etkinken paletini açar. Palet yalnız seçili olmayan seçenekleri gösterir.
 
 export interface ToolGroupOption {
     label: string;
@@ -25,8 +25,6 @@ export interface ToolGroupSpec {
     isActive: () => boolean;
     /** Araç çubuğundaki seçili araç düğmesini gösterir. */
     markTool: (button: HTMLButtonElement) => void;
-    /** Seçili seçenek palette gizlenir; palet yalnız ötekileri gösterir (kalem ve silgi grupları, 2026-12-25). */
-    hideSelectedOption?: boolean;
 }
 
 export class ToolGroup {
@@ -85,7 +83,7 @@ export class ToolGroup {
 
     }
 
-    /** Yalnız gösterim: düğme seçeneğin simgesini ve adını alır, palette o seçenek işaretlenir. */
+    /** Yalnız gösterim: düğme seçeneğin simgesini ve adını alır, palette o seçenek işaretlenip gizlenir. */
     public show(index: number): void {
 
         const selected = this.optionButtons[index];
@@ -93,9 +91,8 @@ export class ToolGroup {
         this.button.title = selected.title;
         this.button.setAttribute("aria-label", `${this.spec.ariaPrefix}: ${selected.title}`);
         markSelected(this.optionButtons, selected, this.selectedClass);
-        if (this.spec.hideSelectedOption) {
-            for (const button of this.optionButtons) button.hidden = button === selected;
-        }
+        // Seçili seçenek düğmede görünür; palet yalnız ötekileri gösterir (kullanıcı isteği, 2026-12-25).
+        for (const button of this.optionButtons) button.hidden = button === selected;
         this.flyouts.close(this.button, this.palette);
 
     }

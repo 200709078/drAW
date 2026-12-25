@@ -679,6 +679,14 @@ try {
     eraserOption("Çizgi Silgi").click();
     assert(!eraserOption("Normal Silgi").hidden && eraserOption("Çizgi Silgi").hidden,
         "eraser palette should show only the normal eraser while the stroke eraser is selected");
+    // The shapes palette shows only the shapes that are not selected.
+    const shapeOptions = [...document.querySelectorAll(".sidebar__shape-option")];
+    for (const option of shapeOptions) {
+        option.click();
+        const visible = shapeOptions.filter((other) => !other.hidden);
+        assert(option.hidden && visible.length === shapeOptions.length - 1,
+            `shapes palette should hide only the selected shape (${option.getAttribute("aria-label")})`);
+    }
     for (const label of ["Normal Silgi", "Çizgi Silgi"]) {
         document.querySelector('button[aria-label="Fosforlu Kalem"]').click();
         document.querySelector(`button[aria-label="${label}"]`).click();

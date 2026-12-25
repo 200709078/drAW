@@ -69,7 +69,7 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     (kılavuz) değişmedi, Yeni Çizim yine çizgisiz başlar.
   - **Simge düzeltmesi (yerelde, 2026-12-25; kullanıcı: "Koordinat Eksenleri simgesinde -x ile -y tarafındaki okları
     da kaldır"):** simgede ok yalnız +x (sağ) ve +y (üst) uçta; eksen çizgileri tam boy kaldı. Çizilen eksenler
-    değişmedi (dört bölgede iki ucu oklu). Kullanıcı denemesi bekleniyor.
+    değişmedi (dört bölgede iki ucu oklu). Kullanıcı denedi: "sorun yok" (2026-12-25).
   - **Kullanıcı denemesi (2026-12-25):** "Denemeler tamam sorun yok." Kareli zemin: "sayfayı kastetmedim. kendi ızgarasını
     kastettim." (uygulandığı gibi).
   - **Başlangıcı çerçeve içinde taşıma (2026-12-25, kullanıcı isteği). Kodlandı, yalnız yerelde.** Kullanıcı: "orijin (eksenler)
@@ -102,7 +102,12 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
   - **Silgi de aynı (yerelde, 2026-12-25; kullanıcı: "silgiyi de aynı yap"):** silgi grubu da `hideSelectedOption`;
     Normal Silgi seçiliyken palette yalnız Çizgi Silgi, tersi de öyle (CSS `.sidebar__eraser-option[hidden]`). Şekil
     grubu değişmedi. Denendi: `npm test` (Node 333, Playwright 10; `storage-ui`'ye iki denetim daha), yerel Electron'da
-    iki yön de ekran görüntüsüyle. Kullanıcı denemesi bekleniyor.
+    iki yön de ekran görüntüsüyle. Kullanıcı denedi: "silgi de tamam" (2026-12-25).
+  - **Şekil paleti de aynı (yerelde, 2026-12-25; kullanıcı: "şekil paletini de aynı yap", "yerelde kalsın"):** seçili
+    şekil düğmede, palette öteki dördü. Üç grup da gizlediği için `hideSelectedOption` ayarı kaldırıldı: `ToolGroup`
+    seçili seçeneği her zaman gizler (CSS `.sidebar__shape-option[hidden]` eklendi). Denendi: `npm test` (Node 333,
+    Playwright 10; `storage-ui`'de beş şeklin her biri için denetim), yerel Electron'da Çizgi ve Çember seçiliyken
+    ekran görüntüsüyle. Kullanıcı denemesi bekleniyor.
 - ~~**Dosya uzantısı (24 Ekim 2026):**~~ **Yapıldı (0.0.11, 2026-12-13)**, aşağıdaki "Yapıldı" notu.
 - **Avuçla silme (24 Ekim 2026, beklemede; kullanıcı 2026-12-13: "şimdilik avuçla silme beklesin"):** Silgi seçmeden avuçla silme. Plan:
   büyük temas (ör. >3 cm, `PointerEvent.width/height`) temas süresince geniş silgi
