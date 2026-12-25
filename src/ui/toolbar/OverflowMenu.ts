@@ -1,9 +1,9 @@
-import { ABOUT_ICON, openAboutDialog } from "../AboutDialog";
 import type { FlyoutMenuHost, Flyouts } from "./Flyouts";
 
 // Taşma menüsü (☰ / ✕): çubuğa sığmayan düğmeler buraya geçer; menü çubuğun sağ ucundan yukarı açılır.
 // Paletli düğmelerin paleti menüde yerinde, satırın altında açılır. Kapalıyken ☰ "Menüyü Aç", açıkken ✕
-// "Menüyü Kapat" (ailenin ortak araç çubuğu stili, 2026-12-13). Hakkında hep menünün son satırıdır.
+// "Menüyü Kapat" (ailenin ortak araç çubuğu stili, 2026-12-13). Hakkında çubuğun en sağındaki düğmedir ve menüye
+// ilk o geçer (kullanıcı isteği, 2026-12-25); çubuktaki sırası gereği menüde en sonda durur.
 
 const MENU_LABEL = "Menüyü Aç";
 const CLOSE_LABEL = "Menüyü Kapat";
@@ -22,7 +22,6 @@ export class OverflowMenu implements FlyoutMenuHost {
     public readonly element: HTMLDivElement;
     private readonly icon: SVGSVGElement;
     private readonly rows = new Map<HTMLElement, { row: HTMLDivElement; text: HTMLSpanElement; label: () => string }>();
-    private readonly aboutRow: HTMLDivElement;
 
     private readonly flyouts: Flyouts;
     private readonly sidebar: HTMLElement;
@@ -69,23 +68,6 @@ export class OverflowMenu implements FlyoutMenuHost {
             row.append(text);
             this.rows.set(item, { row, text, label });
         }
-
-        // Hakkında: ☰ menüsünün hep en sonunda (telefon; PC'de ve tahtada çizimler panelinin başlığında).
-        const aboutButton = document.createElement("button");
-        aboutButton.type = "button";
-        aboutButton.className = "sidebar__tool sidebar__about";
-        aboutButton.title = "Hakkında";
-        aboutButton.setAttribute("aria-label", "Hakkında");
-        aboutButton.innerHTML = ABOUT_ICON;
-        aboutButton.addEventListener("click", () => openAboutDialog());
-        this.aboutRow = document.createElement("div");
-        this.aboutRow.className = "sidebar__menu-item sidebar__menu-item--about";
-        const aboutText = document.createElement("span");
-        aboutText.className = "sidebar__menu-label";
-        aboutText.setAttribute("aria-hidden", "true");
-        aboutText.textContent = "Hakkında";
-        aboutText.addEventListener("click", () => aboutButton.click());
-        this.aboutRow.append(aboutButton, aboutText);
 
         this.setOpen(false);
         flyouts.attachMenu(this);
@@ -149,7 +131,7 @@ export class OverflowMenu implements FlyoutMenuHost {
 
     }
 
-    /** Çubuktan çıkarılan öğeleri çubuktaki sırasıyla menüye koyar; Hakkında en sonda. */
+    /** Çubuktan çıkarılan öğeleri çubuktaki sırasıyla menüye koyar. */
     public fill(order: readonly HTMLElement[], overflowed: ReadonlySet<HTMLElement>): void {
 
         this.element.replaceChildren();
@@ -162,8 +144,6 @@ export class OverflowMenu implements FlyoutMenuHost {
                 this.element.append(entry.row);
             }
         }
-
-        this.element.append(this.aboutRow);
 
     }
 

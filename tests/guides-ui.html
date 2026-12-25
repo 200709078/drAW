@@ -100,6 +100,15 @@ try {
     // Çubuk her zaman altta: geniş pencerede kılavuz çubukta, dar pencerede (ör. 760px) ☰ menüsünde sınanır.
     {
         const dock = trigger().closest(".sidebar__menu") ? "menu" : "toolbar";
+        // Hakkında: çubuğun en sağında (☰'den önce); sığmayınca menüye ilk o geçer. Çizimler panelinde yok.
+        const about = document.querySelectorAll('button[aria-label="Hakkında"]');
+        assert(about.length === 1, `${dock}: expected one Hakkında button, found ${about.length}`);
+        if (dock === "toolbar") {
+            const items = [...document.querySelector(".sidebar__toolbar").children].filter((item) => !item.hidden && item !== menuButton);
+            assert(items.at(-1) === about[0], `${dock}: Hakkında is not the rightmost toolbar button`);
+        } else {
+            assert(about[0].closest(".sidebar__menu"), `${dock}: Hakkında did not move into the ☰ menu`);
+        }
         assert(!document.body.classList.contains("dock-left"), "toolbar left the bottom edge");
         assert(menuButton.hidden === (dock === "toolbar"), `${dock}: ☰ visibility does not match`);
         if (dock === "menu") {

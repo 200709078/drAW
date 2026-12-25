@@ -14,6 +14,7 @@ import { ShapesTool, type ShapeKind } from "../tools/ShapesTool";
 import { AutoSaveManager } from "../autosave/AutoSaveManager";
 import type { DrawingRepository } from "../storage/DrawingRepository";
 import type { LinkedPhotoManager } from "../photos/LinkedPhotoManager";
+import { ABOUT_ICON, openAboutDialog } from "./AboutDialog";
 import { DrawingsPanel } from "./DrawingsPanel";
 import { showStorageError } from "./StorageErrorDialog";
 import { closeTextEditor } from "./TextEditor";
@@ -269,6 +270,15 @@ export class ToolbarPanel {
         // Bağ kopukken soluk ada dokunulunca son fotoğraf dolu bir çizimin yerine yeni çizimde açılır.
         photoLinkManager?.setNewDrawingRunner(runNewDrawing);
 
+        // Hakkında: çubuğun en sağında; dar ekranda ☰ menüsüne ilk o geçer (kullanıcı isteği, 2026-12-25).
+        const aboutButton = document.createElement("button");
+        aboutButton.type = "button";
+        aboutButton.className = "sidebar__tool sidebar__about";
+        aboutButton.title = "Hakkında";
+        aboutButton.setAttribute("aria-label", "Hakkında");
+        aboutButton.innerHTML = ABOUT_ICON;
+        aboutButton.addEventListener("click", () => openAboutDialog());
+
         // Çubuktaki sıra. Menüye geçiş sırası: önce az kullanılanlar; geri al, yinele, kalem, silgi, renk ve önceki
         // renk hiçbir zaman menüye geçmez (önceki renk hep rengin yanındadır).
         order.push(
@@ -287,9 +297,11 @@ export class ToolbarPanel {
             shapes.control,
             textButton,
             ...(quickCapture.isAvailable() ? [capture.control] : []),
-            guides.control
+            guides.control,
+            aboutButton
         );
         overflow.push(
+            { item: aboutButton, label: () => "Hakkında" },
             { item: guides.control, label: () => "Kılavuz Çizgileri" },
             ...(quickCapture.isAvailable() ? [{ item: capture.control, label: () => "Ekran Alıntısı" }] : []),
             { item: linkButton, label: () => linkButton.title || "Klasör Bağla" },

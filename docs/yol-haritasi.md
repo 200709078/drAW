@@ -489,6 +489,12 @@ Kullanıcı: "drAW araç çubuğu senin önerdiğin gibi olsun." Görüşülenle
 ÇİZİMLER yazısının sağında bir yerlerde icon olarak bulunsun." ☰ her zaman görünür yapılmadı; menü olan her ekranda
 (telefon, dar pencere) Hakkında menünün son satırıdır, panel başlığındaki ⓘ her ekranda vardır. `src/ui/AboutDialog.ts`.
 
+**Yeni yer (yerelde, 2026-12-25, kullanıcı kararı):** "çizim panelindeki hakkında butonunu alt panelde en sağa alalım.
+geniş ekranda en sağda dursun. dar ekranda ☰ menüsüne ilk olarak o girsin." Çizimler panelindeki ⓘ ve menünün ayrı
+Hakkında satırı kaldırıldı; ⓘ artık alt çubuğun en sağındaki düğme (`ToolbarPanel`), taşma sırasında ilk (çubuktaki sırası
+gereği menüde yine son satır). `guides-ui` testi: geniş pencerede en sağda, dar pencerede ☰ menüsünde, tek Hakkında düğmesi.
+Denendi: `npm test` (Node 333, Playwright 10), yerel Electron'da 1920 px çubuk. Kullanıcı denemesi bekleniyor.
+
 Kullanıcı: "Hakkında yardım gibi ayrı pencerede açılsa nasıl olur?" → "tamam öyle yapalım. Diğer kardeşlere de bunu not et
 (özellikle hakkında kısmı hepsinde olmalı)." Aile kuralı: drAW, drAW2D, drAW3D, awPDF ve awCELL'in **hepsinde** Hakkında olur.
 
