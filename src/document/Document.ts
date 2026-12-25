@@ -3,11 +3,13 @@ import { Point } from "./Point";
 import { Stroke } from "./Stroke";
 import { DocumentImage } from "./DocumentImage";
 import { TextObject } from "./TextObject";
+import { CoordinateAxes } from "./CoordinateAxes";
 
 export type DocumentSnapshot = {
     strokes: readonly Stroke[];
     images: readonly DocumentImage[];
     texts: readonly TextObject[];
+    axes: readonly CoordinateAxes[];
 };
 
 export class Document {
@@ -43,7 +45,8 @@ export class Document {
         return {
             strokes: page.getStrokes().map((stroke) => this.cloneStroke(stroke)),
             images: page.getImages().map((image) => this.cloneImage(image)),
-            texts: page.getTexts().map((text) => this.cloneText(text))
+            texts: page.getTexts().map((text) => this.cloneText(text)),
+            axes: page.getAxes().map((axes) => axes.clone())
         };
 
     }
@@ -55,6 +58,7 @@ export class Document {
         page.setStrokes(snapshot.strokes.map((stroke) => this.cloneStroke(stroke)));
         page.setImages(snapshot.images.map((image) => this.cloneImage(image)));
         page.setTexts(snapshot.texts.map((text) => this.cloneText(text)));
+        page.setAxes(snapshot.axes.map((axes) => axes.clone()));
 
     }
 
@@ -147,7 +151,8 @@ export class Document {
                 fontSize: text.getFontSize(),
                 scale: text.getScale(),
                 rotation: text.getRotation()
-            }))
+            })),
+            ...snapshot.axes.map((axes) => ({ type: "axes", ...axes.toJSON() }))
         ];
 
     }

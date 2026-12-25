@@ -3,6 +3,8 @@ import { Point } from "../document/Point";
 import { Stroke } from "../document/Stroke";
 import { DocumentImage, type ImageCrop } from "../document/DocumentImage";
 import { TextObject } from "../document/TextObject";
+import { CoordinateAxes, snapToAxesGrid, type AxesExtent } from "../document/CoordinateAxes";
+import { updateAxesPreference } from "../shapes/AxesPreferences";
 import { DrawingContext } from "../models/DrawingContext";
 import { DocumentRenderer } from "../renderers/DocumentRenderer";
 import { Tool } from "./Tool";
@@ -17,7 +19,7 @@ import {
 } from "../renderers/ResizeHandle";
 import { getTitlebarOffset } from "../ui/TitleBar";
 
-type SelectableObject = Stroke | DocumentImage | TextObject;
+type SelectableObject = Stroke | DocumentImage | TextObject | CoordinateAxes;
 type CornerHandle = "topLeft" | "bottomRight" | "bottomLeft";
 type EdgeHandle = "top" | "right" | "bottom" | "left";
 
@@ -37,7 +39,35 @@ type ResizeOriginals = {
     strokes: Point[][];
     images: Array<{ x: number; y: number; width: number; height: number; crop: ImageCrop }>;
     texts: Array<{ x: number; y: number; scale: number }>;
+    axes: Array<{ originX: number; originY: number; unit: number; extent: AxesExtent }>;
 };
+
+type AxesOption = "quadrant" | "numbers" | "grid";
+
+const AXES_OPTION_ICONS: Record<AxesOption, string> = {
+    // Dört bölge / I. bölge: oklu iki eksen.
+    quadrant: [
+        `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"`,
+        ` stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">`,
+        `<path d="M12 21V3"/><path d="m9 6 3-3 3 3"/><path d="M3 12h18"/><path d="m18 9 3 3-3 3"/>`,
+        `</svg>`
+    ].join(""),
+    numbers: [
+        `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"`,
+        ` stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">`,
+        `<path d="M4 9h2v8"/><path d="M4 17h4"/><path d="M12 10a2 2 0 0 1 4 0c0 2-4 3-4 7h4"/>`,
+        `<path d="M19 8v9"/>`,
+        `</svg>`
+    ].join(""),
+    grid: [
+        `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"`,
+        ` stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">`,
+        `<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/>`,
+        `<path d="M9 3v18"/><path d="M15 3v18"/>`,
+        `</svg>`
+    ].join("")
+};
+
 
 const BORDER_GRAB_TOLERANCE = 8;
 const TOUCH_BORDER_GRAB_TOLERANCE = 24;
@@ -72,6 +102,12 @@ export class SelectionTool extends Tool {
     private readonly selectedStrokes: Set<Stroke>;
     private readonly selectedImages: Set<DocumentImage>;
     private readonly selectedTexts: Set<TextObject>;
+    private readonly selectedAxes: Set<CoordinateAxes>;
+    // Tek eksen takımı taşınırken başlangıcı kare köşelerine oturur: taşımanın başındaki başlangıç noktası.
+    private axesDragOrigin: { x: number; y: number } | null = null;
+    // Tek eksen takımı seçiliyken tutamaçlar: kenarlar ekseni birim birim uzatır, köşeler orantılı büyütür.
+    private resizeAxes: CoordinateAxes | null = null;
+    private axesButtons: Map<AxesOption, HTMLButtonElement> | null = null;
     private isDragging: boolean;
     private isSelecting: boolean;
     private isAdditiveSelection: boolean;
@@ -114,6 +150,7 @@ export class SelectionTool extends Tool {
         this.selectedStrokes = new Set();
         this.selectedImages = new Set();
         this.selectedTexts = new Set();
+        this.selectedAxes = new Set();
         this.isDragging = false;
         this.isSelecting = false;
         this.isAdditiveSelection = false;
@@ -187,15 +224,17 @@ export class SelectionTool extends Tool {
 
     public deleteSelection(): void {
 
-        if (this.selectedStrokes.size === 0 &&
-            this.selectedImages.size === 0 &&
-            this.selectedTexts.size === 0) {
+        if (this.selectionCount() === 0) {
             return;
         }
 
         const page = this.document.getCurrentPage();
 
         this.history.begin();
+
+        for (const axes of this.selectedAxes) {
+            page.removeAxes(axes);
+        }
 
         for (const stroke of this.selectedStrokes) {
             page.removeStroke(stroke);
@@ -322,6 +361,8 @@ export class SelectionTool extends Tool {
             !this.isAdditiveSelection) {
             this.isDragging = true;
             this.isSelecting = false;
+            const axes = this.singleSelectedAxes();
+            this.axesDragOrigin = axes === null ? null : { x: axes.getOriginX(), y: axes.getOriginY() };
             this.updateRendererSelection();
             this.renderer.render();
 
@@ -431,6 +472,21 @@ export class SelectionTool extends Tool {
         for (const text of this.selectedTexts) {
             text.translate(deltaX, deltaY);
         }
+
+        const singleAxes = this.singleSelectedAxes();
+
+        if (singleAxes !== null && this.axesDragOrigin !== null) {
+            // Yalnız eksen takımı taşınıyorsa başlangıcı kare köşelerine oturur.
+            singleAxes.setOrigin(
+                snapToAxesGrid(this.axesDragOrigin.x + this.lastX - this.startX),
+                snapToAxesGrid(this.axesDragOrigin.y + this.lastY - this.startY)
+            );
+        } else {
+            for (const axes of this.selectedAxes) {
+                axes.translate(deltaX, deltaY);
+            }
+        }
+
         this.renderer.render();
         this.updateDeleteButton();
 
@@ -458,6 +514,8 @@ export class SelectionTool extends Tool {
         this.activeHandle = null;
         this.resizeBounds = null;
         this.resizeOriginals = null;
+        this.resizeAxes = null;
+        this.axesDragOrigin = null;
         this.endCrop();
         this.renderer.clearSelectionBounds();
         this.history.commit();
@@ -486,6 +544,7 @@ export class SelectionTool extends Tool {
             this.activeHandle = null;
             this.resizeBounds = null;
             this.resizeOriginals = null;
+            this.resizeAxes = null;
             this.endCrop();
             this.history.commit();
 
@@ -503,6 +562,7 @@ export class SelectionTool extends Tool {
 
         this.isDragging = false;
         this.isSelecting = false;
+        this.axesDragOrigin = null;
         this.history.commit();
 
     }
@@ -518,6 +578,8 @@ export class SelectionTool extends Tool {
         this.activeHandle = null;
         this.resizeBounds = null;
         this.resizeOriginals = null;
+        this.resizeAxes = null;
+        this.axesDragOrigin = null;
         this.endCrop();
         closeTextEditor();
         this.history.commit();
@@ -528,7 +590,7 @@ export class SelectionTool extends Tool {
     // Android geri tuşu: seçili nesne varsa seçimi kaldırır; yoksa false.
     public dropSelection(): boolean {
 
-        if (this.selectedStrokes.size + this.selectedImages.size + this.selectedTexts.size === 0) {
+        if (this.selectionCount() === 0) {
             return false;
         }
 
@@ -542,6 +604,7 @@ export class SelectionTool extends Tool {
 
         this.selectedStrokes.clear();
         this.selectedImages.clear();
+        this.selectedAxes.clear();
         for (const text of this.selectedTexts) {
             text.setSelected(false);
         }
@@ -622,6 +685,7 @@ export class SelectionTool extends Tool {
         this.activeHandle = handle;
         this.resizeBounds = bounds;
         this.resizeOriginals = this.captureResizeOriginals();
+        this.resizeAxes = this.singleSelectedAxes();
         this.cropImage = isEdgeHandle(handle) ? this.singleSelectedImage() : null;
         this.renderer.setCropPreview(this.cropImage);
 
@@ -649,6 +713,12 @@ export class SelectionTool extends Tool {
                 x: text.getX(),
                 y: text.getY(),
                 scale: text.getScale()
+            })),
+            axes: [...this.selectedAxes].map((axes) => ({
+                originX: axes.getOriginX(),
+                originY: axes.getOriginY(),
+                unit: axes.getUnit(),
+                extent: axes.getExtent()
             }))
         };
 
@@ -665,7 +735,9 @@ export class SelectionTool extends Tool {
         const targetX = handlePosition.x + pointerX - this.startX;
         const targetY = handlePosition.y + pointerY - this.startY;
 
-        if (this.cropImage !== null) {
+        if (this.resizeAxes !== null) {
+            this.applyAxesResize(this.resizeAxes, targetX, targetY);
+        } else if (this.cropImage !== null) {
             this.applyCrop(this.cropImage, targetX, targetY);
         } else {
             this.applyResize(targetX, targetY);
@@ -724,9 +796,73 @@ export class SelectionTool extends Tool {
 
     private singleSelectedImage(): DocumentImage | null {
 
-        return this.selectedImages.size === 1 && this.selectedStrokes.size === 0 && this.selectedTexts.size === 0
+        return this.selectedImages.size === 1 && this.selectionCount() === 1
             ? [...this.selectedImages][0]
             : null;
+
+    }
+
+    private singleSelectedAxes(): CoordinateAxes | null {
+
+        return this.selectedAxes.size === 1 && this.selectionCount() === 1
+            ? [...this.selectedAxes][0]
+            : null;
+
+    }
+
+    private selectionCount(): number {
+
+        return this.selectedStrokes.size + this.selectedImages.size + this.selectedTexts.size + this.selectedAxes.size;
+
+    }
+
+    /**
+     * Tek eksen takımında tutamaçlar: kenar tutamacı o yöndeki ekseni tam birim uzatır/kısaltır (sayılar ve çizgi
+     * kalınlığı değişmez); köşe tutamacı karşı köşeye göre orantılı büyütür (birim büyür, sayılar ve oklar birlikte).
+     */
+    private applyAxesResize(axes: CoordinateAxes, pointerX: number, pointerY: number): void {
+
+        if (this.activeHandle === null || this.resizeOriginals === null || this.resizeBounds === null) {
+            return;
+        }
+
+        const original = this.resizeOriginals.axes[0];
+        const unit = original.unit;
+        const extent = { ...original.extent };
+
+        switch (this.activeHandle) {
+            case "right":
+                extent.right = Math.round((pointerX - original.originX) / unit - 0.6);
+                break;
+            case "left":
+                extent.left = Math.round((original.originX - pointerX) / unit - 0.5);
+                break;
+            case "top":
+                extent.up = Math.round((original.originY - pointerY) / unit - 0.6);
+                break;
+            case "bottom":
+                extent.down = Math.round((pointerY - original.originY) / unit - 0.5);
+                break;
+            default: {
+                const anchor = this.getTextResizeAnchor(this.activeHandle, this.resizeBounds);
+                const transform = this.computeCornerTransform(this.activeHandle, this.resizeBounds, pointerX, pointerY);
+                axes.setUnit(unit * transform.scaleX);
+                // Birim sınırda kaldıysa başlangıç da o oranla yer değiştirir.
+                const scale = axes.getUnit() / unit;
+                axes.setOrigin(
+                    anchor.x + (original.originX - anchor.x) * scale,
+                    anchor.y + (original.originY - anchor.y) * scale
+                );
+                this.renderer.render();
+                this.updateDeleteButton();
+
+                return;
+            }
+        }
+
+        axes.setExtent(extent);
+        this.renderer.render();
+        this.updateDeleteButton();
 
     }
 
@@ -801,6 +937,18 @@ export class SelectionTool extends Tool {
             );
             text.setScale(original.scale * scale);
             textIndex++;
+        }
+
+        // Başka nesnelerle birlikte seçili eksen: başlangıcı dönüşümle yer değiştirir; birim yalnız orantılı
+        // (köşe) büyütmede büyür, kenardan germede eksenler bozulmasın diye aynı kalır.
+        let axesIndex = 0;
+
+        for (const axes of this.selectedAxes) {
+            const original = this.resizeOriginals.axes[axesIndex];
+
+            axes.setOrigin(original.originX * scaleX + offsetX, original.originY * scaleY + offsetY);
+            axes.setUnit(scaleX === scaleY ? original.unit * scaleX : original.unit);
+            axesIndex++;
         }
 
         this.renderer.render();
@@ -985,6 +1133,15 @@ export class SelectionTool extends Tool {
             }
         }
 
+        // Eksen takımı yalnız eksen çizgilerinden tutulur; içindeki boş alana basmak altındakini seçer.
+        const allAxes = this.document.getCurrentPage().getAxes();
+
+        for (let index = allAxes.length - 1; index >= 0; index--) {
+            if (allAxes[index].hitTest(x, y, 8 * unit)) {
+                return allAxes[index];
+            }
+        }
+
         const images = this.document.getCurrentPage().getImages();
 
         for (let index = images.length - 1; index >= 0; index--) {
@@ -1036,6 +1193,14 @@ export class SelectionTool extends Tool {
             if (this.isTextInBounds(text, minX, minY, maxX, maxY)) {
                 this.selectedTexts.add(text);
                 text.setSelected(true);
+            }
+        }
+
+        // Seçim dikdörtgeni eksen çizgilerinden birini keserse: eksenlerin içine çizilen grafiği seçerken eksenler
+        // seçilmez.
+        for (const axes of this.document.getCurrentPage().getAxes()) {
+            if (axes.intersectsRect(minX, minY, maxX, maxY)) {
+                this.selectedAxes.add(axes);
             }
         }
 
@@ -1124,6 +1289,10 @@ export class SelectionTool extends Tool {
             return this.selectedImages.has(selectedObject);
         }
 
+        if (selectedObject instanceof CoordinateAxes) {
+            return this.selectedAxes.has(selectedObject);
+        }
+
         return this.selectedTexts.has(selectedObject);
 
     }
@@ -1134,6 +1303,8 @@ export class SelectionTool extends Tool {
             this.selectedStrokes.add(selectedObject);
         } else if (selectedObject instanceof DocumentImage) {
             this.selectedImages.add(selectedObject);
+        } else if (selectedObject instanceof CoordinateAxes) {
+            this.selectedAxes.add(selectedObject);
         } else {
             this.selectedTexts.add(selectedObject);
             selectedObject.setSelected(true);
@@ -1147,6 +1318,8 @@ export class SelectionTool extends Tool {
             this.selectedStrokes.delete(selectedObject);
         } else if (selectedObject instanceof DocumentImage) {
             this.selectedImages.delete(selectedObject);
+        } else if (selectedObject instanceof CoordinateAxes) {
+            this.selectedAxes.delete(selectedObject);
         } else {
             this.selectedTexts.delete(selectedObject);
             selectedObject.setSelected(false);
@@ -1158,6 +1331,7 @@ export class SelectionTool extends Tool {
 
         this.selectedStrokes.clear();
         this.selectedImages.clear();
+        this.selectedAxes.clear();
         for (const text of this.selectedTexts) {
             text.setSelected(false);
         }
@@ -1170,6 +1344,7 @@ export class SelectionTool extends Tool {
         this.renderer.setSelectedStrokes([...this.selectedStrokes]);
         this.renderer.setSelectedImages([...this.selectedImages]);
         this.renderer.setSelectedTexts([...this.selectedTexts]);
+        this.renderer.setSelectedAxes([...this.selectedAxes]);
         this.updateDeleteButton();
 
     }
@@ -1217,6 +1392,15 @@ export class SelectionTool extends Tool {
 
         this.clearSelectedObjects();
         this.addObject(image);
+        this.updateRendererSelection();
+        this.renderer.render();
+
+    }
+
+    public selectAxes(axes: CoordinateAxes): void {
+
+        this.clearSelectedObjects();
+        this.addObject(axes);
         this.updateRendererSelection();
         this.renderer.render();
 
@@ -1272,6 +1456,7 @@ export class SelectionTool extends Tool {
             }
 
             this.updatePhotoNavButtons(null);
+            this.updateAxesButtons(null);
 
             return;
         }
@@ -1301,16 +1486,116 @@ export class SelectionTool extends Tool {
         this.deleteButton.style.top = `${this.drawingContext.getViewport().worldToScreenY(bounds.minY) + getTitlebarOffset()}px`;
         this.deleteButton.hidden = false;
         this.updatePhotoNavButtons(bounds);
+        this.updateAxesButtons(bounds);
+
+    }
+
+    /**
+     * Tek eksen takımı seçiliyken sol üst köşesinin üstünde üç seçenek: dört bölge / I. bölge, sayılar, ızgara. Seçilen
+     * değer bu cihaza da kaydedilir; yeni eksenler öyle gelir (kullanıcı kararı 2026-12-25).
+     */
+    private updateAxesButtons(bounds: SelectionBounds | null): void {
+
+        const axes = bounds === null ? null : this.singleSelectedAxes();
+
+        if (axes === null || bounds === null) {
+            for (const button of this.axesButtons?.values() ?? []) {
+                button.hidden = true;
+            }
+
+            return;
+        }
+
+        if (this.axesButtons === null) {
+            this.axesButtons = new Map((["quadrant", "numbers", "grid"] as const)
+                .map((option) => [option, this.createAxesButton(option)]));
+        }
+
+        const viewport = this.drawingContext.getViewport();
+        const pressed: Record<AxesOption, boolean> = {
+            quadrant: axes.isFirstQuadrant(),
+            numbers: axes.getShowNumbers(),
+            grid: axes.getShowGrid()
+        };
+        // İpucu basınca ne olacağını söyler.
+        const titles: Record<AxesOption, string> = {
+            quadrant: pressed.quadrant ? "Dört Bölge" : "Yalnız I. Bölge",
+            numbers: pressed.numbers ? "Sayıları Gizle" : "Sayıları Göster",
+            grid: pressed.grid ? "Izgarayı Gizle" : "Izgarayı Göster"
+        };
+        const left = viewport.worldToScreenX(bounds.minX);
+        const top = viewport.worldToScreenY(bounds.minY) + getTitlebarOffset();
+        // Seçim kutusunun üstünde yer yoksa düğmeler kutunun içine, üst kenarın altına iner.
+        const rowY = top - 30 < getTitlebarOffset() + 26 ? top + 30 : top - 30;
+        let index = 0;
+
+        for (const [option, button] of this.axesButtons) {
+            button.style.left = `${left + 22 + index * 52}px`;
+            button.style.top = `${rowY}px`;
+            button.classList.toggle("axes-option--on", pressed[option]);
+            button.setAttribute("aria-pressed", String(pressed[option]));
+            button.title = titles[option];
+            button.hidden = false;
+            index++;
+        }
+
+    }
+
+    private createAxesButton(option: AxesOption): HTMLButtonElement {
+
+        const labels: Record<AxesOption, string> = {
+            quadrant: "Yalnız I. bölge",
+            numbers: "Sayılar",
+            grid: "Izgara"
+        };
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "selection-delete-button axes-option";
+        // Erişilebilir ad sabit, durumu aria-pressed söyler.
+        button.setAttribute("aria-label", labels[option]);
+        button.innerHTML = AXES_OPTION_ICONS[option];
+        button.addEventListener("click", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            this.toggleAxesOption(option);
+        });
+        document.body.appendChild(button);
+
+        return button;
+
+    }
+
+    private toggleAxesOption(option: AxesOption): void {
+
+        const axes = this.singleSelectedAxes();
+
+        if (axes === null) {
+            return;
+        }
+
+        this.history.begin();
+
+        if (option === "quadrant") {
+            const first = !axes.isFirstQuadrant();
+            axes.setFirstQuadrant(first);
+            updateAxesPreference("firstQuadrant", first);
+        } else if (option === "numbers") {
+            axes.setShowNumbers(!axes.getShowNumbers());
+            updateAxesPreference("numbers", axes.getShowNumbers());
+        } else {
+            axes.setShowGrid(!axes.getShowGrid());
+            updateAxesPreference("grid", axes.getShowGrid());
+        }
+
+        this.history.commit();
+        this.renderer.render();
+        this.updateDeleteButton();
 
     }
 
     private updatePhotoNavButtons(bounds: SelectionBounds | null): void {
 
-        const singleImage = this.selectedImages.size === 1 &&
-            this.selectedStrokes.size === 0 &&
-            this.selectedTexts.size === 0
-            ? [...this.selectedImages][0]
-            : null;
+        const singleImage = this.singleSelectedImage();
         const show = bounds !== null &&
             singleImage !== null &&
             this.photoNavigator?.isLinkedHolder(singleImage) === true;
@@ -1394,6 +1679,12 @@ export class SelectionTool extends Tool {
         this.deleteButton = null;
         this.prevPhotoButton = null;
         this.nextPhotoButton = null;
+
+        for (const button of this.axesButtons?.values() ?? []) {
+            button.remove();
+        }
+
+        this.axesButtons = null;
 
     }
 

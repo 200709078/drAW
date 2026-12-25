@@ -97,6 +97,13 @@ undo/redo ve gecikmiş sonuçları sınar. Panel önizlemeleri test sırasında
 korunmasını bellekteki depolamayla sınar. Bunlar gerçek Windows veya fiziksel
 akıllı tahta doğrulaması yerine geçmez.
 
+`coordinate-axes.test.cjs` koordinat eksenlerini sınar: dokunma ve sürüklemeyle
+yerleşme (kare köşesine oturma, dört bölge / I. bölge), seçenek düğmeleri ve bu
+cihazda hatırlanan son seçim, kenar tutamacıyla birim birim uzatma, köşeden
+orantılı büyütme, taşırken kareye oturma, yalnız eksen çizgisinden seçilme,
+Çizgi Silgi / Normal Silgi, geri alma, kayıt biçimi (eksensiz çizimde alan
+yazılmaz, eski ve bozuk kayıtlar açılır).
+
 Alıntı testleri, tek ekranlı Linux'ta farklı ekran kimliklerini ve JavaScript'in
 kesin temsil aralığını aşan kimlikleri de kapsar. Tam Ekran/Alan için 4K kaynak,
 ikinci ekran, değişen hedef ekran, boş görüntü ve düşük çözünürlük sınanır.

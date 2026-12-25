@@ -5,6 +5,8 @@ import { TextObject, TEXT_FONT_FAMILY, TEXT_LINE_HEIGHT } from "../document/Text
 import { DrawingContext } from "../models/DrawingContext";
 import { StrokeRenderer } from "./StrokeRenderer";
 import { drawDocumentImage } from "./drawDocumentImage";
+import { drawCoordinateAxes } from "./drawCoordinateAxes";
+import type { CoordinateAxes } from "../document/CoordinateAxes";
 import { ALL_RESIZE_HANDLES, getResizeHandlePosition, type SelectionBounds } from "./ResizeHandle";
 import type { LineProfile } from "../platform/DeviceProfile";
 
@@ -21,7 +23,10 @@ export class DocumentRenderer {
     // Kenardan kırpılmakta olan resim: gizlenen kısmı soluk çizilir.
     private cropPreview: DocumentImage | null = null;
     private selectedTexts: Set<TextObject>;
-private selectionBounds: { startX: number; startY: number; endX: number; endY: number } | null;
+    private selectedAxes: Set<CoordinateAxes>;
+    // Koordinat Eksenleri aracı sürüklenirken gösterilen eksen takımı.
+    private previewAxes: CoordinateAxes | null;
+    private selectionBounds: { startX: number; startY: number; endX: number; endY: number } | null;
     private readonly loadedImages: Map<string, HTMLImageElement>;
     private guideLines: GuideLineType;
 
@@ -40,7 +45,9 @@ private selectionBounds: { startX: number; startY: number; endX: number; endY: n
         );
         this.selectedStrokes = new Set();
         this.selectedImages = new Set();
-this.selectedTexts = new Set();
+        this.selectedTexts = new Set();
+        this.selectedAxes = new Set();
+        this.previewAxes = null;
         this.selectionBounds = null;
         this.loadedImages = new Map();
         this.guideLines = "none";
@@ -69,6 +76,15 @@ this.selectedTexts = new Set();
 
         for (const image of page.getImages()) {
             this.renderImage(image);
+        }
+
+        // Eksenler resimlerin üstünde, çizgilerin altında: üstüne yazılan grafik eksenleri örter.
+        for (const axes of page.getAxes()) {
+            drawCoordinateAxes(this.drawingContext.getContext(), axes, this.axesStyle());
+        }
+
+        if (this.previewAxes !== null) {
+            drawCoordinateAxes(this.drawingContext.getContext(), this.previewAxes, this.axesStyle());
         }
 
         for (const stroke of page.getStrokes()) {
@@ -132,6 +148,25 @@ this.selectedTexts = new Set();
 
     }
 
+    public setSelectedAxes(axes: readonly CoordinateAxes[]): void {
+
+        this.selectedAxes = new Set(axes);
+
+    }
+
+    public setPreviewAxes(axes: CoordinateAxes | null): void {
+
+        this.previewAxes = axes;
+
+    }
+
+    /** Eksen çizgisinin kalınlığı: PC'de 2, tahtada uzaktan görünsün diye 3. */
+    public axesStyle(): { lineWidth: number } {
+
+        return { lineWidth: this.lineProfile === "smartboard" ? 3 : 2 };
+
+    }
+
     public removeSelectedText(text: TextObject): void {
 
         this.selectedTexts.delete(text);
@@ -154,6 +189,7 @@ this.selectedTexts = new Set();
         this.selectedStrokes.clear();
         this.selectedImages.clear();
         this.selectedTexts.clear();
+        this.selectedAxes.clear();
         this.selectionBounds = null;
 
     }
@@ -190,6 +226,15 @@ this.selectedTexts = new Set();
 
         for (const text of this.selectedTexts) {
             const bounds = this.getTextBounds(text);
+
+            minX = Math.min(minX, bounds.minX);
+            minY = Math.min(minY, bounds.minY);
+            maxX = Math.max(maxX, bounds.maxX);
+            maxY = Math.max(maxY, bounds.maxY);
+        }
+
+        for (const axes of this.selectedAxes) {
+            const bounds = axes.getBounds();
 
             minX = Math.min(minX, bounds.minX);
             minY = Math.min(minY, bounds.minY);

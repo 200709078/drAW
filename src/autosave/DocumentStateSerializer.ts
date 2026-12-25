@@ -2,6 +2,7 @@ import { Stroke } from "../document/Stroke";
 import { Point } from "../document/Point";
 import { DocumentImage, NO_CROP, type ImageCrop } from "../document/DocumentImage";
 import { TextObject } from "../document/TextObject";
+import { CoordinateAxes } from "../document/CoordinateAxes";
 import type { DocumentSnapshot } from "../document/Document";
 import { StorageError } from "../storage/StorageError";
 import { StorageErrorKind } from "../storage/StorageError";
@@ -45,7 +46,10 @@ export class DocumentStateSerializer {
                 fontSize: text.getFontSize(),
                 scale: text.getScale(),
                 rotation: text.getRotation()
-            }))
+            })),
+            // Koordinat eksenleri (2026-12-25) isteğe bağlı alan: yalnız eksen varsa yazılır. Eski sürümler alanı
+            // tanımaz, eksensiz açar.
+            ...(snapshot.axes.length > 0 ? { axes: snapshot.axes.map((axes) => axes.toJSON()) } : {})
         };
 
     }
@@ -62,8 +66,13 @@ export class DocumentStateSerializer {
         const strokes = data.strokes.map((serialized) => this.deserializeStroke(serialized));
         const images = data.images.map((serialized) => this.deserializeImage(serialized));
         const texts = data.texts.map((serialized) => this.deserializeText(serialized));
+        // Bozuk bir eksen kaydı atlanır; çizimin geri kalanı açılır.
+        const axes = Array.isArray(data.axes)
+            ? data.axes.map((serialized) => CoordinateAxes.fromJSON(serialized))
+                .filter((item): item is CoordinateAxes => item !== null)
+            : [];
 
-        return { strokes, images, texts };
+        return { strokes, images, texts, axes };
 
     }
 
@@ -71,7 +80,8 @@ export class DocumentStateSerializer {
 
         return snapshot.strokes.length === 0 &&
             snapshot.images.length === 0 &&
-            snapshot.texts.length === 0;
+            snapshot.texts.length === 0 &&
+            snapshot.axes.length === 0;
 
     }
 
@@ -147,6 +157,7 @@ export class DocumentStateSerializer {
         strokes: Record<string, unknown>[];
         images: Record<string, unknown>[];
         texts: Record<string, unknown>[];
+        axes?: unknown;
     } {
 
         return typeof data === "object" &&

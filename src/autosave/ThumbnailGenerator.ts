@@ -1,6 +1,7 @@
 import { DocumentStateSerializer } from "./DocumentStateSerializer";
 import { StrokeRenderer } from "../renderers/StrokeRenderer";
 import { drawDocumentImage } from "../renderers/drawDocumentImage";
+import { drawCoordinateAxes } from "../renderers/drawCoordinateAxes";
 import { DrawingContext } from "../models/DrawingContext";
 import { TextObject, TEXT_FONT_FAMILY, TEXT_LINE_HEIGHT } from "../document/TextObject";
 import type { ThumbnailData } from "../storage/DrawingDocument";
@@ -59,6 +60,10 @@ export class ThumbnailGenerator {
             }
 
             drawDocumentImage(context, element, image);
+        }
+
+        for (const axes of snapshot.axes) {
+            drawCoordinateAxes(context, axes, { lineWidth: 2 });
         }
 
         const drawingContext = new DrawingContext(canvas, context);

@@ -1,0 +1,340 @@
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const { test } = require("node:test");
+const ts = require("typescript");
+
+const previousTsLoader = require.extensions[".ts"];
+require.extensions[".ts"] = (module, filename) => {
+    const { outputText } = ts.transpileModule(readFileSync(filename, "utf8"), {
+        compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
+    });
+    module._compile(outputText, filename);
+};
+
+const { CoordinateAxes } = require("../src/document/CoordinateAxes.ts");
+const { Document } = require("../src/document/Document.ts");
+const { Stroke } = require("../src/document/Stroke.ts");
+const { Point } = require("../src/document/Point.ts");
+const { DocumentStateSerializer } = require("../src/autosave/DocumentStateSerializer.ts");
+const { createDraggedAxes, createTappedAxes } = require("../src/shapes/AxesFactory.ts");
+const { readAxesPreferences, writeAxesPreferences } = require("../src/shapes/AxesPreferences.ts");
+const { DrawingContext } = require("../src/models/DrawingContext.ts");
+const { DocumentRenderer } = require("../src/renderers/DocumentRenderer.ts");
+const { HistoryManager } = require("../src/core/HistoryManager.ts");
+const { PointerManager } = require("../src/core/PointerManager.ts");
+const { ToolManager } = require("../src/core/ToolManager.ts");
+const { SelectionTool } = require("../src/tools/SelectionTool.ts");
+const { ShapesTool } = require("../src/tools/ShapesTool.ts");
+const { PenTool } = require("../src/tools/PenTool.ts");
+const { EraserTool } = require("../src/tools/EraserTool.ts");
+const { PartialEraserTool } = require("../src/tools/PartialEraserTool.ts");
+
+if (previousTsLoader === undefined) delete require.extensions[".ts"];
+else require.extensions[".ts"] = previousTsLoader;
+
+const four = { firstQuadrant: false, numbers: false, grid: false };
+
+test("a tapped axes set sits on the grid with five units in every direction; first quadrant only right and up", () => {
+    const axes = createTappedAxes(412, 288, four);
+    assert.deepEqual([axes.getOriginX(), axes.getOriginY(), axes.getUnit()], [400, 300, 50]);
+    assert.deepEqual(axes.getExtent(), { left: 5, right: 5, up: 5, down: 5 });
+    assert.equal(axes.isFirstQuadrant(), false);
+    assert.equal(axes.getShowNumbers(), false);
+    assert.equal(axes.getShowGrid(), false);
+
+    const first = createTappedAxes(412, 288, { firstQuadrant: true, numbers: true, grid: true });
+    assert.deepEqual(first.getExtent(), { left: 0, right: 5, up: 5, down: 0 });
+    assert.equal(first.isFirstQuadrant(), true);
+    assert.equal(first.getShowNumbers(), true);
+    assert.equal(first.getShowGrid(), true);
+});
+
+test("a dragged axes set fills the rectangle: centred origin for four quadrants, bottom-left for the first", () => {
+    const axes = createDraggedAxes(100, 100, 700, 500, four);
+    assert.deepEqual([axes.getOriginX(), axes.getOriginY()], [400, 300]);
+    // 300 px to the right: tips at most at the edge, half a unit beyond the last tick.
+    assert.deepEqual(axes.getExtent(), { left: 5, right: 5, up: 3, down: 3 });
+    const xAxis = axes.getXAxis();
+    assert.ok(xAxis.x2 <= 700 && xAxis.x1 >= 100);
+
+    const first = createDraggedAxes(700, 100, 100, 500, { ...four, firstQuadrant: true });
+    assert.deepEqual([first.getOriginX(), first.getOriginY()], [100, 500]);
+    assert.deepEqual(first.getExtent(), { left: 0, right: 11, up: 7, down: 0 });
+
+    // A tiny rectangle still gives one unit in each direction.
+    assert.deepEqual(createDraggedAxes(100, 100, 130, 120, four).getExtent(), { left: 1, right: 1, up: 1, down: 1 });
+});
+
+test("axes are grabbed only on their lines and selected only when a selection rectangle crosses a line", () => {
+    const axes = new CoordinateAxes(400, 300);
+    assert.equal(axes.hitTest(520, 303, 8), true, "on the x axis");
+    assert.equal(axes.hitTest(398, 150, 8), true, "on the y axis");
+    assert.equal(axes.hitTest(500, 200, 8), false, "empty first quadrant");
+    assert.equal(axes.intersectsRect(450, 150, 600, 250), false, "a curve in the first quadrant");
+    assert.equal(axes.intersectsRect(450, 250, 600, 350), true, "crosses the x axis");
+});
+
+test("switching quadrants opens and closes the left and lower halves; extents stay whole and bounded", () => {
+    const axes = new CoordinateAxes(0, 0, 50, { left: 2, right: 4, up: 3, down: 1 });
+    axes.setFirstQuadrant(true);
+    assert.deepEqual(axes.getExtent(), { left: 0, right: 4, up: 3, down: 0 });
+    axes.setFirstQuadrant(false);
+    assert.deepEqual(axes.getExtent(), { left: 4, right: 4, up: 3, down: 3 });
+    axes.setExtent({ left: -3, right: 0, up: 2.6, down: 99 });
+    assert.deepEqual(axes.getExtent(), { left: 0, right: 1, up: 3, down: 40 });
+});
+
+test("axes are saved only when present, read back exactly, and old or broken records still open", () => {
+    const serializer = new DocumentStateSerializer();
+    const empty = serializer.serialize({ strokes: [], images: [], texts: [], axes: [] });
+    assert.equal("axes" in empty, false, "drawings without axes keep the old format byte for byte");
+
+    const axes = new CoordinateAxes(400, 300, 60, { left: 0, right: 6, up: 4, down: 0 }, true, true);
+    const data = JSON.parse(JSON.stringify(serializer.serialize({ strokes: [], images: [], texts: [], axes: [axes] })));
+    const restored = serializer.deserialize(data).axes;
+    assert.equal(restored.length, 1);
+    assert.deepEqual(restored[0].toJSON(), axes.toJSON());
+    assert.equal(serializer.isEmpty({ strokes: [], images: [], texts: [], axes: [axes] }), false);
+
+    const old = serializer.deserialize({ version: 1, strokes: [], images: [], texts: [] });
+    assert.deepEqual(old.axes, []);
+    const broken = serializer.deserialize({
+        version: 1, strokes: [], images: [], texts: [],
+        axes: [{ originX: "x" }, null, { ...axes.toJSON(), unit: 50 }]
+    });
+    assert.equal(broken.axes.length, 1, "only the broken axes are skipped");
+});
+
+test("adding axes and changing their options are undoable steps", () => {
+    const document = new Document();
+    const history = new HistoryManager(document);
+    history.begin();
+    document.getCurrentPage().addAxes(new CoordinateAxes(400, 300));
+    history.commit();
+    history.begin();
+    document.getCurrentPage().getAxes()[0].setShowNumbers(true);
+    history.commit();
+    assert.equal(history.undo(), true);
+    assert.equal(document.getCurrentPage().getAxes()[0].getShowNumbers(), false);
+    assert.equal(history.undo(), true);
+    assert.equal(document.getCurrentPage().getAxes().length, 0);
+    assert.equal(history.redo(), true);
+    assert.equal(document.getCurrentPage().getAxes().length, 1);
+    assert.equal(document.getCurrentPage().isEmpty(), false);
+    document.clearCurrentPage();
+    assert.equal(document.getCurrentPage().isEmpty(), true);
+});
+
+// --- Araçlarla: gerçek seçim ve şekil aracı, sahte tuval ve DOM ---
+
+class ElementStub extends EventTarget {
+    style = {};
+    hidden = false;
+    attributes = {};
+    classes = new Set();
+    classList = {
+        toggle: (name, force) => ((force ?? !this.classes.has(name)) ? this.classes.add(name) : this.classes.delete(name)),
+        contains: (name) => this.classes.has(name)
+    };
+    setAttribute(name, value) { this.attributes[name] = value; }
+    remove() {}
+    click() { this.dispatchEvent(Object.assign(new Event("click"), { preventDefault() {}, stopPropagation() {} })); }
+}
+
+class CanvasStub extends ElementStub {
+    captures = new Set();
+    setPointerCapture(id) { this.captures.add(id); }
+    hasPointerCapture(id) { return this.captures.has(id); }
+    releasePointerCapture(id) { this.captures.delete(id); }
+}
+
+function fixture(t) {
+    const previous = {
+        window: Object.getOwnPropertyDescriptor(global, "window"),
+        document: Object.getOwnPropertyDescriptor(global, "document")
+    };
+    const local = new Map();
+    global.window = Object.assign(new EventTarget(), {
+        localStorage: {
+            getItem: (key) => local.get(key) ?? null,
+            setItem: (key, value) => local.set(key, value),
+            removeItem: (key) => local.delete(key)
+        }
+    });
+    const elements = [];
+    global.document = {
+        createElement: () => {
+            const element = new ElementStub();
+            elements.push(element);
+            return element;
+        },
+        body: { appendChild() {} }
+    };
+    const canvas = new CanvasStub();
+    const context = new DrawingContext(canvas, {});
+    const document = new Document();
+    const renderer = new DocumentRenderer(context, document);
+    t.mock.method(renderer, "render", () => {});
+    const history = new HistoryManager(document);
+    const selection = new SelectionTool(context, document, renderer, history);
+    const pen = new PenTool(context, document, renderer, history);
+    const tools = new ToolManager();
+    const shapes = new ShapesTool(context, document, renderer, history, tools, pen, selection, "axes");
+    new PointerManager(canvas, tools, context.getViewport());
+    tools.setTool(shapes);
+    t.after(() => {
+        tools.getActiveTool().deactivate();
+        for (const [key, descriptor] of Object.entries(previous)) {
+            if (descriptor) Object.defineProperty(global, key, descriptor);
+            else delete global[key];
+        }
+    });
+    return {
+        canvas, context, document, renderer, history, selection, shapes, tools, local,
+        axes: () => document.getCurrentPage().getAxes(),
+        button: (label) => elements.find((element) => element.attributes["aria-label"] === label),
+        send(type, id, x, y, pointerType = "mouse") {
+            canvas.dispatchEvent(Object.assign(new Event(type), {
+                pointerId: id, pointerType, button: 0, pressure: 0.5,
+                offsetX: x, offsetY: y, clientX: x, clientY: y,
+                shiftKey: false, ctrlKey: false, metaKey: false
+            }));
+        },
+        tap(x, y, pointerType = "mouse") {
+            this.send("pointerdown", 1, x, y, pointerType);
+            this.send("pointerup", 1, x, y, pointerType);
+        },
+        drag(x1, y1, x2, y2, pointerType = "mouse") {
+            this.send("pointerdown", 1, x1, y1, pointerType);
+            this.send("pointermove", 1, (x1 + x2) / 2, (y1 + y2) / 2, pointerType);
+            this.send("pointermove", 1, x2, y2, pointerType);
+            this.send("pointerup", 1, x2, y2, pointerType);
+        }
+    };
+}
+
+for (const pointerType of ["mouse", "touch", "pen"]) {
+    test(`${pointerType}: tapping with the axes tool places one undoable axes set and selects it`, (t) => {
+        const f = fixture(t);
+        f.tap(412, 288, pointerType);
+        assert.equal(f.axes().length, 1);
+        assert.deepEqual([f.axes()[0].getOriginX(), f.axes()[0].getOriginY()], [400, 300]);
+        assert.equal(f.tools.getActiveTool(), f.selection, "like the other shapes it is selected afterwards");
+        assert.deepEqual(f.renderer.getSelectionBounds(), f.axes()[0].getBounds());
+        assert.equal(f.button("Sayılar").hidden, false, "the option buttons appear");
+        assert.equal(f.history.undo(), true);
+        assert.equal(f.axes().length, 0);
+    });
+}
+
+test("dragging with the axes tool fills the dragged rectangle", (t) => {
+    const f = fixture(t);
+    f.drag(100, 100, 700, 500);
+    assert.deepEqual(f.axes()[0].getExtent(), { left: 5, right: 5, up: 3, down: 3 });
+});
+
+test("option buttons change the selected axes, are undoable, and the last choice is used for new axes", (t) => {
+    const f = fixture(t);
+    f.tap(400, 300);
+    const axes = f.axes()[0];
+    f.button("Sayılar").click();
+    f.button("Izgara").click();
+    f.button("Yalnız I. bölge").click();
+    assert.equal(axes.getShowNumbers(), true);
+    assert.equal(axes.getShowGrid(), true);
+    assert.equal(axes.isFirstQuadrant(), true);
+    assert.equal(f.button("Sayılar").attributes["aria-pressed"], "true");
+    assert.equal(f.button("Yalnız I. bölge").title, "Dört Bölge");
+    assert.deepEqual(readAxesPreferences(), { firstQuadrant: true, numbers: true, grid: true });
+
+    assert.equal(f.history.undo(), true);
+    assert.equal(f.axes()[0].isFirstQuadrant(), false, "one undo takes back one option");
+
+    f.tools.setTool(f.shapes);
+    f.tap(1000, 600);
+    const second = f.axes()[1];
+    assert.equal(second.isFirstQuadrant(), true);
+    assert.equal(second.getShowNumbers(), true);
+    assert.equal(second.getShowGrid(), true);
+});
+
+test("a fresh device starts with four quadrants, numbers and grid off", (t) => {
+    fixture(t);
+    assert.deepEqual(readAxesPreferences(), four);
+    window.localStorage.setItem("draw:axes-options", "{bozuk");
+    assert.deepEqual(readAxesPreferences(), four);
+    writeAxesPreferences({ firstQuadrant: false, numbers: true, grid: false });
+    assert.equal(readAxesPreferences().numbers, true);
+});
+
+test("edge handles lengthen one half-axis by whole units; corners scale the whole set proportionally", (t) => {
+    const f = fixture(t);
+    f.tap(400, 300);
+    const axes = f.axes()[0];
+    const bounds = axes.getBounds();
+    // Right edge handle (middle of the right side) dragged two units to the right.
+    const midY = (bounds.minY + bounds.maxY) / 2;
+    f.send("pointerdown", 2, bounds.maxX, midY);
+    f.send("pointermove", 2, bounds.maxX + 100, midY);
+    f.send("pointerup", 2, bounds.maxX + 100, midY);
+    assert.deepEqual(axes.getExtent(), { left: 5, right: 7, up: 5, down: 5 });
+    assert.equal(axes.getUnit(), 50, "an edge never changes the unit");
+
+    // Bottom-right corner pulled out: unit grows by the same factor, the top-left corner stays.
+    const before = axes.getBounds();
+    const width = before.maxX - before.minX;
+    f.send("pointerdown", 3, before.maxX, before.maxY);
+    f.send("pointermove", 3, before.minX + width * 1.5, before.minY + (before.maxY - before.minY) * 1.5);
+    f.send("pointerup", 3, before.minX + width * 1.5, before.minY + (before.maxY - before.minY) * 1.5);
+    assert.ok(Math.abs(axes.getUnit() - 75) < 1e-9);
+    assert.deepEqual(axes.getExtent(), { left: 5, right: 7, up: 5, down: 5 }, "a corner keeps the extents");
+    const after = axes.getBounds();
+    assert.ok(Math.abs(after.minX - before.minX) < 1e-9 && Math.abs(after.minY - before.minY) < 1e-9);
+    assert.equal(f.history.undo(), true);
+    assert.equal(axes === f.axes()[0] ? axes.getUnit() : f.axes()[0].getUnit(), 50);
+});
+
+test("moving the selected axes keeps the origin on the grid", (t) => {
+    const f = fixture(t);
+    f.tap(400, 300);
+    const bounds = f.axes()[0].getBounds();
+    // Grab the selection border (top edge, away from the handles) and move by an odd amount.
+    f.send("pointerdown", 2, bounds.minX + 60, bounds.minY);
+    f.send("pointermove", 2, bounds.minX + 60 + 37, bounds.minY + 61);
+    f.send("pointerup", 2, bounds.minX + 60 + 37, bounds.minY + 61);
+    assert.deepEqual([f.axes()[0].getOriginX(), f.axes()[0].getOriginY()], [450, 350]);
+});
+
+test("clicking an axis line selects it; clicking inside the quadrant selects the curve drawn there", (t) => {
+    const f = fixture(t);
+    f.tap(400, 300);
+    const curve = new Stroke("#ff0000", 6, 1);
+    for (const x of [450, 480, 510]) curve.addPoint(new Point(x, 200, 0.5));
+    f.document.getCurrentPage().addStroke(curve);
+    f.selection.cancel();
+    f.tap(480, 200);
+    const curveBounds = f.renderer.getSelectionBounds();
+    assert.ok(curveBounds.maxX - curveBounds.minX < 100, "only the curve is selected");
+    f.selection.cancel();
+    f.tap(600, 301);
+    assert.deepEqual(f.renderer.getSelectionBounds(), f.axes()[0].getBounds());
+    f.selection.deleteSelection();
+    assert.equal(f.axes().length, 0);
+    assert.equal(f.document.getCurrentPage().getStrokes().length, 1);
+});
+
+test("Çizgi Silgi removes the whole axes set from its line; Normal Silgi leaves it alone", (t) => {
+    const f = fixture(t);
+    f.tap(400, 300);
+    f.selection.cancel();
+    const normal = new PartialEraserTool(f.context, f.document, f.renderer, f.history);
+    f.tools.setTool(normal);
+    f.tap(600, 300);
+    assert.equal(f.axes().length, 1, "Normal Silgi does not touch the axes");
+    const strokeEraser = new EraserTool(f.context, f.document, f.renderer, f.history);
+    f.tools.setTool(strokeEraser);
+    f.tap(600, 300);
+    assert.equal(f.axes().length, 0);
+    assert.equal(f.history.undo(), true);
+    assert.equal(f.axes().length, 1);
+});

@@ -10,10 +10,9 @@ import { TextTool } from "../tools/TextTool";
 import type { QuickCaptureController } from "../capture/QuickCaptureController";
 import { HistoryManager } from "../core/HistoryManager";
 import { EraserIdleReturn } from "../core/EraserIdleReturn";
-import { ShapesTool } from "../tools/ShapesTool";
+import { ShapesTool, type ShapeKind } from "../tools/ShapesTool";
 import { AutoSaveManager } from "../autosave/AutoSaveManager";
 import type { DrawingRepository } from "../storage/DrawingRepository";
-import type { ShapeType } from "../shapes/ShapeFactory";
 import type { LinkedPhotoManager } from "../photos/LinkedPhotoManager";
 import { DrawingsPanel } from "./DrawingsPanel";
 import { showStorageError } from "./StorageErrorDialog";
@@ -38,6 +37,7 @@ import rectangleIcon from "../assets/icons/rectangle.svg";
 import circleIcon from "../assets/icons/circle.svg";
 import triangleIcon from "../assets/icons/triangle.svg";
 import lineIcon from "../assets/icons/line.svg";
+import axesIcon from "../assets/icons/axes.svg";
 import newDrawIcon from "../assets/icons/newdraw.svg";
 import textIcon from "../assets/icons/text.svg";
 
@@ -160,11 +160,12 @@ export class ToolbarPanel {
             isActive: () => toolManager.getActiveTool() === partialEraserTool || toolManager.getActiveTool() === eraserTool,
             markTool
         }, flyouts);
-        const shapeOptions: Array<{ type: ShapeType; label: string; icon: string }> = [
+        const shapeOptions: Array<{ type: ShapeKind; label: string; icon: string }> = [
             { type: "line", label: "Çizgi", icon: lineIcon },
             { type: "rectangle", label: "Dikdörtgen", icon: rectangleIcon },
             { type: "ellipse", label: "Çember", icon: circleIcon },
-            { type: "triangle", label: "Üçgen", icon: triangleIcon }
+            { type: "triangle", label: "Üçgen", icon: triangleIcon },
+            { type: "axes", label: "Koordinat Eksenleri", icon: axesIcon }
         ];
         const shapes = new ToolGroup({
             buttonLabel: "Şekil", buttonIcon: rectangleIcon, ariaPrefix: "Şekil",

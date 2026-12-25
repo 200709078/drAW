@@ -28,7 +28,7 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     silgi bugünkü şekiller gibi. Geri al bir kez: elle çizilmiş hâli geri gelir; bir daha: çizgi silinir.
   - **Sonra (isteğe bağlı):** kareli zemin açıkken çember merkezini ve köşeleri kare köşelerine yapıştırma; ok tanıma.
   - **Kullanıcı kararı bekleyenler:** açılış yolu (Şekil Kalemi / sonunda bekle / ikisi), hangi şekiller, ızgaraya yapıştırma.
-- **Koordinat eksenleri aracı (2026-12-24, kullanıcı isteği; öneri, kodlanmadı; karar kullanıcıda, sonra verecek).** Kullanıcı: "drAW da bir de koordinat
+- **Koordinat eksenleri aracı (2026-12-24, kullanıcı isteği). Kodlandı (2026-12-25), yalnız yerelde (kullanıcı: "yerelde kalsın değişiklikler"); GitHub'a gönderilmedi, sürüm yok.** Kullanıcı: "drAW da bir de koordinat
   eksenleri çizme aracı gibi bir şey daha lazım. O araç sayesinde koordinat eksenleri hazır gelecek."
   - **Yer (öneri):** Şekiller grubuna "Koordinat Eksenleri". Tuvale dokununca o noktada başlangıçlı hazır eksen takımı
     gelir; sürükleyerek çizilirse sürüklenen alanı doldurur.
@@ -40,7 +40,21 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     eski sürümler bu nesneyi göstermez (kullanıcı verisi biçimi: onay gerekir). Seçenek: eksenleri çizgi + metinlerden
     oluşturmak (biçim değişmez ama parçalar ayrı ayrı seçilir, boyutlandırınca sayılar bozulur; önerilmez).
   - drAW2D'nin eksen çizimi (ok, çentik, sayı yerleşimi) görünüş için örnek alınabilir.
-  - **Kullanıcı kararı bekleyenler:** yeni nesne türü (önerilen) mi çizgi + metin mi, varsayılan bölge ve boyut, sayılar.
+  - **Kullanıcı kararları (2026-12-25):** (1) yeni nesne türü; (2) dokununca dört bölge, her yöne 5 birim; "bu bölge
+    seçimini yerelde kaydedebilir miyiz? Kullanıcı en son ne seçtiyse o seçenek seçili gelse nasıl olur?"; (3) hep koyu
+    gri, kendi ızgarası daha açık gri; (4) sayılar ilk kullanımda kapalı, sonra son seçim; (5) kendi ızgarası olsun,
+    köşeden orantılı büyüsün.
+  - **Uygulama (2026-12-25):** Şekiller grubunun beşinci seçeneği "Koordinat Eksenleri". Dokunma: başlangıç dokunulan
+    kare köşesinde, her yöne 5 birim (I. bölgede yalnız sağa ve yukarı); sürükleme: sürüklenen dikdörtgeni doldurur.
+    Yerleşince seçili gelir; sol üst köşesinin üstünde üç düğme: Dört Bölge / Yalnız I. Bölge, Sayılar, Izgara (her biri
+    geri alınabilir; son seçim bu cihaza kaydedilir, yeni eksenler öyle gelir; ilk kullanımda dört bölge, sayılar ve
+    ızgara kapalı). Kenar tutamacı o yöndeki ekseni birim birim uzatır/kısaltır, köşe tutamacı orantılı büyütür; taşırken
+    başlangıç kareye oturur. Yalnız eksen çizgisinden tutulur (içine çizilen grafik ayrı seçilir). Çizgi Silgi eksen
+    çizgisine değince bütün takımı siler, Normal Silgi eksenlere dokunmaz. Eksen koyu gri (#374151), kendi ızgarası
+    #e5e7eb; çizgi kalınlığı PC 2, tahta 3. Dosyada isteğe bağlı `axes` alanı (eksensiz çizimlerin kaydı değişmez;
+    0.0.12 ve öncesi eksenleri göstermez, yeniden kaydederse eksenler kaybolur).
+  - Denendi: tip denetimi, `npm test` (Node 329, Playwright 10; yeni `tests/coordinate-axes.test.cjs`), yerel Electron'da
+    dokunarak yerleştirme, sayılar, ızgara, I. bölge (ekran görüntüleriyle). Bekleyen: kullanıcının PC ve tahta denemesi.
 - ~~**Dosya uzantısı (24 Ekim 2026):**~~ **Yapıldı (0.0.11, 2026-12-13)**, aşağıdaki "Yapıldı" notu.
 - **Avuçla silme (24 Ekim 2026, beklemede; kullanıcı 2026-12-13: "şimdilik avuçla silme beklesin"):** Silgi seçmeden avuçla silme. Plan:
   büyük temas (ör. >3 cm, `PointerEvent.width/height`) temas süresince geniş silgi

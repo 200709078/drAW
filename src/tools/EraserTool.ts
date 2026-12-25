@@ -167,6 +167,14 @@ export class EraserTool extends Tool {
             }
         }
 
+        // Çizgi Silgi eksen çizgisine değince eksen takımını bütün siler (Normal Silgi eksenlere dokunmaz).
+        for (const axes of [...page.getAxes()]) {
+            if (axes.hitTest(x, y, this.radius)) {
+                page.removeAxes(axes);
+                hasChanged = true;
+            }
+        }
+
         for (const text of [...page.getTexts()]) {
             if (text.hitTest(x, y, this.renderer.getTextBounds(text), this.radius)) {
                 page.removeText(text);

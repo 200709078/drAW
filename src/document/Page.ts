@@ -1,18 +1,21 @@
 import { Stroke } from "./Stroke";
 import { DocumentImage } from "./DocumentImage";
 import { TextObject } from "./TextObject";
+import { CoordinateAxes } from "./CoordinateAxes";
 
 export class Page {
 
     private readonly strokes: Stroke[];
     private readonly images: DocumentImage[];
     private readonly texts: TextObject[];
+    private readonly axes: CoordinateAxes[];
 
     constructor() {
 
         this.strokes = [];
         this.images = [];
         this.texts = [];
+        this.axes = [];
 
     }
 
@@ -47,6 +50,7 @@ export class Page {
         this.strokes.length = 0;
         this.images.length = 0;
         this.texts.length = 0;
+        this.axes.length = 0;
 
     }
 
@@ -100,6 +104,43 @@ export class Page {
 
         this.texts.length = 0;
         this.texts.push(...texts);
+
+    }
+
+    public addAxes(axes: CoordinateAxes): void {
+
+        this.axes.push(axes);
+
+    }
+
+    public removeAxes(axes: CoordinateAxes): void {
+
+        const index = this.axes.indexOf(axes);
+
+        if (index !== -1) {
+            this.axes.splice(index, 1);
+        }
+
+    }
+
+    public setAxes(axes: readonly CoordinateAxes[]): void {
+
+        this.axes.length = 0;
+        this.axes.push(...axes);
+
+    }
+
+    public getAxes(): readonly CoordinateAxes[] {
+
+        return this.axes;
+
+    }
+
+    /** Çizgi, resim, yazı ve eksen yok. */
+    public isEmpty(): boolean {
+
+        return this.strokes.length === 0 && this.images.length === 0 && this.texts.length === 0 &&
+            this.axes.length === 0;
 
     }
 

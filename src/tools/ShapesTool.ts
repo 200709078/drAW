@@ -9,8 +9,16 @@ import { PenTool } from "./PenTool";
 import { SelectionTool } from "./SelectionTool";
 import { getShapePointFactory, type ShapeType } from "../shapes/ShapeFactory";
 import { shapeLineWidthForProfile, type LineProfile } from "../platform/DeviceProfile";
+import { CoordinateAxes } from "../document/CoordinateAxes";
+import { createDraggedAxes, createTappedAxes } from "../shapes/AxesFactory";
+import { readAxesPreferences } from "../shapes/AxesPreferences";
 
 const MIN_SHAPE_SIZE = 2;
+// Koordinat eksenlerinde bundan kısa sürükleme dokunma sayılır: hazır eksen takımı gelir (ekran pikseli).
+const AXES_TAP_DISTANCE = 12;
+
+/** Şekiller grubundaki seçenekler: çizgiden oluşan şekiller ve koordinat eksenleri (ayrı nesne). */
+export type ShapeKind = ShapeType | "axes";
 
 export class ShapesTool extends Tool {
 
@@ -21,7 +29,8 @@ export class ShapesTool extends Tool {
     private readonly penTool: PenTool;
     private readonly selectionTool: SelectionTool;
     private readonly lineProfile: LineProfile;
-    private shapeType: ShapeType;
+    private shapeType: ShapeKind;
+    private previewAxes: CoordinateAxes | null;
     private startX: number;
     private startY: number;
     private previewStroke: Stroke | null;
@@ -35,7 +44,7 @@ export class ShapesTool extends Tool {
         toolManager: ToolManager,
         penTool: PenTool,
         selectionTool: SelectionTool,
-        shapeType: ShapeType = "rectangle",
+        shapeType: ShapeKind = "rectangle",
         lineProfile: LineProfile = "standard"
     ) {
 
@@ -52,6 +61,7 @@ export class ShapesTool extends Tool {
         this.startX = 0;
         this.startY = 0;
         this.previewStroke = null;
+        this.previewAxes = null;
         this.activePointerId = null;
 
     }
@@ -64,6 +74,7 @@ export class ShapesTool extends Tool {
 
     public override deactivate(): void {
 
+        this.clearAxesPreview();
         this.previewStroke = null;
         this.activePointerId = null;
         this.history.discard();
@@ -74,7 +85,7 @@ export class ShapesTool extends Tool {
     public override onPointerDown(event: PointerEvent): void {
 
         // Önizleme sürerken ikinci parmağı yok say.
-        if (this.previewStroke !== null) {
+        if (this.previewStroke !== null || (this.shapeType === "axes" && this.activePointerId !== null)) {
             return;
         }
 
@@ -83,11 +94,22 @@ export class ShapesTool extends Tool {
 
         this.startX = this.worldX(event);
         this.startY = this.worldY(event);
+
+        if (this.shapeType === "axes") {
+            return;
+        }
+
         this.previewStroke = this.createStroke(this.startX, this.startY);
 
     }
 
     public override onPointerMove(event: PointerEvent): void {
+
+        if (this.shapeType === "axes") {
+            this.moveAxes(event);
+
+            return;
+        }
 
         if (this.previewStroke === null) {
             return;
@@ -103,6 +125,12 @@ export class ShapesTool extends Tool {
     }
 
     public override onPointerUp(event: PointerEvent): void {
+
+        if (this.shapeType === "axes") {
+            this.finishAxes(event);
+
+            return;
+        }
 
         if (this.previewStroke === null) {
             return;
@@ -134,6 +162,7 @@ export class ShapesTool extends Tool {
 
     public override cancel(): void {
 
+        this.clearAxesPreview();
         this.previewStroke = null;
         this.activePointerId = null;
         this.history.discard();
@@ -141,15 +170,78 @@ export class ShapesTool extends Tool {
 
     }
 
-    public setShapeType(shapeType: ShapeType): void {
+    public setShapeType(shapeType: ShapeKind): void {
 
         this.shapeType = shapeType;
 
     }
 
-    public getShapeType(): ShapeType {
+    public getShapeType(): ShapeKind {
 
         return this.shapeType;
+
+    }
+
+    private isAxesTap(endX: number, endY: number): boolean {
+
+        const scale = this.drawingContext.getViewport().getScale();
+
+        return Math.hypot(endX - this.startX, endY - this.startY) * scale < AXES_TAP_DISTANCE;
+
+    }
+
+    private axesFor(endX: number, endY: number): CoordinateAxes {
+
+        const preferences = readAxesPreferences();
+
+        return this.isAxesTap(endX, endY)
+            ? createTappedAxes(this.startX, this.startY, preferences)
+            : createDraggedAxes(this.startX, this.startY, endX, endY, preferences);
+
+    }
+
+    private moveAxes(event: PointerEvent): void {
+
+        if (this.activePointerId === null || event.pointerId !== this.activePointerId) {
+            return;
+        }
+
+        const endX = this.worldX(event);
+        const endY = this.worldY(event);
+
+        this.previewAxes = this.isAxesTap(endX, endY) ? null : this.axesFor(endX, endY);
+        this.renderer.setPreviewAxes(this.previewAxes);
+        this.renderer.render();
+
+    }
+
+    private finishAxes(event: PointerEvent): void {
+
+        if (this.activePointerId === null || event.pointerId !== this.activePointerId) {
+            return;
+        }
+
+        this.activePointerId = null;
+        const axes = this.axesFor(this.worldX(event), this.worldY(event));
+
+        this.clearAxesPreview();
+        this.document.getCurrentPage().addAxes(axes);
+        this.history.commit();
+        this.renderer.render();
+        // Şekillerdeki gibi seçili gelir: seçenek düğmeleri hemen görünür.
+        this.toolManager.setTool(this.selectionTool);
+        this.selectionTool.selectAxes(axes);
+
+    }
+
+    private clearAxesPreview(): void {
+
+        if (this.previewAxes === null) {
+            return;
+        }
+
+        this.previewAxes = null;
+        this.renderer.setPreviewAxes(null);
 
     }
 
@@ -161,7 +253,7 @@ export class ShapesTool extends Tool {
             1,
             true
         );
-        const points = getShapePointFactory(this.shapeType)({
+        const points = getShapePointFactory(this.shapeType === "axes" ? "line" : this.shapeType)({
             startX: this.startX,
             startY: this.startY,
             endX,

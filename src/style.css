@@ -101,6 +101,20 @@ button {
     display: none;
 }
 
+/* Seçili eksen takımının seçenekleri (dört bölge / I. bölge, sayılar, ızgara): silme düğmesinin kırmızısı yok. */
+.selection-delete-button.axes-option:hover {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    color: #1e40af;
+}
+
+.selection-delete-button.axes-option--on,
+.selection-delete-button.axes-option--on:hover {
+    background: #dbeafe;
+    border-color: #2563eb;
+    color: #1e40af;
+}
+
 :root {
     --drawings-panel-width: 280px;
 }

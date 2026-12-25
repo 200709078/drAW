@@ -704,9 +704,7 @@ export class LinkedPhotoManager {
 
     private currentPageIsEmpty(): boolean {
 
-        const page = this.drawingDocument.getCurrentPage();
-
-        return page.getStrokes().length === 0 && page.getImages().length === 0 && page.getTexts().length === 0;
+        return this.drawingDocument.getCurrentPage().isEmpty();
 
     }
 
