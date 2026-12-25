@@ -161,15 +161,16 @@ export class ToolbarPanel {
             isActive: () => toolManager.getActiveTool() === partialEraserTool || toolManager.getActiveTool() === eraserTool,
             markTool
         }, flyouts);
+        // Koordinat Eksenleri başta: açılışta Şekil düğmesi onu gösterir (kullanıcı isteği, 2026-12-25).
         const shapeOptions: Array<{ type: ShapeKind; label: string; icon: string }> = [
+            { type: "axes", label: "Koordinat Eksenleri", icon: axesIcon },
             { type: "line", label: "Çizgi", icon: lineIcon },
             { type: "rectangle", label: "Dikdörtgen", icon: rectangleIcon },
             { type: "ellipse", label: "Çember", icon: circleIcon },
-            { type: "triangle", label: "Üçgen", icon: triangleIcon },
-            { type: "axes", label: "Koordinat Eksenleri", icon: axesIcon }
+            { type: "triangle", label: "Üçgen", icon: triangleIcon }
         ];
         const shapes = new ToolGroup({
-            buttonLabel: "Şekil", buttonIcon: rectangleIcon, ariaPrefix: "Şekil",
+            buttonLabel: "Şekil", buttonIcon: axesIcon, ariaPrefix: "Şekil",
             paletteClass: "sidebar__shapes-palette", paletteLabel: "Şekil türü", optionClass: "sidebar__shape-option",
             options: shapeOptions.map(({ type, label, icon }) => ({
                 label, icon, activate: () => { toolManager.setTool(shapesTool); shapesTool.setShapeType(type); }

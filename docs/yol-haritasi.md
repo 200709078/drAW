@@ -70,6 +70,10 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
   - **Simge düzeltmesi (yerelde, 2026-12-25; kullanıcı: "Koordinat Eksenleri simgesinde -x ile -y tarafındaki okları
     da kaldır"):** simgede ok yalnız +x (sağ) ve +y (üst) uçta; eksen çizgileri tam boy kaldı. Çizilen eksenler
     değişmedi (dört bölgede iki ucu oklu). Kullanıcı denedi: "sorun yok" (2026-12-25).
+  - **Şekillerde başta (yerelde, 2026-12-25; kullanıcı: "şekillerde koordinat eksenleri aracı başta olsun. doğru çıkmasın
+    yani açılışta koordinat eksenleri çıksın."):** Koordinat Eksenleri şekil grubunun ilk seçeneği; açılışta Şekil
+    düğmesi onu gösterir, ilk basış eksen aracını seçer (eskiden Çizgi). Sıra: Eksenler, Çizgi, Dikdörtgen, Çember,
+    Üçgen. Denendi: `npm test` (Node 333, Playwright 10), yerel Electron. Kullanıcı denemesi bekleniyor.
   - **Kullanıcı denemesi (2026-12-25):** "Denemeler tamam sorun yok." Kareli zemin: "sayfayı kastetmedim. kendi ızgarasını
     kastettim." (uygulandığı gibi).
   - **Başlangıcı çerçeve içinde taşıma (2026-12-25, kullanıcı isteği). Kodlandı, yalnız yerelde.** Kullanıcı: "orijin (eksenler)
@@ -113,7 +117,7 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     açılışta ve Yeni Çizim'de Çizgisiz seçili, palette öteki üçü. Kılavuz bir araç olmadığı için düğme her basışta
     paleti açar (değişmedi). `guides-ui` testi uyarlandı: seçenek boyutu yalnız görünenlerde ölçülür, Çizgisiz ve
     Yatay Çizgili seçiliyken görünen üç seçenek denetlenir. Denendi: `npm test` (Node 333, Playwright 10; 1600 ve 760 px,
-    tahta açık/kapalı), yerel Electron'da Çizgisiz ve Kareli seçiliyken ekran görüntüsüyle. Kullanıcı denemesi bekleniyor.
+    tahta açık/kapalı), yerel Electron'da Çizgisiz ve Kareli seçiliyken ekran görüntüsüyle. Kullanıcı denedi: "kılavuz paleti de tamam"; "daha sonra palet işine devam ederiz" (2026-12-25).
 - ~~**Dosya uzantısı (24 Ekim 2026):**~~ **Yapıldı (0.0.11, 2026-12-13)**, aşağıdaki "Yapıldı" notu.
 - **Avuçla silme (24 Ekim 2026, beklemede; kullanıcı 2026-12-13: "şimdilik avuçla silme beklesin"):** Silgi seçmeden avuçla silme. Plan:
   büyük temas (ör. >3 cm, `PointerEvent.width/height`) temas süresince geniş silgi

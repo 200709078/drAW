@@ -681,6 +681,8 @@ try {
         "eraser palette should show only the normal eraser while the stroke eraser is selected");
     // The shapes palette shows only the shapes that are not selected.
     const shapeOptions = [...document.querySelectorAll(".sidebar__shape-option")];
+    assert(shapeOptions[0].getAttribute("aria-label") === "Koordinat Eksenleri",
+        "Koordinat Eksenleri should be the first shape option");
     for (const option of shapeOptions) {
         option.click();
         const visible = shapeOptions.filter((other) => !other.hidden);
