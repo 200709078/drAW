@@ -23,8 +23,9 @@ Derste tahtada, tablette ve telefonda çizin, yazın, şekil çizin. Reklamsız.
 <!-- tam -->
 drAW, sınıfta akıllı tahtada, tablette ve telefonda ders anlatmak için tasarlanmış sade bir çizim uygulamasıdır. Pardus ETAP akıllı tahtalarda gerçek derslerde kullanılıyor. Reklam yoktur, hesap istemez, hiçbir veri toplamaz.
 
-• Kalemler: normal kalem ve yazının üstünü boyayan fosforlu kalem; 8 renk, 8 kalınlık. Son kullandığınız renk hep bir dokunuş uzağınızda.
-• Şekiller: düz çizgi, dikdörtgen, çember ve üçgen.
+• Kalemler: normal kalem, şekilleri düzelten sihirli kalem ve yazının üstünü boyayan fosforlu kalem; 8 renk, 8 kalınlık. Son kullandığınız renk hep bir dokunuş uzağınızda.
+• Sihirli kalem: elle çizdiğiniz düz çizgi, çember, elips, üçgen, dikdörtgen ve kare kendiliğinden düzgün şekle döner; dik üçgende diklik sembolü, çemberde merkez noktası da çizilir.
+• Koordinat düzlemi: tek dokunuşla hazır x ve y eksenleri ve ızgara; sayılar, dört bölge ya da yalnız birinci bölge seçilir, eksenler uzatılıp başlangıç noktası kaydırılabilir.
 • Metin: tahtaya klavyeyle yazın; yazı boyu kalem kalınlığıyla değişir.
 • Zemin: düz, kareli, yatay ya da dikey çizgili.
 • İki silgi: dokunduğu yeri silen normal silgi ve bütün bir çizgiyi silen çizgi silgisi.
@@ -71,6 +72,12 @@ drAW ücretsizdir. Öneri ve sorunlar için: destek@madematik.com
 ## Sürüm notları ("Bu sürümdeki yenilikler", en çok 500 karakter)
 
 Play Console'da sürüm oluşturulurken `<tr-TR>` ile `</tr-TR>` arasına yazılır. En yenisi üstte.
+
+### 0.0.13
+
+<!-- not-0.0.13 -->
+Yeni Sihirli Kalem: elle çizdiğiniz çizgi, çember, elips, üçgen ve dikdörtgen kendiliğinden düzgün şekle döner; dik üçgende diklik sembolü, çemberde merkez noktası çıkar. Bir kez geri alınca elle çizdiğiniz hâli geri gelir. Yeni Koordinat Düzlemi: dokununca hazır eksenler ve ızgara gelir. Ayrı şekil araçları kalktı. Yakınlaştırma ve Hakkında araç çubuğunda; paletlerde yalnız seçili olmayan seçenekler görünür.
+<!-- /not-0.0.13 -->
 
 ### 0.0.12
 
