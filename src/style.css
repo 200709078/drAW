@@ -610,10 +610,9 @@ body .sidebar.sidebar--collapsed .sidebar__toolbar {
         width: 28px;
     }
 
-    /* 28 px şeritte daire iki yanda 5 px boşlukla (20 px'te çerçeveye yapışık görünüyordu, 2026-12-25). */
+    /* 28 px şeritte birincil renk gibi dolu, uzun dikdörtgen (genişlik 28 − 9 px). */
     .sidebar__toolbar > .sidebar__prev-color .sidebar__prev-color-swatch {
-        width: 16px;
-        height: 16px;
+        width: 19px;
     }
 }
 
@@ -789,11 +788,12 @@ body .sidebar.sidebar--collapsed .sidebar__toolbar {
     position: relative;
 }
 
+/* Birincil renk düğmesindeki gibi düğmeyi dolduran yuvarlak köşeli renk (kullanıcı isteği, 2026-12-25; eskiden daire). */
 .sidebar__prev-color-swatch {
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    border: 1px solid rgb(0 0 0 / 18%);
+    width: calc(var(--tool-size) - 9px);
+    height: calc(var(--tool-size) - 9px);
+    border-radius: 6px;
+    border: 1px solid rgb(0 0 0 / 12%);
     pointer-events: none;
 }
 
