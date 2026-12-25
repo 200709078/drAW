@@ -67,6 +67,9 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     düğmesinin simgesi artık I. bölge köşesi. Denendi: `npm test` (Node 331, Playwright 10), yerel Electron ekran
     görüntüleri. Not: "kareli zemin açılışta açık" eksenin kendi ızgarası olarak anlaşıldı; sayfanın kareli zemini
     (kılavuz) değişmedi, Yeni Çizim yine çizgisiz başlar.
+  - **Simge düzeltmesi (yerelde, 2026-12-25; kullanıcı: "Koordinat Eksenleri simgesinde -x ile -y tarafındaki okları
+    da kaldır"):** simgede ok yalnız +x (sağ) ve +y (üst) uçta; eksen çizgileri tam boy kaldı. Çizilen eksenler
+    değişmedi (dört bölgede iki ucu oklu). Kullanıcı denemesi bekleniyor.
   - **Kullanıcı denemesi (2026-12-25):** "Denemeler tamam sorun yok." Kareli zemin: "sayfayı kastetmedim. kendi ızgarasını
     kastettim." (uygulandığı gibi).
   - **Başlangıcı çerçeve içinde taşıma (2026-12-25, kullanıcı isteği). Kodlandı, yalnız yerelde.** Kullanıcı: "orijin (eksenler)
