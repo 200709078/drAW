@@ -24,7 +24,7 @@ export class DocumentRenderer {
     private cropPreview: DocumentImage | null = null;
     private selectedTexts: Set<TextObject>;
     private selectedAxes: Set<CoordinateAxes>;
-    // Koordinat Eksenleri aracı sürüklenirken gösterilen eksen takımı.
+    // Koordinat Düzlemi aracı sürüklenirken gösterilen eksen takımı.
     private previewAxes: CoordinateAxes | null;
     // Tek eksen takımı seçiliyken başlangıçtaki (O) yuvarlak tutamaç.
     private originHandle: CoordinateAxes | null = null;

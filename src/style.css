@@ -638,7 +638,6 @@ body .sidebar.sidebar--collapsed .sidebar__toolbar {
 .sidebar__history img,
 .sidebar__pen-option img,
 .sidebar__eraser-option img,
-.sidebar__shape-option img,
 .sidebar__guideline-option img {
     width: 23px;
     height: 23px;
@@ -861,7 +860,6 @@ body .sidebar.sidebar--collapsed .sidebar__toolbar {
 .sidebar__pen-palette,
 .sidebar__capture-palette,
 .sidebar__eraser-palette,
-.sidebar__shapes-palette,
 .sidebar__color-palette,
 .sidebar__width-palette {
     position: fixed;
@@ -885,7 +883,6 @@ body .sidebar.sidebar--collapsed .sidebar__toolbar {
 .sidebar__history:focus-visible,
 .sidebar__width:focus-visible,
 .sidebar__eraser-option:focus-visible,
-.sidebar__shape-option:focus-visible,
 .sidebar__guideline-option:focus-visible {
     border-color: #111827;
     outline: 2px solid white;
@@ -926,8 +923,7 @@ body .sidebar.sidebar--collapsed .sidebar__toolbar {
 
 .sidebar__eraser-option,
 .sidebar__capture-option,
-.sidebar__pen-option,
-.sidebar__shape-option {
+.sidebar__pen-option {
     width: 50px;
     height: 50px;
     padding: 0;
@@ -948,14 +944,12 @@ body .sidebar.sidebar--collapsed .sidebar__toolbar {
 
 .sidebar__pen-option[hidden],
 .sidebar__eraser-option[hidden],
-.sidebar__shape-option[hidden],
 .sidebar__guideline-option[hidden] {
     display: none;
 }
 
 .sidebar__eraser-option--selected,
-.sidebar__pen-option--selected,
-.sidebar__shape-option--selected {
+.sidebar__pen-option--selected {
     border-color: #2563eb;
     background: #eff6ff;
     color: #1d4ed8;

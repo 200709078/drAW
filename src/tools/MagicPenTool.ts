@@ -9,7 +9,7 @@ import { shapeLineWidthForProfile, type LineProfile } from "../platform/DevicePr
 import { recognizeShape } from "../shapes/ShapeRecognizer";
 
 // Sihirli Kalem (kullanıcı kararı, 2026-12-25): normal kalem gibi çizer; kalem kalkınca çizgi düz çizgi, çember/elips,
-// üçgen ya da dikdörtgen/kare olarak tanınırsa Şekiller aracının çizgisine döner (aynı renk, şekil kalınlığı). Tanınmazsa
+// üçgen ya da dikdörtgen/kare olarak tanınırsa şekil çizgisine döner (aynı renk, şekil kalınlığı; eski Şekiller aracınınkiyle aynı). Tanınmazsa
 // olduğu gibi kalır. Geçmişe iki adım yazılır: bir geri al elle çizilmiş hâli getirir, bir daha geri al çizgiyi siler.
 
 // Bundan küçük çizimler (ekran pikseli, çerçeve köşegeni) şekle dönmez.

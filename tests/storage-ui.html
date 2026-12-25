@@ -621,31 +621,34 @@ try {
     assert(JSON.stringify(widthButtons.map((button) => Number(button.dataset.width))) === JSON.stringify(expectedWidths),
         "thickness palette values changed");
     const pen = managers.getPenTool();
-    const shapes = managers.getShapesTool();
+    const magicPen = managers.getMagicPenTool();
     for (const button of widthButtons) {
         button.click();
         const width = Number(button.dataset.width);
         assert(pen.getLineWidth() === width && document.querySelector(".sidebar__width-trigger").title === String(width),
             "selected palette value or pen thickness changed");
         viewport.reset();
-        for (const shapeType of ["rectangle", "ellipse", "triangle", "line"]) {
-            drawing.getCurrentPage().clearStrokes();
-            history.reset();
-            shapes.setShapeType(shapeType);
-            managers.getToolManager().setTool(shapes);
-            const start = { pointerId: 1, pointerType: "touch", offsetX: 100, offsetY: 100 };
-            const end = { ...start, offsetX: 300, offsetY: 250 };
-            shapes.onPointerDown(start);
-            shapes.onPointerMove(end);
-            shapes.onPointerUp(end);
-            const shape = drawing.getCurrentPage().getStrokes()[0];
-            const expectedWidth = board ? width / 2 : width;
-            assert(shape?.isShape() && shape.getLineWidth() === expectedWidth, `${shapeType}: incorrect shape width`);
-            assert(history.undo() && history.redo(), "shape thickness change broke undo/redo");
-            const serializer = new DocumentStateSerializer();
-            const restored = serializer.deserialize(serializer.serialize(drawing.createSnapshot()));
-            assert(restored.strokes[0].getLineWidth() === expectedWidth, "saved shape thickness changed on reload");
-        }
+        // Sihirli Kalem'in düzelttiği şekil tahtada (şekil araçları gibi) yarı kalınlıkta, PC'de aynı kalınlıkta.
+        drawing.getCurrentPage().clearStrokes();
+        history.reset();
+        managers.getToolManager().setTool(magicPen);
+        const corners = [[100, 100], [300, 100], [300, 250], [100, 250]];
+        const path = corners.flatMap(([x, y], index) => {
+            const [nx, ny] = corners[(index + 1) % 4];
+            return Array.from({ length: 12 }, (_, step) => [x + (nx - x) * step / 12, y + (ny - y) * step / 12 + (step % 2)]);
+        });
+        path.push([104, 101]);
+        const at = ([x, y]) => ({ pointerId: 1, pointerType: "touch", pressure: 0.5, offsetX: x, offsetY: y, clientX: x, clientY: y });
+        magicPen.onPointerDown(at(path[0]));
+        for (const point of path.slice(1, -1)) magicPen.onPointerMove(at(point));
+        magicPen.onPointerUp(at(path.at(-1)));
+        const shape = drawing.getCurrentPage().getStrokes()[0];
+        const expectedWidth = board ? width / 2 : width;
+        assert(shape?.isShape() && shape.getLineWidth() === expectedWidth, `magic pen rectangle: incorrect shape width ${shape?.getLineWidth()}`);
+        assert(history.undo() && !drawing.getCurrentPage().getStrokes()[0].isShape() && history.redo(), "magic pen shape broke undo/redo");
+        const serializer = new DocumentStateSerializer();
+        const restored = serializer.deserialize(serializer.serialize(drawing.createSnapshot()));
+        assert(restored.strokes[0].getLineWidth() === expectedWidth, "saved shape thickness changed on reload");
         for (const eraser of [managers.getEraserTool(), managers.getPartialEraserTool()]) {
             managers.getToolManager().setTool(eraser);
             for (const scale of [0.25, 1, 4]) {
@@ -665,7 +668,7 @@ try {
     const tools = managers.getToolManager();
     // The pen palette shows only the pen that is not selected.
     const penOption = (label) => document.querySelector(`.sidebar__pen-option[aria-label="${label}"]`);
-    document.querySelector('button[aria-label="Kalem: Normal Kalem"]').click();
+    penOption("Normal Kalem").click();
     assert(penOption("Normal Kalem").hidden && !penOption("Sihirli Kalem").hidden && !penOption("Fosforlu Kalem").hidden,
         "pen palette should show the magic pen and the highlighter while the normal pen is selected");
     const penOrder = [...document.querySelectorAll(".sidebar__pen-option")].map((option) => option.getAttribute("aria-label"));
@@ -684,16 +687,11 @@ try {
     eraserOption("Çizgi Silgi").click();
     assert(!eraserOption("Normal Silgi").hidden && eraserOption("Çizgi Silgi").hidden,
         "eraser palette should show only the normal eraser while the stroke eraser is selected");
-    // The shapes palette shows only the shapes that are not selected.
-    const shapeOptions = [...document.querySelectorAll(".sidebar__shape-option")];
-    assert(shapeOptions[0].getAttribute("aria-label") === "Koordinat Eksenleri",
-        "Koordinat Eksenleri should be the first shape option");
-    for (const option of shapeOptions) {
-        option.click();
-        const visible = shapeOptions.filter((other) => !other.hidden);
-        assert(option.hidden && visible.length === shapeOptions.length - 1,
-            `shapes palette should hide only the selected shape (${option.getAttribute("aria-label")})`);
-    }
+    // Şekil araçları kaldırıldı: yerlerinde paletsiz tek düğme "Koordinat Düzlemi".
+    assert(!document.querySelector(".sidebar__shape-option") && !document.querySelector('button[aria-label^="Şekil"]'),
+        "the old shape tools are still on the toolbar");
+    document.querySelector('button[aria-label="Koordinat Düzlemi"]').click();
+    assert(tools.getActiveTool() === managers.getCoordinatePlaneTool(), "Koordinat Düzlemi did not select its tool");
     for (const label of ["Normal Silgi", "Çizgi Silgi"]) {
         document.querySelector('button[aria-label="Fosforlu Kalem"]').click();
         document.querySelector(`button[aria-label="${label}"]`).click();
@@ -712,7 +710,7 @@ try {
 
     assert(errors.length === 0, `unhandled rejection: ${errors.join(", ")}`);
     await auto.shutdown();
-    result.textContent = "PASS: storage, photo history, erasing and new-drawing transitions; unchanged thickness palette, calibrated shapes and eraser indicators at all zoom levels; both idle erasers return to the normal pen";
+    result.textContent = "PASS: storage, photo history, erasing and new-drawing transitions; unchanged thickness palette, calibrated magic-pen shapes and eraser indicators at all zoom levels; both idle erasers return to the normal pen";
 } catch (error) {
     result.textContent = `FAIL: ${error.stack ?? error}`;
 }

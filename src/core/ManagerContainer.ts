@@ -15,7 +15,7 @@ import { MagicPenTool } from "../tools/MagicPenTool";
 import { SelectionTool } from "../tools/SelectionTool";
 import { PartialEraserTool } from "../tools/PartialEraserTool";
 import { TextTool } from "../tools/TextTool";
-import { ShapesTool } from "../tools/ShapesTool";
+import { CoordinatePlaneTool } from "../tools/CoordinatePlaneTool";
 import { HistoryManager } from "./HistoryManager";
 import { QuickCaptureController } from "../capture/QuickCaptureController";
 import { getQuickCaptureBridge } from "../capture/QuickCaptureBridge";
@@ -39,7 +39,7 @@ export class ManagerContainer {
     private readonly selectionTool: SelectionTool;
     private readonly partialEraserTool: PartialEraserTool;
     private readonly textTool: TextTool;
-    private readonly shapesTool: ShapesTool;
+    private readonly coordinatePlaneTool: CoordinatePlaneTool;
     private readonly historyManager: HistoryManager;
     private readonly quickCapture: QuickCaptureController;
     private readonly autoSaveManager: AutoSaveManager;
@@ -163,16 +163,13 @@ export class ManagerContainer {
             this.selectionTool,
             getQuickCaptureBridge()
         );
-        this.shapesTool = new ShapesTool(
+        this.coordinatePlaneTool = new CoordinatePlaneTool(
             this.drawingContext,
             this.document,
             this.documentRenderer,
             this.historyManager,
             this.toolManager,
-            this.penTool,
-            this.selectionTool,
-            "rectangle",
-            lineProfile
+            this.selectionTool
         );
         this.linkedPhotoManager = new LinkedPhotoManager(
             this.document,
@@ -267,9 +264,9 @@ export class ManagerContainer {
 
     }
 
-    public getShapesTool(): ShapesTool {
+    public getCoordinatePlaneTool(): CoordinatePlaneTool {
 
-        return this.shapesTool;
+        return this.coordinatePlaneTool;
 
     }
 

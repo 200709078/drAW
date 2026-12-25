@@ -1,7 +1,7 @@
 import { copyButtonIcon, createControl, createFlyoutPanel, createIconButton, markSelected } from "./buttons";
 import type { Flyouts } from "./Flyouts";
 
-// Kalem, silgi ve şekil grupları: çubukta tek düğme, son seçilen seçeneğin simgesiyle. Grubun aracı etkin değilken
+// Kalem ve silgi grupları: çubukta tek düğme, son seçilen seçeneğin simgesiyle. Grubun aracı etkin değilken
 // düğme son seçeneği seçer; etkinken paletini açar. Palet yalnız seçili olmayan seçenekleri gösterir.
 
 export interface ToolGroupOption {

@@ -11,7 +11,7 @@ import { TextTool } from "../tools/TextTool";
 import type { QuickCaptureController } from "../capture/QuickCaptureController";
 import { HistoryManager } from "../core/HistoryManager";
 import { EraserIdleReturn } from "../core/EraserIdleReturn";
-import { ShapesTool, type ShapeKind } from "../tools/ShapesTool";
+import { CoordinatePlaneTool } from "../tools/CoordinatePlaneTool";
 import { AutoSaveManager } from "../autosave/AutoSaveManager";
 import type { DrawingRepository } from "../storage/DrawingRepository";
 import type { LinkedPhotoManager } from "../photos/LinkedPhotoManager";
@@ -36,10 +36,6 @@ import magicPenIcon from "../assets/icons/magic_pen.svg";
 import eraserNormalIcon from "../assets/icons/eraser_normal.svg";
 import eraserStrokeIcon from "../assets/icons/eraser_stroke.svg";
 import selectMoveIcon from "../assets/icons/select_move.svg";
-import rectangleIcon from "../assets/icons/rectangle.svg";
-import circleIcon from "../assets/icons/circle.svg";
-import triangleIcon from "../assets/icons/triangle.svg";
-import lineIcon from "../assets/icons/line.svg";
 import axesIcon from "../assets/icons/axes.svg";
 import newDrawIcon from "../assets/icons/newdraw.svg";
 import textIcon from "../assets/icons/text.svg";
@@ -94,7 +90,7 @@ export class ToolbarPanel {
         drawingDocument: Document,
         documentRenderer: DocumentRenderer,
         historyManager: HistoryManager,
-        shapesTool: ShapesTool,
+        coordinatePlaneTool: CoordinatePlaneTool,
         autoSaveManager: AutoSaveManager,
         repository: DrawingRepository,
         canvas: HTMLCanvasElement,
@@ -169,23 +165,13 @@ export class ToolbarPanel {
             isActive: () => toolManager.getActiveTool() === partialEraserTool || toolManager.getActiveTool() === eraserTool,
             markTool
         }, flyouts);
-        // Koordinat Eksenleri başta: açılışta Şekil düğmesi onu gösterir (kullanıcı isteği, 2026-12-25).
-        const shapeOptions: Array<{ type: ShapeKind; label: string; icon: string }> = [
-            { type: "axes", label: "Koordinat Eksenleri", icon: axesIcon },
-            { type: "line", label: "Çizgi", icon: lineIcon },
-            { type: "rectangle", label: "Dikdörtgen", icon: rectangleIcon },
-            { type: "ellipse", label: "Çember", icon: circleIcon },
-            { type: "triangle", label: "Üçgen", icon: triangleIcon }
-        ];
-        const shapes = new ToolGroup({
-            buttonLabel: "Şekil", buttonIcon: axesIcon, ariaPrefix: "Şekil",
-            paletteClass: "sidebar__shapes-palette", paletteLabel: "Şekil türü", optionClass: "sidebar__shape-option",
-            options: shapeOptions.map(({ type, label, icon }) => ({
-                label, icon, activate: () => { toolManager.setTool(shapesTool); shapesTool.setShapeType(type); }
-            })),
-            isActive: () => toolManager.getActiveTool() === shapesTool,
-            markTool
-        }, flyouts);
+        // Koordinat Düzlemi: tek düğme, paleti yok (şekil araçları Sihirli Kalem gelince kaldırıldı, 2026-12-25).
+        const planeButton = createIconButton("Koordinat Düzlemi", axesIcon, {
+            className: "sidebar__tool",
+            isSelected: false,
+            selectedClass: "sidebar__tool--selected",
+            onSelect: () => toolManager.setTool(coordinatePlaneTool)
+        });
 
         const selectionButton = createIconButton("Seç ve Taşı", selectMoveIcon, {
             className: "sidebar__tool",
@@ -199,7 +185,7 @@ export class ToolbarPanel {
             selectedClass: "sidebar__tool--selected",
             onSelect: () => toolManager.setTool(textTool)
         });
-        toolButtons.push(pen.button, eraser.button, shapes.button, selectionButton, textButton);
+        toolButtons.push(pen.button, eraser.button, planeButton, selectionButton, textButton);
         markTool(pen.button);
 
         const color = new ColorControl(flyouts, (value) => {
@@ -253,7 +239,6 @@ export class ToolbarPanel {
             guides.reset();
             color.reset();
             width.reset();
-            shapes.choose(0);
             eraser.choose(0);
             pen.choose(0);
 
@@ -304,7 +289,7 @@ export class ToolbarPanel {
             prevDrawingButton,
             nextDrawingButton,
             linkButton,
-            shapes.control,
+            planeButton,
             textButton,
             ...(quickCapture.isAvailable() ? [capture.control] : []),
             guides.control,
@@ -322,7 +307,7 @@ export class ToolbarPanel {
             { item: prevDrawingButton, label: () => "Önceki Çizim" },
             { item: newDrawButton, label: () => "Yeni Çizim" },
             { item: textButton, label: () => "Metin" },
-            { item: shapes.control, label: () => "Şekiller" },
+            { item: planeButton, label: () => "Koordinat Düzlemi" },
             { item: selectionButton, label: () => "Seç ve Taşı" },
             { item: width.control, label: () => "Kalınlık" }
         );
@@ -342,8 +327,8 @@ export class ToolbarPanel {
             } else if (activeTool === partialEraserTool || activeTool === eraserTool) {
                 markTool(eraser.button);
                 eraser.show(activeTool === partialEraserTool ? 0 : 1);
-            } else if (activeTool === shapesTool) {
-                markTool(shapes.button);
+            } else if (activeTool === coordinatePlaneTool) {
+                markTool(planeButton);
             } else if (activeTool === selectionTool) {
                 markTool(selectionButton);
             } else if (activeTool === textTool) {

@@ -97,7 +97,7 @@ undo/redo ve gecikmiş sonuçları sınar. Panel önizlemeleri test sırasında
 korunmasını bellekteki depolamayla sınar. Bunlar gerçek Windows veya fiziksel
 akıllı tahta doğrulaması yerine geçmez.
 
-`coordinate-axes.test.cjs` koordinat eksenlerini sınar: dokunma ve sürüklemeyle
+`coordinate-axes.test.cjs` Koordinat Düzlemi aracını (eksen takımı) sınar: dokunma ve sürüklemeyle
 yerleşme (kare köşesine oturma, dört bölge / I. bölge), seçenek düğmeleri ve bu
 cihazda hatırlanan son seçim, kenar tutamacıyla birim birim uzatma, köşeden
 orantılı büyütme, taşırken kareye oturma, yalnız eksen çizgisinden seçilme,
@@ -109,7 +109,7 @@ yazılmaz, eski ve bozuk kayıtlar açılır).
 üçgen (döndürülmüş de; açı tam 90°) ve düz çizgi (yatay/dikey/45°'ye oturma,
 30° korunur) her tohumda tanınır; S eğrisi, açık yay, sekiz, karalama, zikzak ve
 küçük çizimler olduğu gibi kalır. Araçta: şekil aynı renk ve şekil kalınlığıyla
-(tahtada yarı) gelir, bir geri al elle çizilmiş hâli getirir, ikincisi siler;
+(tahtada yarı; `storage-ui` bunu her kalınlıkta Sihirli Kalem'le çizilen dikdörtgenle de sınar) gelir, bir geri al elle çizilmiş hâli getirir, ikincisi siler;
 normal kalem hiçbir zaman şekle çevirmez.
 
 Alıntı testleri, tek ekranlı Linux'ta farklı ekran kimliklerini ve JavaScript'in

@@ -117,7 +117,7 @@ await check("text activation and every tool transition", () => {
         [managers.getHighlighterTool(), () => document.querySelector('button[aria-label="Kalem: Fosforlu Kalem"]')],
         [managers.getMagicPenTool(), () => document.querySelector('button[aria-label="Kalem: Sihirli Kalem"]')],
         [selection, () => selectionButton],
-        [managers.getShapesTool(), () => document.querySelector('button[aria-label^="Şekil"]')],
+        [managers.getCoordinatePlaneTool(), () => document.querySelector('button[aria-label="Koordinat Düzlemi"]')],
         [managers.getEraserTool(), () => document.querySelector('button[aria-label^="Silgi:"]')],
         [managers.getPartialEraserTool(), () => document.querySelector('button[aria-label^="Silgi:"]')]
     ];

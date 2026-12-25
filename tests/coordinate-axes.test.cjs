@@ -24,8 +24,7 @@ const { HistoryManager } = require("../src/core/HistoryManager.ts");
 const { PointerManager } = require("../src/core/PointerManager.ts");
 const { ToolManager } = require("../src/core/ToolManager.ts");
 const { SelectionTool } = require("../src/tools/SelectionTool.ts");
-const { ShapesTool } = require("../src/tools/ShapesTool.ts");
-const { PenTool } = require("../src/tools/PenTool.ts");
+const { CoordinatePlaneTool } = require("../src/tools/CoordinatePlaneTool.ts");
 const { EraserTool } = require("../src/tools/EraserTool.ts");
 const { PartialEraserTool } = require("../src/tools/PartialEraserTool.ts");
 
@@ -177,11 +176,10 @@ function fixture(t) {
     t.mock.method(renderer, "render", () => {});
     const history = new HistoryManager(document);
     const selection = new SelectionTool(context, document, renderer, history);
-    const pen = new PenTool(context, document, renderer, history);
     const tools = new ToolManager();
-    const shapes = new ShapesTool(context, document, renderer, history, tools, pen, selection, "axes");
+    const plane = new CoordinatePlaneTool(context, document, renderer, history, tools, selection);
     new PointerManager(canvas, tools, context.getViewport());
-    tools.setTool(shapes);
+    tools.setTool(plane);
     t.after(() => {
         tools.getActiveTool().deactivate();
         for (const [key, descriptor] of Object.entries(previous)) {
@@ -190,7 +188,7 @@ function fixture(t) {
         }
     });
     return {
-        canvas, context, document, renderer, history, selection, shapes, tools, local,
+        canvas, context, document, renderer, history, selection, plane, tools, local,
         axes: () => document.getCurrentPage().getAxes(),
         button: (label) => elements.find((element) => element.attributes["aria-label"] === label),
         send(type, id, x, y, pointerType = "mouse") {
@@ -219,7 +217,7 @@ for (const pointerType of ["mouse", "touch", "pen"]) {
         f.tap(412, 288, pointerType);
         assert.equal(f.axes().length, 1);
         assert.deepEqual([f.axes()[0].getOriginX(), f.axes()[0].getOriginY()], [400, 300]);
-        assert.equal(f.tools.getActiveTool(), f.selection, "like the other shapes it is selected afterwards");
+        assert.equal(f.tools.getActiveTool(), f.selection, "it is selected afterwards");
         assert.deepEqual(f.renderer.getSelectionBounds(), f.axes()[0].getBounds());
         assert.equal(f.button("Sayılar").hidden, false, "the option buttons appear");
         assert.equal(f.history.undo(), true);
@@ -252,7 +250,7 @@ test("option buttons change the selected axes, are undoable, and the last choice
     assert.equal(f.history.undo(), true);
     assert.equal(f.axes()[0].isFirstQuadrant(), false, "one undo takes back one option");
 
-    f.tools.setTool(f.shapes);
+    f.tools.setTool(f.plane);
     f.tap(1000, 600);
     const second = f.axes()[1];
     assert.equal(second.isFirstQuadrant(), true);
@@ -383,7 +381,7 @@ test("hiding the axes leaves only the grid; axes and grid never disappear togeth
     assert.equal(axes.getShowGrid(), false);
     assert.equal(axes.getShowAxes(), true, "turning the grid off brings the axes back");
 
-    f.tools.setTool(f.shapes);
+    f.tools.setTool(f.plane);
     f.button("Eksenler");
     f.tap(1000, 600);
     assert.equal(f.axes()[1].getShowAxes(), true);

@@ -37,7 +37,7 @@ export class Application {
             this.managers.getDocument(),
             this.managers.getDocumentRenderer(),
             this.managers.getHistoryManager(),
-            this.managers.getShapesTool(),
+            this.managers.getCoordinatePlaneTool(),
             this.managers.getAutoSaveManager(),
             this.managers.getDrawingRepository(),
             this.managers.getCanvasManager().getCanvas(),

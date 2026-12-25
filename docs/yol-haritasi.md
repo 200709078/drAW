@@ -47,8 +47,12 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     Koordinat Düzlemi olmalı ismi) aracı kalsın tek başına. Eğer bu şekil araçlarını kaldırırsak ileride geri
     döndürebilir miyiz? Kodlama yapma." Anlaşılan: Şekil grubu tek düğme "Koordinat Düzlemi" olur (paletsiz); Çizgi,
     Dikdörtgen, Çember, Üçgen kalkar; kayıtlı çizimlerdeki şekiller olduğu gibi kalır, kayıt biçimi (`axes`) değişmez.
-    Geri dönüş: kaldırma tek commit olursa `git revert` ile; kullanıcıya soruldu (kod da silinsin mi, yalnız çubuktan
-    mı kalksın; tahta denemesinden önce mi sonra mı).
+    Geri dönüş: kaldırma tek commit olursa `git revert` ile.
+    **Uygulandı (yerelde, 2026-12-25; kullanıcı: "evet uygula, yerelde kalsın"):** tek commit; `ShapesTool` yerine
+    `CoordinatePlaneTool` (yalnız düzlem), `ShapeFactory.ts` ve dört şekil simgesi silindi, Şekil grubu ve paleti
+    kalktı, çubukta paletsiz "Koordinat Düzlemi" düğmesi (☰ menüsünde de bu adla). Tahtadaki şekil kalınlığı denetimi
+    (`storage-ui`) Sihirli Kalem'e taşındı. Yayın ancak Sihirli Kalem tahtada denendikten sonra; sorun çıkarsa bu commit
+    geri alınır. Denendi: `npm test` (Node 342, Playwright 10), yerel Electron.
 - **Kalınlık paleti olduğu gibi kalır (2026-12-25, kullanıcı kararı):** öteki paletler seçili seçeneği gizler; kalınlıkta
   seçili kalınlık işaretli görünmeye devam eder ("biraz daha kalın/ince" seçimi için). Ekran Alıntısı paletinde
   gizlenecek seçili seçenek yok.
