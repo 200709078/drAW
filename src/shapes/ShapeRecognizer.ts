@@ -7,8 +7,14 @@ export type XY = { x: number; y: number };
 
 export type RecognizedShape = {
     kind: "line" | "ellipse" | "triangle" | "rectangle" | "quadrilateral";
-    /** Şeklin çizgisi; kapalı şekillerde ilk nokta sonda yinelenir. */
+    /** Şeklin çizgisi; kapalı şekillerde ilk nokta sonda yinelenir. Dik üçgende ilk nokta dik köşedir. */
     points: XY[];
+    /** Yalnız çemberde: merkez (Sihirli Kalem oraya küçük bir nokta koyar; kullanıcı isteği, 2026-12-25). */
+    center?: XY;
+    /** Yalnız dik üçgende: diklik sembolü P1, Q, P2 (Sihirli Kalem daha ince çizer; kullanıcı isteği, 2026-12-25). */
+    mark?: XY[];
+    /** Yalnız dik üçgende: diklik sembolünün ortasındaki küçük nokta (kullanıcı isteği, 2026-12-25). */
+    markCenter?: XY;
 };
 
 export type RecognizeOptions = {
@@ -65,17 +71,17 @@ export function recognizeShape(input: readonly XY[], options: RecognizeOptions):
         // Kapanışta başlangıcı geçen çizgi (sık olur): başlangıca en yakın geldiği yerde kesilir.
         const end = overshootEnd(points, CLOSED_GAP * diagonal);
 
-        return end === null ? null : recognizeClosed(points.slice(0, end + 1), box, diagonal);
+        return end === null ? null : recognizeClosed(points.slice(0, end + 1), box, diagonal, options.minSize);
     }
 
     // Kapalı sayılsa da sonu başlangıcın ötesine taşmış olabilir: başlangıca en yakın geldiği yerde kesilir.
     const end = overshootEnd(points, gap) ?? points.length - 1;
 
-    return recognizeClosed(points.slice(0, end + 1), box, diagonal);
+    return recognizeClosed(points.slice(0, end + 1), box, diagonal, options.minSize);
 
 }
 
-function recognizeClosed(points: readonly XY[], box: Box, diagonal: number): RecognizedShape | null {
+function recognizeClosed(points: readonly XY[], box: Box, diagonal: number, minSize: number): RecognizedShape | null {
 
     const ring = resample([...points, points[0]], RESAMPLE_COUNT);
     const candidates: Array<{ shape: RecognizedShape; error: number }> = [];
@@ -85,7 +91,7 @@ function recognizeClosed(points: readonly XY[], box: Box, diagonal: number): Rec
         const error = meanPolygonDistance(ring, polygon) / diagonal;
 
         if (error <= POLYGON_ERROR) {
-            candidates.push({ shape: polygonShape(polygon, ring), error });
+            candidates.push({ shape: polygonShape(polygon, ring, minSize), error });
         }
     }
 
@@ -216,10 +222,12 @@ function findCorners(ring: readonly XY[], box: Box): XY[] | null {
 
 }
 
-function polygonShape(corners: readonly XY[], ring: readonly XY[]): RecognizedShape {
+function polygonShape(corners: readonly XY[], ring: readonly XY[], minSize: number): RecognizedShape {
 
     if (corners.length === 3) {
-        return closedShape("triangle", snapTriangle(corners));
+        const { corners: triangle, right } = snapTriangle(corners);
+
+        return right === null ? closedShape("triangle", triangle) : rightTriangle(triangle, right, minSize);
     }
 
     const rectangle = axisRectangle(corners, ring);
@@ -294,8 +302,11 @@ function axisRectangle(corners: readonly XY[], ring: readonly XY[]): XY[] | null
 
 }
 
-/** Dik açıya yakın köşe 90°'ye oturur (dik kenarlar eksenlere yakınsa eksenlere); yataya yakın kenar yatay olur. */
-function snapTriangle(input: readonly XY[]): XY[] {
+/**
+ * Dik açıya yakın köşe 90°'ye oturur: dik kenarlar eksenlere yakınsa eksenlere, değilse köşe Thales çemberine taşınır
+ * (hipotenüs yataya ya da dikeye yakınsa önce o düzelir). Dik açı yoksa yataya yakın kenar yatay olur.
+ */
+function snapTriangle(input: readonly XY[]): { corners: XY[]; right: number | null } {
 
     const corners = input.map((point) => ({ ...point }));
 
@@ -316,6 +327,15 @@ function snapTriangle(input: readonly XY[]): XY[] {
         if (distance(nearest, vertex) < 0.15 * distance(a, b)) {
             corners[index] = nearest;
         } else {
+            // Hipotenüs yataya (ya da dikeye) yakınsa önce o düzelir (dik açı üstte duran üçgen; kullanıcı, 2026-12-25).
+            const slope = Math.atan2(b.y - a.y, b.x - a.x);
+
+            if (Math.abs(slope - Math.round(slope / Math.PI) * Math.PI) <= EDGE_SNAP) {
+                a.y = b.y = (a.y + b.y) / 2;
+            } else if (Math.abs(slope - (Math.floor(slope / Math.PI) * Math.PI + Math.PI / 2)) <= EDGE_SNAP) {
+                a.x = b.x = (a.x + b.x) / 2;
+            }
+
             const middle = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
             const radius = distance(a, b) / 2;
             const away = distance(vertex, middle) || 1;
@@ -325,7 +345,7 @@ function snapTriangle(input: readonly XY[]): XY[] {
             };
         }
 
-        return corners;
+        return { corners, right: index };
     }
 
     for (let index = 0; index < 3; index++) {
@@ -342,7 +362,33 @@ function snapTriangle(input: readonly XY[]): XY[] {
         }
     }
 
-    return corners;
+    return { corners, right: null };
+
+}
+
+/**
+ * Dik üçgen (dik köşeden başlar) ve diklik sembolü: dik kenarlar üzerindeki P1, P2 ve köşe Q (kullanıcı isteği,
+ * 2026-12-25). Sembol kısa dik kenarın %18'i, en çok tanıma alt sınırı kadar (ekranda 24 px).
+ */
+function rightTriangle(corners: readonly XY[], right: number, minSize: number): RecognizedShape {
+
+    const vertex = corners[right];
+    const b = corners[(right + 1) % 3];
+    const c = corners[(right + 2) % 3];
+    const size = Math.min(0.18 * Math.min(distance(vertex, b), distance(vertex, c)), minSize);
+    const along = (to: XY): XY => {
+        const length = distance(vertex, to) || 1;
+        return { x: (to.x - vertex.x) * size / length, y: (to.y - vertex.y) * size / length };
+    };
+    const toB = along(b);
+    const toC = along(c);
+    const p1 = { x: vertex.x + toB.x, y: vertex.y + toB.y };
+    const p2 = { x: vertex.x + toC.x, y: vertex.y + toC.y };
+    const corner = { x: vertex.x + toB.x + toC.x, y: vertex.y + toB.y + toC.y };
+
+    const markCenter = { x: vertex.x + (toB.x + toC.x) / 2, y: vertex.y + (toB.y + toC.y) / 2 };
+
+    return { kind: "triangle", points: [{ ...vertex }, { ...b }, { ...c }, { ...vertex }], mark: [p1, corner, p2], markCenter };
 
 }
 
@@ -360,7 +406,9 @@ function fitEllipse(ring: readonly XY[], box: Box): { shape: RecognizedShape; er
         total += Math.abs(normalized - 1) * (radiusX + radiusY) / 2;
     }
 
-    if (Math.max(radiusX, radiusY) / Math.max(1e-9, Math.min(radiusX, radiusY)) <= CIRCLE_RATIO) {
+    const circle = Math.max(radiusX, radiusY) / Math.max(1e-9, Math.min(radiusX, radiusY)) <= CIRCLE_RATIO;
+
+    if (circle) {
         radiusX = radiusY = (radiusX + radiusY) / 2;
     }
 
@@ -373,7 +421,11 @@ function fitEllipse(ring: readonly XY[], box: Box): { shape: RecognizedShape; er
 
     points.push({ ...points[0] });
 
-    return { shape: { kind: "ellipse", points }, error: total / ring.length };
+    const shape: RecognizedShape = circle
+        ? { kind: "ellipse", points, center: { x: centerX, y: centerY } }
+        : { kind: "ellipse", points };
+
+    return { shape, error: total / ring.length };
 
 }
 

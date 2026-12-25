@@ -100,6 +100,16 @@ export class StrokeRenderer {
 
         const points = stroke.getPoints();
 
+        // Tek noktalı şekil (çember merkezi): yalnız moveTo'lu yol boyanmaz, dolu daire çizilir.
+        if (points.length === 1) {
+            context.beginPath();
+            context.arc(points[0].getX(), points[0].getY(), stroke.getLineWidth() / 2, 0, Math.PI * 2);
+            context.fillStyle = stroke.getColor();
+            context.fill();
+
+            return;
+        }
+
         context.lineWidth = stroke.getLineWidth();
         context.beginPath();
         context.moveTo(points[0].getX(), points[0].getY());

@@ -12,6 +12,12 @@ import { recognizeShape } from "../shapes/ShapeRecognizer";
 // üçgen ya da dikdörtgen/kare olarak tanınırsa şekil çizgisine döner (aynı renk, şekil kalınlığı; eski Şekiller aracınınkiyle aynı). Tanınmazsa
 // olduğu gibi kalır. Geçmişe iki adım yazılır: bir geri al elle çizilmiş hâli getirir, bir daha geri al çizgiyi siler.
 
+// Çember merkezi ve diklik sembolü noktasının çapı: şekil çizgisinden küçük (kullanıcı, 2026-12-25), en az 3.
+const CENTER_DOT_RATIO = 0.75;
+const MIN_CENTER_DOT = 3;
+// Diklik sembolü üçgenden ince (kullanıcı: "diklik sembolü de üçgenin çizildiği kalınlıktan daha ince olsun", 2026-12-25).
+const RIGHT_MARK_RATIO = 0.5;
+const MIN_RIGHT_MARK = 2;
 // Bundan küçük çizimler (ekran pikseli, çerçeve köşegeni) şekle dönmez.
 const MIN_SHAPE_SCREEN_SIZE = 24;
 
@@ -52,19 +58,36 @@ export class MagicPenTool extends PenTool {
             return;
         }
 
-        const result = new Stroke(
-            stroke.getColor(),
-            shapeLineWidthForProfile(this.getLineWidth(), this.lineProfile),
-            1,
-            true
-        );
+        const lineWidth = shapeLineWidthForProfile(this.getLineWidth(), this.lineProfile);
+        const result = new Stroke(stroke.getColor(), lineWidth, 1, true);
+        const replacements = [result];
 
         for (const point of shape.points) {
             result.addPoint(new Point(point.x, point.y));
         }
 
+        if (shape.mark !== undefined) {
+            const mark = new Stroke(stroke.getColor(), Math.max(MIN_RIGHT_MARK, lineWidth * RIGHT_MARK_RATIO), 1, true);
+
+            for (const point of shape.mark) {
+                mark.addPoint(new Point(point.x, point.y));
+            }
+
+            replacements.push(mark);
+        }
+
+        // Çemberin merkezi ve diklik sembolünün ortası: çizgiden biraz küçük bir nokta, şekille aynı geri alma adımında
+        // (kullanıcı, 2026-12-25).
+        for (const center of [shape.center, shape.markCenter]) {
+            if (center !== undefined) {
+                const dot = new Stroke(stroke.getColor(), Math.max(MIN_CENTER_DOT, lineWidth * CENTER_DOT_RATIO), 1, true);
+                dot.addPoint(new Point(center.x, center.y));
+                replacements.push(dot);
+            }
+        }
+
         this.history.begin();
-        this.document.getCurrentPage().replaceStroke(stroke, [result]);
+        this.document.getCurrentPage().replaceStroke(stroke, replacements);
         this.history.commit();
 
     }

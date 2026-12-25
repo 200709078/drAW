@@ -18,6 +18,9 @@ const { DocumentRenderer } = require("../src/renderers/DocumentRenderer.ts");
 const { HistoryManager } = require("../src/core/HistoryManager.ts");
 const { MagicPenTool } = require("../src/tools/MagicPenTool.ts");
 const { PenTool } = require("../src/tools/PenTool.ts");
+const { StrokeRenderer } = require("../src/renderers/StrokeRenderer.ts");
+const { Stroke } = require("../src/document/Stroke.ts");
+const { Point } = require("../src/document/Point.ts");
 
 if (previousTsLoader === undefined) delete require.extensions[".ts"];
 else require.extensions[".ts"] = previousTsLoader;
@@ -88,6 +91,7 @@ test("circles, also overshooting the start, become a closed circle", () => {
         const radii = ring.map(({ x, y }) => Math.hypot(x - center.x, y - center.y));
         assert.ok(Math.max(...radii) - Math.min(...radii) < 1e-9, `seed ${seed}: not a circle`);
         assert.deepEqual(shape.points.at(-1), shape.points[0]);
+        assert.ok(Math.hypot(shape.center.x - center.x, shape.center.y - center.y) < 1e-9, `seed ${seed}: centre`);
     });
 });
 
@@ -130,6 +134,7 @@ test("triangles are straightened; a nearly right angle becomes exactly 90°, als
         everySeed(make, (shape, seed) => {
             assert.equal(shape?.kind, "triangle", `seed ${seed}`);
             assert.ok(angles(shape.points).some((angle) => Math.abs(angle - 90) < 1e-6), `seed ${seed}: ${angles(shape.points)}`);
+            assertRightAngleMark(shape);
         });
     }
     // Eksenlere yakın dik kenarlar tam yatay ve dikey olur.
@@ -138,6 +143,47 @@ test("triangles are straightened; a nearly right angle becomes exactly 90°, als
         Math.abs(angles(corners)[index] - 90) < 1e-6);
     const others = right.points.slice(0, 3).filter((point) => point !== vertex);
     assert.ok(others.some((point) => point.x === vertex.x) && others.some((point) => point.y === vertex.y));
+});
+
+// Dik üçgen: V, B, C, V; diklik sembolü ayrı: P1, Q, P2 (kare; kenarı kısa dik kenarın %18'i, en çok minSize).
+function assertRightAngleMark(shape) {
+    assert.equal(shape.points.length, 4);
+    assert.equal(shape.mark.length, 3);
+    const [vertex, b, c, back] = shape.points;
+    const [p1, corner, p2] = shape.mark;
+    assert.ok(Math.abs(shape.markCenter.x - (p1.x + p2.x) / 2) < 1e-6 && Math.abs(shape.markCenter.y - (p1.y + p2.y) / 2) < 1e-6,
+        "the dot sits in the middle of the mark");
+    assert.deepEqual(back, vertex, "the triangle closes at the right angle");
+    assert.ok(Math.abs(angles([vertex, b, c])[0] - 90) < 1e-6, "the line starts at the right angle");
+    const side = Math.hypot(p1.x - vertex.x, p1.y - vertex.y);
+    const shorter = Math.min(Math.hypot(b.x - vertex.x, b.y - vertex.y), Math.hypot(c.x - vertex.x, c.y - vertex.y));
+    assert.ok(Math.abs(side - Math.min(0.18 * shorter, 20)) < 1e-6, `mark size ${side}`);
+    assert.ok(Math.abs(Math.hypot(p2.x - vertex.x, p2.y - vertex.y) - side) < 1e-6);
+    assert.ok(Math.abs((p1.x - vertex.x) * (p2.x - vertex.x) + (p1.y - vertex.y) * (p2.y - vertex.y)) < 1e-6, "square corner");
+    assert.ok(Math.abs(corner.x - (p1.x + p2.x - vertex.x)) < 1e-6 && Math.abs(corner.y - (p1.y + p2.y - vertex.y)) < 1e-6);
+    // P1 ve P2 dik kenarların üzerinde.
+    const cross = (u, v, w) => (v.x - u.x) * (w.y - u.y) - (v.y - u.y) * (w.x - u.x);
+    assert.ok(Math.abs(cross(vertex, b, p1)) < 1e-6 && Math.abs(cross(vertex, c, p2)) < 1e-6);
+}
+
+test("a right triangle standing on a nearly horizontal hypotenuse gets an exactly horizontal hypotenuse and a 90° apex", () => {
+    // Dik açı üstte: tepe Thales çemberinde, taban 3° eğik çizilmiş (kullanıcı isteği, 2026-12-25).
+    for (const legAngle of [45, 30, 60]) {
+        const radius = 130;
+        const apex = { x: 300 - radius * Math.cos(2 * legAngle * Math.PI / 180), y: 300 - radius * Math.sin(2 * legAngle * Math.PI / 180) };
+        const corners = rotate([{ x: 170, y: 300 }, apex, { x: 430, y: 300 }], 3);
+        everySeed((rnd) => polygon(corners, rnd), (shape, seed) => {
+            assert.equal(shape?.kind, "triangle", `${legAngle}° seed ${seed}`);
+            const points = shape.points.slice(0, 3);
+            const index = angles(points).findIndex((angle) => Math.abs(angle - 90) < 1e-6);
+            assert.notEqual(index, -1, `${legAngle}° seed ${seed}: ${angles(points)}`);
+            const a = points[(index + 1) % 3];
+            const b = points[(index + 2) % 3];
+            assert.equal(a.y, b.y, `${legAngle}° seed ${seed}: the hypotenuse is not horizontal`);
+            assert.ok(points[index].y < a.y, "the right angle is on top");
+            assertRightAngleMark(shape);
+        });
+    }
 });
 
 test("straight strokes become lines; near horizontal, vertical or 45° they snap, otherwise they keep their angle", () => {
@@ -203,15 +249,29 @@ function fixture(t, Tool, ...extra) {
     };
 }
 
-test("Sihirli Kalem turns a drawn circle into a shape stroke; undo brings back the hand drawing, then removes it", (t) => {
+test("Sihirli Kalem turns a drawn circle into a shape stroke and a smaller centre dot; undo brings back the hand drawing, then removes it", (t) => {
     const f = fixture(t, MagicPenTool, "standard");
     f.draw(ellipse(100, 100, random(9)));
-    const [shape] = f.strokes();
-    assert.equal(f.strokes().length, 1);
+    const [shape, dot] = f.strokes();
+    assert.equal(f.strokes().length, 2);
     assert.equal(shape.isShape(), true);
     assert.equal(shape.getColor(), "#0000ff");
     assert.equal(shape.getLineWidth(), 8);
     assert.equal(shape.getOpacity(), 1);
+    // Merkez noktası: tek nokta, aynı renk, çizgiden küçük (8 × 0,75).
+    assert.equal(dot.getPoints().length, 1);
+    assert.equal(dot.getColor(), "#0000ff");
+    assert.equal(dot.getLineWidth(), 6);
+    const ring = shape.getPoints().slice(0, -1);
+    const centerX = ring.reduce((sum, point) => sum + point.getX(), 0) / ring.length;
+    const centerY = ring.reduce((sum, point) => sum + point.getY(), 0) / ring.length;
+    assert.ok(Math.hypot(dot.getPoints()[0].getX() - centerX, dot.getPoints()[0].getY() - centerY) < 1e-9);
+
+    // Elipsin merkez noktası yok.
+    const flat = fixture(t, MagicPenTool, "standard");
+    flat.draw(ellipse(160, 70, random(9)));
+    assert.equal(flat.strokes().length, 1);
+    assert.equal(flat.strokes()[0].isShape(), true);
 
     assert.equal(f.history.undo(), true);
     assert.equal(f.strokes().length, 1);
@@ -237,9 +297,49 @@ test("Sihirli Kalem keeps unrecognised strokes and small ones; the board halves 
     assert.equal(f.strokes().at(-1).isShape(), false);
     f.context.getViewport().zoomAt(0, 0, 4);
     f.draw(small.map(({ x, y }) => ({ x: x * 4, y: y * 4 })));
-    const zoomed = f.strokes().at(-1);
+    const [zoomed, dot] = f.strokes().slice(-2);
     assert.equal(zoomed.isShape(), true);
     assert.equal(zoomed.getLineWidth(), 4, "board shapes use shapeLineWidthForProfile");
+    assert.equal(dot.getLineWidth(), 3, "the centre dot is smaller than the circle, at least 3");
+});
+
+test("Sihirli Kalem draws a right triangle with a thinner right-angle mark; one undo brings back the hand drawing", (t) => {
+    const f = fixture(t, MagicPenTool, "standard");
+    f.draw(polygon([{ x: 0, y: 0 }, { x: 8, y: 200 }, { x: 260, y: 190 }], random(11)));
+    const [triangle, mark, dot] = f.strokes();
+    assert.equal(f.strokes().length, 3);
+    assert.equal(triangle.getPoints().length, 4);
+    assert.equal(triangle.getLineWidth(), 8);
+    assert.equal(mark.isShape(), true);
+    assert.equal(mark.getPoints().length, 3);
+    assert.equal(mark.getColor(), "#0000ff");
+    assert.equal(mark.getLineWidth(), 4, "the mark is half as thick as the triangle");
+    assert.equal(dot.getPoints().length, 1);
+    assert.equal(dot.getLineWidth(), 6, "a small dot in the mark, like the circle's centre");
+    assert.equal(f.history.undo(), true);
+    assert.equal(f.strokes().length, 1);
+    assert.equal(f.strokes()[0].isShape(), false);
+
+    // Dik olmayan üçgende sembol yok.
+    const plain = fixture(t, MagicPenTool, "standard");
+    plain.draw(polygon([{ x: 100, y: 0 }, { x: 200, y: 170 }, { x: 0, y: 172 }], random(3)));
+    assert.equal(plain.strokes().length, 1);
+    assert.equal(plain.strokes()[0].isShape(), true);
+});
+
+test("a one-point shape stroke (the circle's centre) is painted as a filled dot", () => {
+    const calls = [];
+    const context = new Proxy({}, {
+        get: (target, name) => name in target ? target[name] : (...args) => calls.push([name, ...args]),
+        set: (target, name, value) => { target[name] = value; calls.push(["set " + String(name), value]); return true; }
+    });
+    const renderer = new StrokeRenderer({ getContext: () => context });
+    const dot = new Stroke("#0000ff", 6, 1, true);
+    dot.addPoint(new Point(40, 50));
+    renderer.render(dot);
+    assert.deepEqual(calls.find(([name]) => name === "arc"), ["arc", 40, 50, 3, 0, Math.PI * 2]);
+    assert.ok(calls.some(([name]) => name === "fill"), "the dot is filled");
+    assert.ok(calls.some(([name, value]) => name === "set fillStyle" && value === "#0000ff"));
 });
 
 test("the normal pen never turns a stroke into a shape", (t) => {
