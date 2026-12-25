@@ -85,13 +85,17 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
       çerçeve iki katına çıkacak şekilde kalsın. uygula yerelde". Uygulandı: O'da dolu mavi, beyaz kenarlı daire (tek eksen
       takımı seçili ve eksenler görünürken); öncelik kare tutamaçlardan önce; dokunma alanı köşe tutamaçlarınınki kadar.
       Denendi: `npm test` (Node 333, Playwright 10; `coordinate-axes`'a iki test), yerel Electron'da fareyle sürükleme.
-- **Kalem paletinde yalnız seçili olmayan kalem (2026-12-25, kullanıcı isteği; anlaşıldı, kodlanmadı).** Kullanıcı:
+- **Kalem paletinde yalnız seçili olmayan kalem (2026-12-25, kullanıcı isteği; yerelde yapıldı, gönderilmedi).** Kullanıcı:
   "Kalem aracı seçili iken açılan bu kalem seçim panelinde iki kaleme de gerek var mı? … Normal kalem seçili iken Kalem
   aracında normal kalem gözükse. kalem aracına tekrar tıklayınca üstte açılan kalem seçim panelinde sadece fosforlu kalem
   gözükse. eğer fosforlu kalemi seçersem kalem aracında fosforlu kalem gözükecek seçim panelinde ise normal kalem.
   Kodlama yapma sadece anladığını anlat." Bugün: düğme son seçilen kalemin simgesini taşır; kalem etkinken düğmeye basınca
   palet iki kalemi de gösterir, seçili olan işaretli. İstenen: palette yalnız öteki kalem; seçince düğme onu, palet
   ötekini gösterir. Koordinat eksenleri aracı kullanıcı denemesinde tamam (2026-12-25).
+  - **Yapıldı (yerelde, 2026-12-25; kullanıcı: "kalemi böyle yap bi bakayım önce yerelde"):** yalnız kalem grubu;
+    `ToolGroup`'a `hideSelectedOption` eklendi, seçili kalem palette `hidden` (CSS `.sidebar__pen-option[hidden]`).
+    Silgi ve şekil grupları değişmedi. Denendi: `npm test` (Node 333, Playwright 10; `storage-ui`'ye iki denetim),
+    yerel Electron'da iki yön de ekran görüntüsüyle. Kullanıcı denemesi bekleniyor.
 - ~~**Dosya uzantısı (24 Ekim 2026):**~~ **Yapıldı (0.0.11, 2026-12-13)**, aşağıdaki "Yapıldı" notu.
 - **Avuçla silme (24 Ekim 2026, beklemede; kullanıcı 2026-12-13: "şimdilik avuçla silme beklesin"):** Silgi seçmeden avuçla silme. Plan:
   büyük temas (ör. >3 cm, `PointerEvent.width/height`) temas süresince geniş silgi

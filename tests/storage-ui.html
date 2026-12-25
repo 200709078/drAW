@@ -663,6 +663,14 @@ try {
 
     // Idle erasers must choose the normal pen, even if the last pen was the highlighter.
     const tools = managers.getToolManager();
+    // The pen palette shows only the pen that is not selected.
+    const penOption = (label) => document.querySelector(`.sidebar__pen-option[aria-label="${label}"]`);
+    document.querySelector('button[aria-label="Kalem: Normal Kalem"]').click();
+    assert(penOption("Normal Kalem").hidden && !penOption("Fosforlu Kalem").hidden,
+        "pen palette should show only the highlighter while the normal pen is selected");
+    penOption("Fosforlu Kalem").click();
+    assert(!penOption("Normal Kalem").hidden && penOption("Fosforlu Kalem").hidden,
+        "pen palette should show only the normal pen while the highlighter is selected");
     for (const label of ["Normal Silgi", "Çizgi Silgi"]) {
         document.querySelector('button[aria-label="Fosforlu Kalem"]').click();
         document.querySelector(`button[aria-label="${label}"]`).click();

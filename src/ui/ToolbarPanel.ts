@@ -148,7 +148,8 @@ export class ToolbarPanel {
                 { label: "Fosforlu Kalem", icon: highlighterIcon, activate: () => toolManager.setTool(highlighterTool) }
             ],
             isActive: () => toolManager.getActiveTool() === penTool || toolManager.getActiveTool() === highlighterTool,
-            markTool
+            markTool,
+            hideSelectedOption: true
         }, flyouts);
         const eraser = new ToolGroup({
             buttonLabel: "Normal Silgi", buttonIcon: eraserNormalIcon, ariaPrefix: "Silgi",
