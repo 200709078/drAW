@@ -28,6 +28,15 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     sayılar, kurala uyanları patlat.
   - **Önerim:** önce (4) Düzgün çember (yarım gün, mevcut tanıyıcı; oyun katmanının iskeletini de kurar), sonra (1)
     Çizgiyle top ya da (2) Sayı bloklu blok kırma.
+  - **Çizgiyle top ayrıntısı (kullanıcı: "çizgiyle topu biraz dha açıkla", 2026-12-26):** ekranda çıkış (top buradan
+    düşer), hedef (sepet) ve toplanacak yıldızlar; sonraki bölümlerde duvarlar, çizilemez alanlar, iki top. Çizim
+    aşamasında parmak/kalemle çizgi çizilir (sınırlı mürekkep çubuğu), ▶ ile top bırakılır: yerçekimi, çizgilerde
+    sekme/yuvarlanma; hedefe girerse bölüm biter, yıldız mürekkep ve toplanan yıldızlardan. Tekrar: çizgiler kalır, top
+    başa döner; son çizgiyi geri al, temizle. Çizgiler sabit (düşmez), öngörülebilir. Fizik basit ve kendimiz: top ile
+    çizgi parçaları, sabit adım (ör. 120 Hz, ara adımlarla ince çizgiden geçmez); çizim Douglas–Peucker ile
+    sadeleşir. Bölümler sabit sanal alanda (öneri 1:1 kare; tahtada yükseklik, telefonda dikey genişlik dolar), her
+    ekranda aynı zorluk. İlk sürüm ~12 elle hazırlanmış bölüm, ilerleme cihazda. Tahminen 1,5–2 gün. Sonraya: eğim
+    bölümleri (yalnız düz çizgi, açısı yazılır; kareli zeminde ızgaraya oturan çizgi), öğretmenin bölüm hazırlaması.
   - Karar bekleyen: hangi oyun(lar), düğmenin yeri (araç çubuğu / ☰ menü / Hakkında), tahtada da görünsün mü (ders
     sırasında öğrenci oynamasın diye kapatılabilir mi), drAW2D/drAW3D'ye de gelsin mi.
 - **Elle çizilen şekli düzeltme (2026-12-24, kullanıcı isteği). Sihirli Kalem olarak kodlandı (2026-12-25), yalnız yerelde.** Kullanıcı: "drAW a otomatik şekil
