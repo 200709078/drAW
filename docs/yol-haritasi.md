@@ -11,6 +11,25 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
 
 ## Kullanıcı kararı / isteği bekleyenler
 
+- **Küçük oyun (2026-12-26, kullanıcı isteği; kodlanmadı, öneri):** "Şimdi bir tane küçük bir oyun ekleyebilir miyiz?
+  Mesela şu block kırma oyunları gibi. Oyun da bir araç olarak eklenebilir mi mesela? Bu arada illa block kırma oyununa
+  takılma. farklı küçük bir oyun da olabilir. kodlamaya geçme. öneride bulun."
+  - **Nasıl eklenir:** araç çubuğunda bir "Oyun" düğmesi (az kullanılan; dar ekranda ilk ☰ menüye geçenlerden). Teknik
+    olarak çizim aracı değil, tam ekran ayrı bir katman (Hakkında gibi `.modal`; Android geri tuşu kapatır): kendi tuvali,
+    çizime, geri al geçmişine ve otomatik kayda dokunmaz; kapatınca çizim olduğu gibi. Kod ayrı klasörde (`src/games/`) ve
+    düğmeye basınca yüklenir (açılış yavaşlamaz). İnternet yok, izin yok, reklam yok (aile kuralı); en yüksek puan cihazda.
+    Görünmeyince (sekme/uygulama arka planda) duraklar. Tahtada büyük dokunma alanları, telefonda dikey ekran.
+  - **Öneriler:** (1) *Çizgiyle top* — top yukarıdan düşer, öğrenci kalemle çizgiler çizip topu hedefe yönlendirir;
+    drAW'ın işi çizmek, oyun da çizimle oynanır; bölümler, yıldız. (2) *Sayı bloklu blok kırma* — raket ve top
+    türünün sade bir örneği; bloklarda sayılar, üstte bir görev ("3'ün katlarını kır"), yanlış bloğa vurmak puan
+    götürür. (3) *Koordinat avı* — düzlemde bir nokta belirir, öğrenci verilen (x, y)'ye dokunur ya da noktanın
+    koordinatını seçer; süreli; tahtada iki takım. (4) *Düzgün çember* — elle çember çiz, Sihirli Kalem'in tanıyıcısı ne
+    kadar düzgün olduğunu yüzdeyle söyler; en küçük iş, sınıfta eğlenceli. (5) *Sayı balonları* — yükselen balonlarda
+    sayılar, kurala uyanları patlat.
+  - **Önerim:** önce (4) Düzgün çember (yarım gün, mevcut tanıyıcı; oyun katmanının iskeletini de kurar), sonra (1)
+    Çizgiyle top ya da (2) Sayı bloklu blok kırma.
+  - Karar bekleyen: hangi oyun(lar), düğmenin yeri (araç çubuğu / ☰ menü / Hakkında), tahtada da görünsün mü (ders
+    sırasında öğrenci oynamasın diye kapatılabilir mi), drAW2D/drAW3D'ye de gelsin mi.
 - **Elle çizilen şekli düzeltme (2026-12-24, kullanıcı isteği). Sihirli Kalem olarak kodlandı (2026-12-25), yalnız yerelde.** Kullanıcı: "drAW a otomatik şekil
   çizme/düzeltme özelliğini nasıl ekleyebiliriz? Mesela elle çember çizdiğimde çemberi düzeltecek, üçgen çizdiğimde üçgeni
   düzeltecek vb. kodlama yapma sadece öneride bulun."
