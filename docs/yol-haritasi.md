@@ -58,6 +58,22 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
       kayıt biçimi değişir (onay gerekir), 0.0.13 ve öncesi okun ucunu göstermez.
     - Sonraya: eğri ok (yay + uç), kesikli ok.
     - Karar bekleyen: uç görünüşü (açık / dolu), çizim yolları (a ve b), çift yönlü ok.
+    - **Kullanıcı (2026-12-26):** "koordinat eksenlerindeki gibi olsun ok uçları." / "ok çizimi v ile daha iyi. ancak şöyle
+      nasıl olur? önce bir çizgi çizilir. çizgi düzelir. çizginin ucuna çift tıklanınca o uca ok ucu eklenir. ok ucu
+      varken tekrar çift tıklanınca ok ucu kalkar? kodlama yapma." Karar: **dolu üçgen uç** (seçenek 2). Öneri (çift dokunuş):
+      - Sihirli Kalem seçiliyken bir şekil çizgisinin (Sihirli Kalem çizgisi; eski Çizgi aracının çizgileri de) ucuna
+        (ekranda ~24 px, tahtada ~36 px) çift dokunma/tıklama o uçta oku açar ya da kapatır; iki uç ayrı ayrı → çift yönlü
+        ok. Her açma/kapama bir geri alma adımı. Çizginin ortasına çift dokunuş bir şey yapmaz.
+      - Çakışma: Sihirli Kalem'le tek dokunuş bugün nokta koyar. Çizgi ucuna yakın dokunuşta nokta hemen konmaz, ~350 ms
+        ikinci dokunuş beklenir; gelmezse nokta konur, gelirse nokta konmaz ve ok değişir. Uzakta davranış aynı.
+      - Görünüş: eksen okları gibi dolu üçgen, çizgi ucun içinde biter (uç sivri). Boy kalınlıkla orantılı (öneri:
+        ~12 px + 3 × kalınlık, yarı genişlik boyun ~0,4'ü), en çok çizginin üçte biri.
+      - Kayıt: şekil çizgisine isteğe bağlı iki alan (başta ok, sonda ok), yalnız varsa yazılır; 0.0.13 ve öncesi çizgiyi
+        oksuz gösterir, o sürümde yeniden kaydedilirse uçlar kaybolur (eksenlerdeki gibi). Seçim çerçevesi ve silgiler
+        ucu da kapsar; küçük resimler de gösterir.
+      - Bilinmesi zor bir hareket: kullanıcıya duyurmak için Play sürüm notu; istenirse ilk Sihirli Kalem çizgisinde bir
+        kez kısa ipucu.
+      - Açık sorular: yalnız Sihirli Kalem seçiliyken mi (önerilen), Seç ve Taşı'da da mı; V çizimi de kalsın mı.
   - **Şekil araçlarını kaldırma (2026-12-25, kullanıcı isteği; kodlanmadı):** "şimdi sihirli kalemimiz olduğu için
     çizgi, dikdörtgen, çember, üçgen araçlarını kaldıralım. Onların yerinde sadece koordinat eksenleri (Aslında
     Koordinat Düzlemi olmalı ismi) aracı kalsın tek başına. Eğer bu şekil araçlarını kaldırırsak ileride geri
