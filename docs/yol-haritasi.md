@@ -74,6 +74,14 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
       - Bilinmesi zor bir hareket: kullanıcıya duyurmak için Play sürüm notu; istenirse ilk Sihirli Kalem çizgisinde bir
         kez kısa ipucu.
       - Açık sorular: yalnız Sihirli Kalem seçiliyken mi (önerilen), Seç ve Taşı'da da mı; V çizimi de kalsın mı.
+    - **Çakışma incelemesi (2026-12-26, kullanıcı: "ok ucu için çift tıklama eklenirse başka hareketlerle karışabilir mi?"):**
+      tuvalde bugün çift dokunuş işi yok (drAW düğmesi ve masaüstü başlık çubuğu tuvalin dışında); tarayıcının çift
+      dokunuşla yakınlaştırması tuvalde kapalı (`touch-action: none`); iki parmak hareketi sayılmaz; açık palet/menüde ilk
+      dokunuş yalnız kapatır. Riskler: (1) çizgi uçlarına nokta koymak (A, B noktaları) — tek nokta ~0,35 sn gecikir, aynı
+      yere iki kez dokunup noktayı kalınlaştırmak ok yapar; (2) uca yakın ":", "i", "ü", "÷" gibi hızlı iki nokta; (3)
+      tahtada tek dokunuşun iki kez bildirilmesi. Önlemler: iki dokunuş birbirine çok yakın (~8 px), arada en az ~60 ms,
+      parmak/kalem kımıldamamış; geri al. Daha güvenli seçenek: Seç ve Taşı ile tek çizgi seçilince eksenlerdeki gibi
+      seçenek düğmeleri ("Başta ok", "Sonda ok"); hiçbir hareketle karışmaz ve görünür. İkisi birlikte de olabilir.
   - **Şekil araçlarını kaldırma (2026-12-25, kullanıcı isteği; kodlanmadı):** "şimdi sihirli kalemimiz olduğu için
     çizgi, dikdörtgen, çember, üçgen araçlarını kaldıralım. Onların yerinde sadece koordinat eksenleri (Aslında
     Koordinat Düzlemi olmalı ismi) aracı kalsın tek başına. Eğer bu şekil araçlarını kaldırırsak ileride geri
