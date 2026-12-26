@@ -6,6 +6,7 @@ import { TextObject } from "../document/TextObject";
 import { CoordinateAxes, snapToAxesGrid, type AxesExtent } from "../document/CoordinateAxes";
 import { updateAxesPreference } from "../shapes/AxesPreferences";
 import { arrowHeadPoints, distanceToArrowHeads } from "../shapes/ArrowHead";
+import { expandShapeGroups, shapeGroup } from "../shapes/ShapeCompanions";
 import { DrawingContext } from "../models/DrawingContext";
 import { DocumentRenderer } from "../renderers/DocumentRenderer";
 import { Tool } from "./Tool";
@@ -1288,10 +1289,13 @@ export class SelectionTool extends Tool {
             this.clearSelectedObjects();
         }
 
-        for (const stroke of this.document.getCurrentPage().getStrokes()) {
-            if (this.isStrokeInBounds(stroke, minX, minY, maxX, maxY)) {
-                this.selectedStrokes.add(stroke);
-            }
+        const strokes = this.document.getCurrentPage().getStrokes();
+        // Çemberin merkezi ya da üçgenin diklik sembolü yakalanırsa şeklin hepsi seçilir.
+        const caught = expandShapeGroups(strokes, strokes.filter((stroke) =>
+            this.isStrokeInBounds(stroke, minX, minY, maxX, maxY)));
+
+        for (const stroke of caught) {
+            this.selectedStrokes.add(stroke);
         }
 
         for (const image of this.document.getCurrentPage().getImages()) {
@@ -1418,7 +1422,10 @@ export class SelectionTool extends Tool {
     private addObject(selectedObject: SelectableObject): void {
 
         if (selectedObject instanceof Stroke) {
-            this.selectedStrokes.add(selectedObject);
+            // Şekil eşleriyle birlikte: çemberin merkezi, diklik sembolü ve noktası (kullanıcı kararı 2026-12-26).
+            for (const stroke of shapeGroup(this.document.getCurrentPage().getStrokes(), selectedObject)) {
+                this.selectedStrokes.add(stroke);
+            }
         } else if (selectedObject instanceof DocumentImage) {
             this.selectedImages.add(selectedObject);
         } else if (selectedObject instanceof CoordinateAxes) {
@@ -1433,7 +1440,9 @@ export class SelectionTool extends Tool {
     private removeObject(selectedObject: SelectableObject): void {
 
         if (selectedObject instanceof Stroke) {
-            this.selectedStrokes.delete(selectedObject);
+            for (const stroke of shapeGroup(this.document.getCurrentPage().getStrokes(), selectedObject)) {
+                this.selectedStrokes.delete(stroke);
+            }
         } else if (selectedObject instanceof DocumentImage) {
             this.selectedImages.delete(selectedObject);
         } else if (selectedObject instanceof CoordinateAxes) {

@@ -99,7 +99,7 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     - **Bulunan hata (2026-12-26, telefonda):** dokunmatikte kalemle tek dokunuş görünmüyordu (basma ve kaldırma aynı yerde
       iki nokta, Chrome sıfır boylu çizgiyi çizmiyor). Düzeltildi: bütün noktaları aynı yerde olan çizgi dolu nokta
       çizilir (normal, sihirli ve fosforlu kalem).
-  - **Çember merkezi ve diklik sembolü şekille birlikte (2026-12-26, kullanıcı isteği; kodlanmadı):** "çemberi taşırken
+  - **Çember merkezi ve diklik sembolü şekille birlikte (2026-12-26, kullanıcı isteği; yerelde uygulandı, gönderilmedi):** "çemberi taşırken
     merkezi ile beraber seçmem gerekiyor merkezinde taşınması için. çemberi seçince merkezi de otomatik seçilsin ve
     çemberle birlikte hareket etsin merkez. aynı şekilde dik üçgenin köşesindeki diklik sembolü de üçgenle beraber
     seçilmeli ve hareket etmeli. Sorun olur mu? kodlamaya geçme kontrol et sadece." İnceleme: bugün merkez noktası,
@@ -117,6 +117,13 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
       (2) noktaya dokununca çember de seçilsin mi (öneri: evet).
     - Bilinen sınır: büyütünce sembolün boyu da üçgenle büyür/küçülür; eğik dik üçgeni kenardan esnetince açı 90° olmaktan
       çıkar, sembol yerinde kalır (bugün de böyle).
+    - **Kararlar (kullanıcı, 2026-12-26):** "ikisi de evet olsun, yerelde uygula" — silgiler de birlikte siler; noktaya ya
+      da sembole dokununca şekil de seçilir.
+    - **Uygulandı (yerelde, 2026-12-26):** `shapes/ShapeCompanions.ts` (`shapeGroup`, `expandShapeGroups`); Seç ve Taşı
+      (dokunma, ek seçim/çıkarma, seçim dikdörtgeni), Sil (×), Çizgi Silgi ve Normal Silgi grupla çalışır. Denendi: `npm
+      test` (yeni `tests/shape-companions.test.cjs`: eş merkezli çemberler, esnetme sonrası, elle konan nokta eşlenmez);
+      telefonda Chrome'da gerçek dokunuşla çembere dokununca merkez de seçildi, kenardan sürükleyince birlikte taşındı;
+      sembolün noktasına dokununca üçgen, sembol ve nokta seçildi, birlikte taşındı; Çizgi Silgi çemberi merkeziyle sildi.
   - **Koordinat düzlemi üzerinde birim kare köşelerine oturtma (2026-12-26, kullanıcı isteği; yerelde uygulandı, gönderilmedi):** "koordinat
     düzlemi üzerine çizilen çizgiyi koordinat düzleminin kareli zeminine oturtabilir miyiz? yani tam birim karelerin
     köşelerine?" Öneri:

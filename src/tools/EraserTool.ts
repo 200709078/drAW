@@ -5,6 +5,7 @@ import { DrawingContext } from "../models/DrawingContext";
 import { DocumentRenderer } from "../renderers/DocumentRenderer";
 import { Tool } from "./Tool";
 import { distanceToArrowHeads } from "../shapes/ArrowHead";
+import { expandShapeGroups } from "../shapes/ShapeCompanions";
 import { HistoryManager } from "../core/HistoryManager";
 import { EraserIndicator } from "../ui/EraserIndicator";
 import { defaultWidthForDeviceProfile, eraserRadiusForProfile, type LineProfile } from "../platform/DeviceProfile";
@@ -153,9 +154,10 @@ export class EraserTool extends Tool {
         const page = this.document.getCurrentPage();
         let hasChanged = false;
 
-        for (const stroke of page.getStrokes().filter((stroke) => {
+        // Çember silinince merkezi, dik üçgen silinince diklik sembolü de gider (kullanıcı kararı 2026-12-26).
+        for (const stroke of expandShapeGroups(page.getStrokes(), page.getStrokes().filter((stroke) => {
             return this.isStrokeHit(stroke, x, y);
-        })) {
+        }))) {
             page.removeStroke(stroke);
             hasChanged = true;
         }

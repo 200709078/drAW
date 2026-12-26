@@ -6,6 +6,7 @@ import { DrawingContext } from "../models/DrawingContext";
 import { DocumentRenderer } from "../renderers/DocumentRenderer";
 import { Tool } from "./Tool";
 import { distanceToArrowHeads } from "../shapes/ArrowHead";
+import { shapeGroup } from "../shapes/ShapeCompanions";
 import { HistoryManager } from "../core/HistoryManager";
 import { ERASER_CURSOR } from "./EraserTool";
 import { EraserIndicator } from "../ui/EraserIndicator";
@@ -165,8 +166,12 @@ export class PartialEraserTool extends Tool {
             // Geometrik şekiller parçalanmaz; değince bütün silinir.
             // Parçalamak hem geometriyi bozar hem şekil bayrağını düşürür.
             if (stroke.isShape()) {
-                if (this.isStrokeHit(stroke, x, y)) {
-                    page.removeStroke(stroke);
+                // Eşleriyle birlikte: çemberin merkezi, diklik sembolü ve noktası (kullanıcı kararı 2026-12-26).
+                if (page.getStrokes().includes(stroke) && this.isStrokeHit(stroke, x, y)) {
+                    for (const member of shapeGroup(page.getStrokes(), stroke)) {
+                        page.removeStroke(member);
+                    }
+
                     hasChanged = true;
                 }
 
