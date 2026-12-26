@@ -16,6 +16,14 @@ import { AutoSaveManager } from "../autosave/AutoSaveManager";
 import type { DrawingRepository } from "../storage/DrawingRepository";
 import type { LinkedPhotoManager } from "../photos/LinkedPhotoManager";
 import { ABOUT_ICON, openAboutDialog } from "./AboutDialog";
+
+// Çizgiyle Top düğmesinin simgesi (rampa ve top); oyunun kodu ayrı parçada kalsın diye burada.
+const BALL_GAME_BUTTON_ICON = [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"`,
+    ` stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`,
+    `<circle cx="7" cy="6" r="3"/><path d="M3 13 21 19"/><path d="M17 21v-3"/><path d="M21 21v-5"/>`,
+    `</svg>`
+].join("");
 import { DrawingsPanel } from "./DrawingsPanel";
 import { showStorageError } from "./StorageErrorDialog";
 import { closeTextEditor } from "./TextEditor";
@@ -274,6 +282,17 @@ export class ToolbarPanel {
         aboutButton.innerHTML = ABOUT_ICON;
         aboutButton.addEventListener("click", () => openAboutDialog());
 
+        // Oyun: Çizgiyle Top (kullanıcı kararı 2026-12-26). Kodu ayrı parçada, düğmeye basınca yüklenir; çizime dokunmaz.
+        const gameButton = document.createElement("button");
+        gameButton.type = "button";
+        gameButton.className = "sidebar__tool";
+        gameButton.title = "Oyun: Çizgiyle Top";
+        gameButton.setAttribute("aria-label", "Çizgiyle Top");
+        gameButton.innerHTML = BALL_GAME_BUTTON_ICON;
+        gameButton.addEventListener("click", () => {
+            void import("../games/ballgame/BallGame").then(({ openBallGame }) => openBallGame());
+        });
+
         // Çubuktaki sıra. Menüye geçiş sırası: önce az kullanılanlar; geri al, yinele, kalem, silgi, renk ve önceki
         // renk hiçbir zaman menüye geçmez (önceki renk hep rengin yanındadır).
         order.push(
@@ -293,6 +312,7 @@ export class ToolbarPanel {
             textButton,
             ...(quickCapture.isAvailable() ? [capture.control] : []),
             guides.control,
+            gameButton,
             zoomControls,
             aboutButton
         );
@@ -300,6 +320,7 @@ export class ToolbarPanel {
         overflow.push(
             { item: aboutButton, label: () => "Hakkında" },
             { item: zoomControls },
+            { item: gameButton, label: () => "Çizgiyle Top" },
             { item: guides.control, label: () => "Kılavuz Çizgileri" },
             ...(quickCapture.isAvailable() ? [{ item: capture.control, label: () => "Ekran Alıntısı" }] : []),
             { item: linkButton, label: () => linkButton.title || "Klasör Bağla" },

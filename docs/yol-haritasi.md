@@ -37,8 +37,23 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     sadeleşir. Bölümler sabit sanal alanda (öneri 1:1 kare; tahtada yükseklik, telefonda dikey genişlik dolar), her
     ekranda aynı zorluk. İlk sürüm ~12 elle hazırlanmış bölüm, ilerleme cihazda. Tahminen 1,5–2 gün. Sonraya: eğim
     bölümleri (yalnız düz çizgi, açısı yazılır; kareli zeminde ızgaraya oturan çizgi), öğretmenin bölüm hazırlaması.
-  - Karar bekleyen: hangi oyun(lar), düğmenin yeri (araç çubuğu / ☰ menü / Hakkında), tahtada da görünsün mü (ders
-    sırasında öğrenci oynamasın diye kapatılabilir mi), drAW2D/drAW3D'ye de gelsin mi.
+  - **Çizgiyle Top kodlandı (2026-12-26), yalnız yerelde, `oyun-cizgiyle-top` dalında; `main`'e alınmadı, gönderilmedi.**
+    Kullanıcı: "mürekkep sınırı olsun, 12 bölümle yerelde kodla. ancak gerekirse drAW u şu ana geri döndürebilmemiz için
+    tedbirleri de al." ve "değişiklik yerelde kalsın. benden onay almadan yayınlama".
+    - **Geri dönüş:** oyundan önceki hâl yerel `oyun-oncesi` etiketinde (c31a9eb; gönderilmedi). Oyun ayrı dalda, `main`
+      ona dokunulmadan duruyor: vazgeçmek için `git switch main` ve `git branch -D oyun-cizgiyle-top`. Oyun kodu yalnız
+      `src/games/ballgame/` klasöründe; drAW'a tek bağlantısı `src/ui/ToolbarPanel.ts`'deki "Çizgiyle Top" düğmesi.
+    - **Ne var:** araç çubuğunda yakınlaştırmanın solunda "Çizgiyle Top" düğmesi (dar ekranda ☰ menüde, yakınlaştırma
+      satırlarından sonra). Tam ekran katman; çizime, geri al geçmişine ve otomatik kayda dokunmaz; Esc ve Android geri tuşu
+      kapatır; düğmeye basınca yüklenen ayrı parça (~15 kB). 12 bölüm (duvarlar, çizilemez kırmızı alanlar), her bölümde
+      sınırlı mürekkep çubuğu ve 3 yıldız; ▶ topu bırakır, ■ durdurur; Tekrar'da çizgiler kalır; son çizgiyi geri al,
+      temizle; Ctrl+Z son çizgiyi, Boşluk ▶'yi çalıştırır. Bölüm kazanılınca sonraki açılır; ilerleme cihazda
+      (`draw:ballgame`).
+    - **Denendi:** her bölüm çizgisiz kaybediliyor ve örnek çözümle mürekkep içinde ★3 kazanılıyor
+      (`tests/ball-game.test.cjs`); Chromium'da masaüstü (fare), telefon boyutu (dokunma) ve tahta kipi (`?tahta=1`).
+      Telefonda ve gerçek tahtada henüz denenmedi.
+    - Karar bekleyen: `main`'e alınsın mı, tahtada görünsün mü (ders sırasında kapatılabilsin mi), drAW2D/drAW3D'ye
+      de gelsin mi, diğer oyun önerileri.
 - **Elle çizilen şekli düzeltme (2026-12-24, kullanıcı isteği). Sihirli Kalem olarak kodlandı (2026-12-25), yalnız yerelde.** Kullanıcı: "drAW a otomatik şekil
   çizme/düzeltme özelliğini nasıl ekleyebiliriz? Mesela elle çember çizdiğimde çemberi düzeltecek, üçgen çizdiğimde üçgeni
   düzeltecek vb. kodlama yapma sadece öneride bulun."
