@@ -5,6 +5,7 @@ import { Stroke } from "../document/Stroke";
 import { DrawingContext } from "../models/DrawingContext";
 import { DocumentRenderer } from "../renderers/DocumentRenderer";
 import { Tool } from "./Tool";
+import { distanceToArrowHeads } from "../shapes/ArrowHead";
 import { HistoryManager } from "../core/HistoryManager";
 import { ERASER_CURSOR } from "./EraserTool";
 import { EraserIndicator } from "../ui/EraserIndicator";
@@ -264,6 +265,11 @@ export class PartialEraserTool extends Tool {
     private isStrokeHit(stroke: Stroke, x: number, y: number): boolean {
 
         const points = stroke.getPoints();
+
+        // Ok ucu da şekil çizgisinin parçası: değince çizgi bütün silinir.
+        if (distanceToArrowHeads(stroke, x, y) <= this.radius) {
+            return true;
+        }
 
         for (let index = 0; index < points.length; index++) {
             if (this.isPointHit(stroke, points[index], x, y)) {

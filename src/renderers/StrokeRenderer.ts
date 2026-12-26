@@ -1,6 +1,7 @@
 import { Stroke } from "../document/Stroke";
 import { DrawingContext } from "../models/DrawingContext";
 import { Point } from "../document/Point";
+import { strokeArrowLine } from "../shapes/ArrowHead";
 
 export class StrokeRenderer {
 
@@ -46,7 +47,9 @@ export class StrokeRenderer {
             return;
         }
 
-        if (points.length === 1) {
+        // Dokunuş: basma ve kaldırma aynı yerde iki nokta verir; sıfır boylu çizgiyi Chrome hiç çizmez, nokta görünmezdi
+        // (telefonda bulundu, 2026-12-26). Bütün noktalar aynı yerdeyse dolu nokta çizilir.
+        if (isDot(points)) {
             context.beginPath();
             context.arc(
                 firstPoint.getX(),
@@ -111,6 +114,29 @@ export class StrokeRenderer {
         }
 
         context.lineWidth = stroke.getLineWidth();
+
+        // Ok uçlu çizgi (2026-12-26): çizgi ok ucunun içinde biter, uçlar dolu üçgen.
+        const arrow = strokeArrowLine(stroke);
+
+        if (arrow !== null) {
+            context.beginPath();
+            context.moveTo(arrow.start.x, arrow.start.y);
+            context.lineTo(arrow.end.x, arrow.end.y);
+            context.stroke();
+            context.fillStyle = stroke.getColor();
+
+            for (const head of arrow.heads) {
+                context.beginPath();
+                context.moveTo(head.tip.x, head.tip.y);
+                context.lineTo(head.left.x, head.left.y);
+                context.lineTo(head.right.x, head.right.y);
+                context.closePath();
+                context.fill();
+            }
+
+            return;
+        }
+
         context.beginPath();
         context.moveTo(points[0].getX(), points[0].getY());
 
@@ -145,7 +171,7 @@ export class StrokeRenderer {
 
         const firstPoint = points[0];
 
-        if (points.length === 1) {
+        if (isDot(points)) {
             context.arc(
                 firstPoint.getX(),
                 firstPoint.getY(),
@@ -195,7 +221,7 @@ export class StrokeRenderer {
 
         context.lineWidth = stroke.getLineWidth();
 
-        if (points.length === 1) {
+        if (isDot(points)) {
             context.beginPath();
             context.arc(
                 firstPoint.getX(),
@@ -242,5 +268,14 @@ export class StrokeRenderer {
         return Math.max(0.5, stroke.getLineWidth() * pressure);
 
     }
+
+}
+
+/** Bütün noktalar aynı yerde mi (tek nokta ya da dokunuş). */
+function isDot(points: readonly Point[]): boolean {
+
+    const first = points[0];
+
+    return points.every((point) => point.getX() === first.getX() && point.getY() === first.getY());
 
 }

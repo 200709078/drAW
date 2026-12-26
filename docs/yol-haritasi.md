@@ -42,7 +42,7 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     şekil 40 tohumla), 100 tohumluk ölçümde hepsi doğru; yerel Electron'da gerçek fare olaylarıyla sekiz çizim (çember,
     elips, üçgen, dik üçgen, dikdörtgen, kare, çizgi, S eğrisi) ve geri al. Kullanıcı denedi: "sihirli kalem de tamam"
     (2026-12-25). Bekleyen: tahtada parmakla deneme (titrek çizgide eşikler).
-  - **Sihirli Kalem'le ok (2026-12-26, kullanıcı isteği; kodlanmadı):** "drAW da sihirli kaleme oku nasıl ekleyebiliriz?
+  - **Sihirli Kalem'le ok (2026-12-26, kullanıcı isteği; yerelde uygulandı, gönderilmedi):** "drAW da sihirli kaleme oku nasıl ekleyebiliriz?
     kodlama yapma." / "en önemlisi de okun uçlarını nasıl yapabiliriz?" Öneri:
     - **Nasıl çizilir:** (a) önce düz çizgi (Sihirli Kalem düzeltir), sonra ucuna küçük bir "V": V'nin köşesi çizginin bir
       ucuna yakınsa (ekranda ~24 px) ve çizgiye doğru açılıyorsa elle çizilen V kalkar, o uca düzgün ok ucu gelir; iki
@@ -88,7 +88,18 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
       Sihirli Kalem ilk kez bir çizgi tanıyınca bir kez, birkaç saniyelik kısa not (fotoğraf bağı notu gibi, `.link-notice`
       benzeri; öneri metin: "İpucu: Çizginin ucuna çift dokunun, o uca ok ucu gelir."). Gösterildiği cihaza kaydedilir
       (ör. `draw:magic-arrow-hint`), bir daha çıkmaz.
-  - **Koordinat düzlemi üzerinde birim kare köşelerine oturtma (2026-12-26, kullanıcı isteği; kodlanmadı):** "koordinat
+    - **Uygulandı (yerelde, 2026-12-26; kullanıcı: "yerelde deneyelim önce"):** `Stroke` ok bayrakları (`arrowStart`,
+      `arrowEnd`; kayıtta yalnız açıkken), `shapes/ArrowHead.ts` (ölçüler yukarıdaki gibi; çizici, seçim kutusu, iki silgi
+      ve küçük resimler aynı hesabı kullanır), Seç ve Taşı'da tek şekil çizgisi seçilince iki düğme (simge o ucun yönüne
+      döner; geri alınır), Sihirli Kalem'le uca çift dokunuş (uca yakın tek dokunuşun noktası 350 ms bekler; 8 px, en az
+      60 ms; bekleyen dokunuş geri al/yinele/yeni çizimde düşer), ilk tanınan çizgide bir kez ipucu (`.hint-notice`,
+      üstte ortada, 6 sn). Denendi: `npm test` (yeni `tests/magic-pen-arrows.test.cjs`), telefonda Chrome'da gerçek
+      dokunuşla (yerel Vite; deneme APK'sını MIUI "USB üzerinden yükle" onayı olmadan kurmadı): çift dokunuşla iki uç,
+      uca tek dokunuşta gecikmeli nokta, ortada iki nokta, düğmeyle ok + geri al, ipucu.
+    - **Bulunan hata (2026-12-26, telefonda):** dokunmatikte kalemle tek dokunuş görünmüyordu (basma ve kaldırma aynı yerde
+      iki nokta, Chrome sıfır boylu çizgiyi çizmiyor). Düzeltildi: bütün noktaları aynı yerde olan çizgi dolu nokta
+      çizilir (normal, sihirli ve fosforlu kalem).
+  - **Koordinat düzlemi üzerinde birim kare köşelerine oturtma (2026-12-26, kullanıcı isteği; yerelde uygulandı, gönderilmedi):** "koordinat
     düzlemi üzerine çizilen çizgiyi koordinat düzleminin kareli zeminine oturtabilir miyiz? yani tam birim karelerin
     köşelerine?" Öneri:
     - Sihirli Kalem şekli bir koordinat düzleminin çerçevesi içinde tanırsa köşeler o düzlemin ızgara noktalarına
@@ -110,6 +121,12 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     - Sınır: çizgi düzleme bağlanmaz; düzlem sonra taşınırsa çizgi yerinde kalır (ileride gruplama).
     - Ek öneri: düzlem üzerinde Sihirli Kalem'le tek dokunuşla konan nokta da ızgara noktasına otursun (A(2, 3) gibi
       noktalar için).
+    - **Uygulandı (yerelde, 2026-12-26):** `ShapeRecognizer` `grid` seçeneği (`snapToGrid`); Sihirli Kalem şeklin
+      çerçevesinin ortasına (noktada dokunulan yere) göre ızgarayı seçer: içinde olduğu düzlemin ızgarası açıksa o
+      düzlemin noktaları, değilse Kareli kılavuz açıksa 50 px, yoksa oturtma yok. Elipste de merkez ve yarı eksenler
+      oturur. Oturan nokta tek geri alma adımı. Denendi: `npm test`; telefonda Chrome'da Kareli kılavuzla eğik çizgi,
+      dik üçgen (sembollü), nokta; birimi 40 olan düzlemde çizgi O'dan (3, 2)'ye, çember merkezi (−1, −3) yarıçap 2,
+      nokta (2, −3).
   - **Şekil araçlarını kaldırma (2026-12-25, kullanıcı isteği; kodlanmadı):** "şimdi sihirli kalemimiz olduğu için
     çizgi, dikdörtgen, çember, üçgen araçlarını kaldıralım. Onların yerinde sadece koordinat eksenleri (Aslında
     Koordinat Düzlemi olmalı ismi) aracı kalsın tek başına. Eğer bu şekil araçlarını kaldırırsak ileride geri

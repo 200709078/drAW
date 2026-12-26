@@ -76,6 +76,7 @@ export class Document {
             stroke.getOpacity(),
             stroke.isShape()
         );
+        copy.setArrows(stroke.hasArrowStart(), stroke.hasArrowEnd());
 
         for (const point of stroke.getPoints()) {
             copy.addPoint(new Point(
@@ -138,6 +139,8 @@ export class Document {
                 lineWidth: stroke.getLineWidth(),
                 opacity: stroke.getOpacity(),
                 shape: stroke.isShape(),
+                arrowStart: stroke.hasArrowStart(),
+                arrowEnd: stroke.hasArrowEnd(),
                 points: stroke.getPoints().map((point) => [
                     point.getX(), point.getY(), point.getPressure(), point.getTimestamp()
                 ])

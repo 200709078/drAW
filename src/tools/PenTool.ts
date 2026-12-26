@@ -121,12 +121,19 @@ export class PenTool extends Tool {
         this.appendPointerPoint(event);
 
         const stroke = this.currentStroke;
+        this.currentStroke = null;
+        this.activePointerId = null;
+
+        // Sihirli Kalem dokunuşu bekletebilir (çift dokunuşla ok ucu); o zaman çizgiyi kendisi yerleştirir.
+        if (this.holdStroke(stroke)) {
+            this.renderer.render();
+
+            return;
+        }
+
         this.document
             .getCurrentPage()
             .addStroke(stroke);
-
-        this.currentStroke = null;
-        this.activePointerId = null;
 
         this.history.commit();
         this.strokeFinished(stroke);
@@ -141,6 +148,23 @@ export class PenTool extends Tool {
         this.activePointerId = null;
         this.history.discard();
         this.renderer.render();
+
+    }
+
+    /** Çizim sürüyor mu (kalem/parmak basılı). */
+    protected isDrawing(): boolean {
+
+        return this.currentStroke !== null;
+
+    }
+
+    /**
+     * Kalem kalkınca, çizgi sayfaya eklenmeden önce: true dönerse çizgi eklenmez ve açık geçmiş adımını çağıran kapatır
+     * (`history.discard`). Normal kalem ve fosforlu kalem hiçbirini tutmaz.
+     */
+    protected holdStroke(_stroke: Stroke): boolean {
+
+        return false;
 
     }
 

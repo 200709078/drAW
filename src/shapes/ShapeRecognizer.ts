@@ -1,7 +1,9 @@
 // Sihirli Kalem'in şekil tanıyıcısı (kullanıcı kararı, 2026-12-25): elle çizilen çizgiyi düz çizgi, çember/elips, üçgen
 // ya da dikdörtgen/kare olarak tanır; tanınamazsa null döner ve çizgi olduğu gibi kalır. Yapay zekâ yok, geometri:
 // kapalılık, eşit aralıklı yeniden örnekleme, köşe bulma (Douglas–Peucker), elips için çerçeve uydurma; her aday için
-// ortalama sapma çizgi boyuna oranlanır, eşiği geçen en iyi aday seçilir. Izgaraya yapıştırma yok (ilk aşama).
+// ortalama sapma çizgi boyuna oranlanır, eşiği geçen en iyi aday seçilir. Izgara verilirse (kareli zemin; kullanıcı
+// kararı 2026-12-26) köşeler ızgara noktalarına oturur: çizgi uçları, üçgen ve dörtgen köşeleri; çemberin merkezi bir
+// noktaya, yarıçapı yakınsa tam birime. O zaman 45° yakalama yok; diklik sembolü yalnız oturtunca tam 90° olan köşeye.
 
 export type XY = { x: number; y: number };
 
@@ -17,9 +19,18 @@ export type RecognizedShape = {
     markCenter?: XY;
 };
 
+/** Kare ızgara: noktaları (originX + k·step, originY + m·step). */
+export type SnapGrid = {
+    originX: number;
+    originY: number;
+    step: number;
+};
+
 export type RecognizeOptions = {
     /** Çerçeve köşegeni bundan kısaysa tanınmaz (dünya birimi; çağıran ekran pikselinden çevirir). */
     minSize: number;
+    /** Verilirse köşeler bu ızgaranın noktalarına oturur. */
+    grid?: SnapGrid;
 };
 
 const RESAMPLE_COUNT = 96;
@@ -41,6 +52,18 @@ const EDGE_SNAP = 10 * Math.PI / 180;
 const RIGHT_ANGLE_SNAP = 10 * Math.PI / 180;
 const CIRCLE_RATIO = 1.2;
 const SQUARE_RATIO = 1.1;
+// Izgarada yarıçap (elipste yarı eksen) tam birime bu kadar yakınsa (birimin oranı) oraya oturur.
+const RADIUS_SNAP = 0.25;
+
+/** Izgaranın en yakın noktası. */
+export function snapToGrid(point: XY, grid: SnapGrid): XY {
+
+    return {
+        x: grid.originX + Math.round((point.x - grid.originX) / grid.step) * grid.step,
+        y: grid.originY + Math.round((point.y - grid.originY) / grid.step) * grid.step
+    };
+
+}
 
 export function recognizeShape(input: readonly XY[], options: RecognizeOptions): RecognizedShape | null {
 
@@ -61,8 +84,10 @@ export function recognizeShape(input: readonly XY[], options: RecognizeOptions):
     const last = points[points.length - 1];
     const gap = distance(first, last);
 
+    const grid = options.grid;
+
     if (gap > CLOSED_GAP * diagonal) {
-        const line = recognizeLine(points);
+        const line = recognizeLine(points, grid);
 
         if (line !== null) {
             return line;
@@ -71,17 +96,19 @@ export function recognizeShape(input: readonly XY[], options: RecognizeOptions):
         // Kapanışta başlangıcı geçen çizgi (sık olur): başlangıca en yakın geldiği yerde kesilir.
         const end = overshootEnd(points, CLOSED_GAP * diagonal);
 
-        return end === null ? null : recognizeClosed(points.slice(0, end + 1), box, diagonal, options.minSize);
+        return end === null ? null : recognizeClosed(points.slice(0, end + 1), box, diagonal, options.minSize, grid);
     }
 
     // Kapalı sayılsa da sonu başlangıcın ötesine taşmış olabilir: başlangıca en yakın geldiği yerde kesilir.
     const end = overshootEnd(points, gap) ?? points.length - 1;
 
-    return recognizeClosed(points.slice(0, end + 1), box, diagonal, options.minSize);
+    return recognizeClosed(points.slice(0, end + 1), box, diagonal, options.minSize, grid);
 
 }
 
-function recognizeClosed(points: readonly XY[], box: Box, diagonal: number, minSize: number): RecognizedShape | null {
+function recognizeClosed(
+    points: readonly XY[], box: Box, diagonal: number, minSize: number, grid: SnapGrid | undefined
+): RecognizedShape | null {
 
     const ring = resample([...points, points[0]], RESAMPLE_COUNT);
     const candidates: Array<{ shape: RecognizedShape; error: number }> = [];
@@ -91,11 +118,11 @@ function recognizeClosed(points: readonly XY[], box: Box, diagonal: number, minS
         const error = meanPolygonDistance(ring, polygon) / diagonal;
 
         if (error <= POLYGON_ERROR) {
-            candidates.push({ shape: polygonShape(polygon, ring, minSize), error });
+            candidates.push({ shape: polygonShape(polygon, ring, minSize, grid), error });
         }
     }
 
-    const ellipse = fitEllipse(ring, box);
+    const ellipse = fitEllipse(ring, box, grid);
 
     if (ellipse.error / diagonal <= ELLIPSE_ERROR) {
         candidates.push({ shape: ellipse.shape, error: ellipse.error / diagonal });
@@ -107,7 +134,7 @@ function recognizeClosed(points: readonly XY[], box: Box, diagonal: number, minS
 
 }
 
-function recognizeLine(points: readonly XY[]): RecognizedShape | null {
+function recognizeLine(points: readonly XY[], grid: SnapGrid | undefined): RecognizedShape | null {
 
     const start = points[0];
     const end = points[points.length - 1];
@@ -126,6 +153,16 @@ function recognizeLine(points: readonly XY[]): RecognizedShape | null {
 
     if (deviation / chord > LINE_DEVIATION) {
         return null;
+    }
+
+    // Izgarada uçlar ızgara noktalarına oturur (45° yakalama yok); iki uç aynı noktaya düşerse oturtulmaz.
+    if (grid !== undefined) {
+        const snappedStart = snapToGrid(start, grid);
+        const snappedEnd = snapToGrid(end, grid);
+
+        if (distance(snappedStart, snappedEnd) > 0) {
+            return { kind: "line", points: [snappedStart, snappedEnd] };
+        }
     }
 
     // Yataya, dikeye ya da 45°'ye yakınsa ortası ve boyu korunarak oraya döner.
@@ -222,7 +259,15 @@ function findCorners(ring: readonly XY[], box: Box): XY[] | null {
 
 }
 
-function polygonShape(corners: readonly XY[], ring: readonly XY[], minSize: number): RecognizedShape {
+function polygonShape(
+    corners: readonly XY[], ring: readonly XY[], minSize: number, grid: SnapGrid | undefined
+): RecognizedShape {
+
+    const snapped = grid === undefined ? null : gridPolygon(corners, ring, minSize, grid);
+
+    if (snapped !== null) {
+        return snapped;
+    }
 
     if (corners.length === 3) {
         const { corners: triangle, right } = snapTriangle(corners);
@@ -233,6 +278,61 @@ function polygonShape(corners: readonly XY[], ring: readonly XY[], minSize: numb
     const rectangle = axisRectangle(corners, ring);
 
     return rectangle !== null ? closedShape("rectangle", rectangle) : closedShape("quadrilateral", corners);
+
+}
+
+/**
+ * Izgaradaki çokgen: köşeler ızgara noktalarına oturur. Eksenlere yakın dörtgen önce dikdörtgen olur, sonra kenarları
+ * ızgara çizgilerine oturur. Üçgende diklik sembolü yalnız oturtunca tam 90° olan köşeye konur. Köşeler çakışır ya da
+ * üçgen düzleşirse null (oturtulmadan tanınır).
+ */
+function gridPolygon(corners: readonly XY[], ring: readonly XY[], minSize: number, grid: SnapGrid): RecognizedShape | null {
+
+    if (corners.length === 3) {
+        const triangle = corners.map((point) => snapToGrid(point, grid));
+        const [a, b, c] = triangle;
+        const area = Math.abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x));
+
+        if (area < grid.step * grid.step / 4) {
+            return null;
+        }
+
+        for (let index = 0; index < 3; index++) {
+            const vertex = triangle[index];
+            const toB = sub(triangle[(index + 1) % 3], vertex);
+            const toC = sub(triangle[(index + 2) % 3], vertex);
+
+            // Izgara noktaları tam sayı katları olduğundan dik açı tam sıfır iç çarpım verir (kayan nokta payıyla).
+            if (Math.abs(dot(toB, toC)) <= 1e-6 * grid.step * grid.step) {
+                return rightTriangle(triangle, index, minSize);
+            }
+        }
+
+        return closedShape("triangle", triangle);
+    }
+
+    const rectangle = axisRectangle(corners, ring);
+
+    if (rectangle !== null) {
+        const topLeft = snapToGrid(rectangle[0], grid);
+        const bottomRight = snapToGrid(rectangle[2], grid);
+
+        if (bottomRight.x - topLeft.x <= 0 || bottomRight.y - topLeft.y <= 0) {
+            return null;
+        }
+
+        return closedShape("rectangle", [
+            topLeft,
+            { x: bottomRight.x, y: topLeft.y },
+            bottomRight,
+            { x: topLeft.x, y: bottomRight.y }
+        ]);
+    }
+
+    const quadrilateral = corners.map((point) => snapToGrid(point, grid));
+    const distinct = new Set(quadrilateral.map((point) => `${point.x},${point.y}`));
+
+    return distinct.size === 4 ? closedShape("quadrilateral", quadrilateral) : null;
 
 }
 
@@ -393,10 +493,10 @@ function rightTriangle(corners: readonly XY[], right: number, minSize: number): 
 }
 
 /** Eksenlere oturan elips, çerçeveden; eksen oranı 1'e yakınsa çember. Hata: ortalama uzaklık (yaklaşık). */
-function fitEllipse(ring: readonly XY[], box: Box): { shape: RecognizedShape; error: number } {
+function fitEllipse(ring: readonly XY[], box: Box, grid: SnapGrid | undefined): { shape: RecognizedShape; error: number } {
 
-    const centerX = box.x + box.width / 2;
-    const centerY = box.y + box.height / 2;
+    let centerX = box.x + box.width / 2;
+    let centerY = box.y + box.height / 2;
     let radiusX = box.width / 2;
     let radiusY = box.height / 2;
     let total = 0;
@@ -410,6 +510,20 @@ function fitEllipse(ring: readonly XY[], box: Box): { shape: RecognizedShape; er
 
     if (circle) {
         radiusX = radiusY = (radiusX + radiusY) / 2;
+    }
+
+    // Izgarada merkez ızgara noktasına, yarıçap (yarı eksenler) yakınsa tam birime oturur.
+    if (grid !== undefined) {
+        const center = snapToGrid({ x: centerX, y: centerY }, grid);
+        const snapRadius = (radius: number): number => {
+            const whole = Math.round(radius / grid.step) * grid.step;
+
+            return whole > 0 && Math.abs(radius - whole) <= RADIUS_SNAP * grid.step ? whole : radius;
+        };
+        centerX = center.x;
+        centerY = center.y;
+        radiusX = snapRadius(radiusX);
+        radiusY = circle ? radiusX : snapRadius(radiusY);
     }
 
     const points: XY[] = [];

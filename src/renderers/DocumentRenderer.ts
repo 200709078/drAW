@@ -8,6 +8,7 @@ import { drawDocumentImage } from "./drawDocumentImage";
 import { drawCoordinateAxes } from "./drawCoordinateAxes";
 import type { CoordinateAxes } from "../document/CoordinateAxes";
 import { ALL_RESIZE_HANDLES, getResizeHandlePosition, type SelectionBounds } from "./ResizeHandle";
+import { arrowHeadPoints } from "../shapes/ArrowHead";
 import type { LineProfile } from "../platform/DeviceProfile";
 
 export type GuideLineType = "none" | "grid" | "rows" | "columns";
@@ -222,6 +223,14 @@ export class DocumentRenderer {
                 minY = Math.min(minY, point.getY());
                 maxX = Math.max(maxX, point.getX());
                 maxY = Math.max(maxY, point.getY());
+            }
+
+            // Ok uçları çizgiden geniştir; kutuya onlar da girer.
+            for (const point of arrowHeadPoints(stroke)) {
+                minX = Math.min(minX, point.x);
+                minY = Math.min(minY, point.y);
+                maxX = Math.max(maxX, point.x);
+                maxY = Math.max(maxY, point.y);
             }
         }
 

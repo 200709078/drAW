@@ -4,6 +4,7 @@ import { Stroke } from "../document/Stroke";
 import { DrawingContext } from "../models/DrawingContext";
 import { DocumentRenderer } from "../renderers/DocumentRenderer";
 import { Tool } from "./Tool";
+import { distanceToArrowHeads } from "../shapes/ArrowHead";
 import { HistoryManager } from "../core/HistoryManager";
 import { EraserIndicator } from "../ui/EraserIndicator";
 import { defaultWidthForDeviceProfile, eraserRadiusForProfile, type LineProfile } from "../platform/DeviceProfile";
@@ -201,6 +202,11 @@ export class EraserTool extends Tool {
             return this.getDistance(points[0].getX(), points[0].getY(), x, y) <= (
                 this.radius + this.getLineWidth(stroke, points[0]) / 2
             );
+        }
+
+        // Ok ucu da çizginin parçası: değince çizgi silinir.
+        if (distanceToArrowHeads(stroke, x, y) <= this.radius) {
+            return true;
         }
 
         for (let index = 1; index < points.length; index++) {

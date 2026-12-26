@@ -7,6 +7,10 @@ export class Stroke {
     private readonly lineWidth: number;
     private readonly opacity: number;
     private readonly shape: boolean;
+    // Şekil çizgisinin (iki noktalı düz çizgi) uçlarındaki dolu ok ucu (kullanıcı kararı 2026-12-26); başka çizgilerde
+    // çizilmez.
+    private arrowStart: boolean;
+    private arrowEnd: boolean;
 
     constructor(
         color: string = "#111827",
@@ -20,6 +24,8 @@ export class Stroke {
         this.lineWidth = lineWidth;
         this.opacity = opacity;
         this.shape = shape;
+        this.arrowStart = false;
+        this.arrowEnd = false;
 
     }
 
@@ -63,6 +69,32 @@ export class Stroke {
     public isShape(): boolean {
 
         return this.shape;
+
+    }
+
+    public hasArrowStart(): boolean {
+
+        return this.arrowStart;
+
+    }
+
+    public hasArrowEnd(): boolean {
+
+        return this.arrowEnd;
+
+    }
+
+    public setArrows(start: boolean, end: boolean): void {
+
+        this.arrowStart = start;
+        this.arrowEnd = end;
+
+    }
+
+    /** Ok ucu çizilecek mi: yalnız iki noktalı şekil çizgisi (Sihirli Kalem'in ve eski Çizgi aracının çizgisi). */
+    public isArrowLine(): boolean {
+
+        return this.shape && this.points.length === 2;
 
     }
 

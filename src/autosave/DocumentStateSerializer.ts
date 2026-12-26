@@ -20,6 +20,9 @@ export class DocumentStateSerializer {
                 lineWidth: stroke.getLineWidth(),
                 opacity: stroke.getOpacity(),
                 shape: stroke.isShape(),
+                // Ok uçları (2026-12-26) isteğe bağlı: yalnız açıkken yazılır. 0.0.13 ve öncesi okları yok sayar.
+                ...(stroke.hasArrowStart() ? { arrowStart: true } : {}),
+                ...(stroke.hasArrowEnd() ? { arrowEnd: true } : {}),
                 points: stroke.getPoints().map((point) => [
                     point.getX(),
                     point.getY(),
@@ -93,6 +96,7 @@ export class DocumentStateSerializer {
             serialized.opacity as number,
             serialized.shape as boolean
         );
+        stroke.setArrows(serialized.arrowStart === true, serialized.arrowEnd === true);
 
         for (const pointData of serialized.points as Array<[number, number, number, number]>) {
             stroke.addPoint(new Point(

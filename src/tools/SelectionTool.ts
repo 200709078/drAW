@@ -5,6 +5,7 @@ import { DocumentImage, type ImageCrop } from "../document/DocumentImage";
 import { TextObject } from "../document/TextObject";
 import { CoordinateAxes, snapToAxesGrid, type AxesExtent } from "../document/CoordinateAxes";
 import { updateAxesPreference } from "../shapes/AxesPreferences";
+import { arrowHeadPoints, distanceToArrowHeads } from "../shapes/ArrowHead";
 import { DrawingContext } from "../models/DrawingContext";
 import { DocumentRenderer } from "../renderers/DocumentRenderer";
 import { Tool } from "./Tool";
@@ -43,6 +44,15 @@ type ResizeOriginals = {
 };
 
 type AxesOption = "quadrant" | "axes" | "numbers" | "grid";
+type LineEnd = "start" | "end";
+
+// Ok ucu düğmesinin simgesi: sağı gösteren dolu ok; düğmede çizginin o ucunun yönüne döndürülür.
+const ARROW_OPTION_ICON = [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"`,
+    ` stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">`,
+    `<path d="M3 12h12"/><path d="M21 12 13 7v10z" fill="currentColor"/>`,
+    `</svg>`
+].join("");
 
 const AXES_OPTION_ICONS: Record<AxesOption, string> = {
     // Dört bölge / I. bölge: I. bölgenin köşesi.
@@ -116,6 +126,8 @@ export class SelectionTool extends Tool {
     // Tek eksen takımı seçiliyken tutamaçlar: kenarlar ekseni birim birim uzatır, köşeler orantılı büyütür.
     private resizeAxes: CoordinateAxes | null = null;
     private axesButtons: Map<AxesOption, HTMLButtonElement> | null = null;
+    // Tek şekil çizgisi seçiliyken "Başta ok" / "Sonda ok" (kullanıcı kararı 2026-12-26).
+    private arrowButtons: Map<LineEnd, HTMLButtonElement> | null = null;
     // Başlangıç (O) tutamacı sürüklenirken: dış çerçeve yerinde kalır, O birim birim kayar (kullanıcı kararı 2026-12-25).
     private originDrag: {
         axes: CoordinateAxes;
@@ -1331,6 +1343,13 @@ export class SelectionTool extends Tool {
             strokeMaxY = Math.max(strokeMaxY, point.getY());
         }
 
+        for (const point of arrowHeadPoints(stroke)) {
+            strokeMinX = Math.min(strokeMinX, point.x);
+            strokeMaxX = Math.max(strokeMaxX, point.x);
+            strokeMinY = Math.min(strokeMinY, point.y);
+            strokeMaxY = Math.max(strokeMaxY, point.y);
+        }
+
         return strokeMaxX >= minX && strokeMinX <= maxX &&
             strokeMaxY >= minY && strokeMinY <= maxY;
 
@@ -1557,6 +1576,7 @@ export class SelectionTool extends Tool {
 
             this.updatePhotoNavButtons(null);
             this.updateAxesButtons(null);
+            this.updateArrowButtons(null);
 
             return;
         }
@@ -1587,6 +1607,106 @@ export class SelectionTool extends Tool {
         this.deleteButton.hidden = false;
         this.updatePhotoNavButtons(bounds);
         this.updateAxesButtons(bounds);
+        this.updateArrowButtons(bounds);
+
+    }
+
+    private singleSelectedLine(): Stroke | null {
+
+        const stroke = this.selectedStrokes.size === 1 && this.selectionCount() === 1
+            ? [...this.selectedStrokes][0]
+            : null;
+
+        return stroke !== null && stroke.isArrowLine() ? stroke : null;
+
+    }
+
+    /**
+     * Tek şekil çizgisi seçiliyken seçim kutusunun üstünde iki düğme: o uca ok ucu ekler ya da kaldırır (geri alınır).
+     * Simge çizginin o ucunun yönünü gösterir; soldaki uç soldaki düğmededir.
+     */
+    private updateArrowButtons(bounds: SelectionBounds | null): void {
+
+        const line = bounds === null ? null : this.singleSelectedLine();
+
+        if (line === null || bounds === null) {
+            for (const button of this.arrowButtons?.values() ?? []) {
+                button.hidden = true;
+            }
+
+            return;
+        }
+
+        if (this.arrowButtons === null) {
+            this.arrowButtons = new Map((["start", "end"] as const).map((end) => [end, this.createArrowButton(end)]));
+        }
+
+        const viewport = this.drawingContext.getViewport();
+        const [first, second] = line.getPoints();
+        const angle = Math.atan2(second.getY() - first.getY(), second.getX() - first.getX()) * 180 / Math.PI;
+        const pressed: Record<LineEnd, boolean> = { start: line.hasArrowStart(), end: line.hasArrowEnd() };
+        const titles: Record<LineEnd, string> = {
+            start: pressed.start ? "Baştaki Oku Kaldır" : "Başa Ok Ekle",
+            end: pressed.end ? "Sondaki Oku Kaldır" : "Sona Ok Ekle"
+        };
+        const order: LineEnd[] = first.getX() <= second.getX() ? ["start", "end"] : ["end", "start"];
+        const left = viewport.worldToScreenX(bounds.minX);
+        const top = viewport.worldToScreenY(bounds.minY) + getTitlebarOffset();
+        const rowY = top - 30 < getTitlebarOffset() + 26 ? top + 30 : top - 30;
+
+        order.forEach((end, index) => {
+            const button = this.arrowButtons?.get(end);
+
+            if (button === undefined) {
+                return;
+            }
+
+            const icon = button.firstElementChild as SVGElement | null;
+            icon?.style.setProperty("transform", `rotate(${end === "end" ? angle : angle + 180}deg)`);
+            button.style.left = `${left + 22 + index * 52}px`;
+            button.style.top = `${rowY}px`;
+            button.classList.toggle("axes-option--on", pressed[end]);
+            button.setAttribute("aria-pressed", String(pressed[end]));
+            button.title = titles[end];
+            button.hidden = false;
+        });
+
+    }
+
+    private createArrowButton(end: LineEnd): HTMLButtonElement {
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "selection-delete-button axes-option";
+        button.setAttribute("aria-label", end === "start" ? "Başta ok" : "Sonda ok");
+        button.innerHTML = ARROW_OPTION_ICON;
+        button.addEventListener("click", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            this.toggleLineArrow(end);
+        });
+        document.body.appendChild(button);
+
+        return button;
+
+    }
+
+    private toggleLineArrow(end: LineEnd): void {
+
+        const line = this.singleSelectedLine();
+
+        if (line === null) {
+            return;
+        }
+
+        this.history.begin();
+        line.setArrows(
+            end === "start" ? !line.hasArrowStart() : line.hasArrowStart(),
+            end === "end" ? !line.hasArrowEnd() : line.hasArrowEnd()
+        );
+        this.history.commit();
+        this.updateRendererSelection();
+        this.renderer.render();
 
     }
 
@@ -1806,6 +1926,12 @@ export class SelectionTool extends Tool {
 
         this.axesButtons = null;
 
+        for (const button of this.arrowButtons?.values() ?? []) {
+            button.remove();
+        }
+
+        this.arrowButtons = null;
+
     }
 
     private isStrokeHit(stroke: Stroke, x: number, y: number, padding: number): boolean {
@@ -1820,6 +1946,10 @@ export class SelectionTool extends Tool {
             return this.getDistance(points[0].getX(), points[0].getY(), x, y) <= (
                 this.getLineWidth(stroke, points[0]) / 2 + padding
             );
+        }
+
+        if (distanceToArrowHeads(stroke, x, y) <= padding) {
+            return true;
         }
 
         for (let index = 1; index < points.length; index++) {

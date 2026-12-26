@@ -373,6 +373,38 @@ body.board-mode.has-custom-titlebar .link-notice {
     top: 92px;
 }
 
+/* Bir kezlik ipucu (Sihirli Kalem'in ilk çizgisinde ok ucu ipucu, 2026-12-26): üstte ortada, birkaç saniye. */
+.hint-notice {
+    position: fixed;
+    top: 46px;
+    left: 50%;
+    z-index: 6;
+    max-width: min(80vw, 520px);
+    padding: 8px 14px;
+    border-radius: 6px;
+    background: rgb(31 41 55 / 90%);
+    color: white;
+    font: 500 14px system-ui, sans-serif;
+    text-align: center;
+    pointer-events: none;
+    transform: translateX(-50%);
+    animation: link-notice 6s ease forwards;
+}
+
+body.has-custom-titlebar .hint-notice {
+    top: 82px;
+}
+
+body.board-mode .hint-notice {
+    top: 56px;
+    padding: 12px 18px;
+    font-size: 18px;
+}
+
+body.board-mode.has-custom-titlebar .hint-notice {
+    top: 92px;
+}
+
 .drawings-panel__toggle {
     position: fixed;
     top: 50%;
