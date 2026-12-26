@@ -105,7 +105,8 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     - **Kullanıcı (2026-12-26): "eğer kareli zemin açıksa."** Yalnız düzlemin kendi ızgarası (Izgara seçeneği) açıkken
       oturur; ızgara kapalıysa bugünkü gibi (köşeler serbest). Eksenler gizli (yalnız ızgara) iken de çalışır. Bir geri
       alma elle çizileni getirir (bugünkü gibi). Sayfanın Kareli kılavuzu: evet (yukarıdaki kararlar); düzlemin içinde
-      düzlemin ızgarası önce gelir (ızgarası kapalı düzlemin içinde Kareli kılavuz açıksa 50 px karelere).
+      düzlemin ızgarası önce gelir (ızgarası kapalı düzlemin içinde Kareli kılavuz açıksa 50 px karelere; kullanıcı
+      onayladı, 2026-12-26: "tamam öyle olsun").
     - Sınır: çizgi düzleme bağlanmaz; düzlem sonra taşınırsa çizgi yerinde kalır (ileride gruplama).
     - Ek öneri: düzlem üzerinde Sihirli Kalem'le tek dokunuşla konan nokta da ızgara noktasına otursun (A(2, 3) gibi
       noktalar için).
