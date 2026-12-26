@@ -99,13 +99,17 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     - **Bulunan hata (2026-12-26, telefonda):** dokunmatikte kalemle tek dokunuş görünmüyordu (basma ve kaldırma aynı yerde
       iki nokta, Chrome sıfır boylu çizgiyi çizmiyor). Düzeltildi: bütün noktaları aynı yerde olan çizgi dolu nokta
       çizilir (normal, sihirli ve fosforlu kalem).
-  - **Kareli zeminde çizgi oklu gelsin (2026-12-26, kullanıcı sorusu; kodlanmadı):** "eğer kareli zemin açık ise sihirli
+  - **Kareli zeminde çizgi oklu gelsin (2026-12-26, kullanıcı sorusu; yerelde uygulandı, gönderilmedi):** "eğer kareli zemin açık ise sihirli
     kalem ile çizgi çizildiğinde çizginin çiziminin bittiği taraftaki ok çizilmiş olarak eklenebilir mi?" İnceleme:
     olur; tanınan çizginin uçları çizim sırasını korur (ızgaraya oturunca da), "sonda ok" bitiş ucudur. Izgara bilgisi
     zaten var (`MagicPenTool.gridAt`). Dikkat: ızgarada çizilen her çizgi oklu olur (kenar, doğru parçası, grafik
     parçası); oku kaldırmak uca çift dokunuş ya da düğme ister. Öneri: ok ayrı bir geri alma adımı olsun (ilk geri al
     yalnız oku kaldırır, ikincisi elle çizileni getirir); ipucu metni "ok ucunu kaldırmak için ucuna çift dokunun" gibi
     güncellensin. Karar bekleyen: hangi ızgara (sayfanın Kareli kılavuzu, düzlemin ızgarası ya da ikisi), geri alma adımı.
+    - **Karar (kullanıcı, 2026-12-26):** "tamam kodla" — öneriler kabul: iki ızgarada da (oturtma yapılan her yerde), ok ayrı
+      geri alma adımı, ipucu: "İpucu: Ok ucu eklemek ya da kaldırmak için çizginin ucuna çift dokunun."
+    - **Uygulandı (yerelde, 2026-12-26):** `MagicPenTool.strokeFinished`. Denendi: `npm test`; telefonda Chrome'da Kareli
+      kılavuzla üç çizgi (soldan sağa, sağdan sola, yatay) bittiği uçta oklu geldi; bir geri al yalnız oku kaldırdı.
   - **Çember merkezi ve diklik sembolü şekille birlikte (2026-12-26, kullanıcı isteği; yerelde uygulandı, gönderilmedi):** "çemberi taşırken
     merkezi ile beraber seçmem gerekiyor merkezinde taşınması için. çemberi seçince merkezi de otomatik seçilsin ve
     çemberle birlikte hareket etsin merkez. aynı şekilde dik üçgenin köşesindeki diklik sembolü de üçgenle beraber

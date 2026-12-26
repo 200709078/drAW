@@ -32,7 +32,7 @@ const MIN_TAP_GAP_MS = 60;
 const LINE_END_RADIUS = 24;
 const BOARD_LINE_END_RADIUS = 36;
 const ARROW_HINT_KEY = "draw:magic-arrow-hint";
-const ARROW_HINT = "İpucu: Çizginin ucuna çift dokunun, o uca ok ucu gelir.";
+const ARROW_HINT = "İpucu: Ok ucu eklemek ya da kaldırmak için çizginin ucuna çift dokunun.";
 
 type PendingTap = {
     stroke: Stroke;
@@ -332,7 +332,8 @@ export class MagicPenTool extends PenTool {
         const xs = points.map((point) => point.x);
         const ys = points.map((point) => point.y);
         const middle = { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
-        const shape = recognizeShape(points, { minSize: MIN_SHAPE_SCREEN_SIZE / scale, grid: this.gridAt(middle) });
+        const grid = this.gridAt(middle);
+        const shape = recognizeShape(points, { minSize: MIN_SHAPE_SCREEN_SIZE / scale, grid });
 
         if (shape === null) {
             return;
@@ -373,6 +374,14 @@ export class MagicPenTool extends PenTool {
         this.history.begin();
         this.document.getCurrentPage().replaceStroke(stroke, replacements);
         this.history.commit();
+
+        // Kareli zeminde (sayfanın Kareli kılavuzu ya da düzlemin ızgarası) çizgi, çizimin bittiği uçta oklu gelir
+        // (vektör; kullanıcı kararı 2026-12-26). Ok ayrı geri alma adımı: ilk geri al yalnız oku kaldırır.
+        if (shape.kind === "line" && grid !== undefined) {
+            this.history.begin();
+            result.setArrows(false, true);
+            this.history.commit();
+        }
 
     }
 

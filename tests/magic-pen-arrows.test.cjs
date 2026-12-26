@@ -380,12 +380,33 @@ test("Sihirli Kalem snaps to the page grid only with the Kareli guide, and to a 
     const f = fixture(t);
     f.draw(handLine({ x: 103, y: 98 }, { x: 288, y: 210 }));
     assert.notEqual(f.strokes()[0].getPoints()[0].getX(), 100, "no guide, no plane: drawn as before");
+    assert.equal(f.strokes()[0].hasArrowEnd(), false, "no grid: no arrow");
 
     const g = fixture(t);
     g.renderer.setGuideLines("grid");
     g.draw(handLine({ x: 103, y: 98 }, { x: 288, y: 210 }));
     const ends = g.strokes()[0].getPoints().map((point) => ({ x: point.getX(), y: point.getY() }));
     assert.deepEqual(ends, [{ x: 100, y: 100 }, { x: 300, y: 200 }]);
+    // Kareli zeminde çizgi, bittiği uçta oklu gelir; ok ayrı geri alma adımı.
+    assert.equal(g.strokes()[0].hasArrowEnd(), true);
+    assert.equal(g.strokes()[0].hasArrowStart(), false);
+    g.history.undo();
+    assert.equal(g.strokes()[0].hasArrowEnd(), false, "the first undo removes only the arrow");
+    assert.equal(g.strokes()[0].isShape(), true);
+    g.history.undo();
+    assert.equal(g.strokes()[0].isShape(), false, "the second undo brings back the hand drawing");
+    g.history.redo();
+    g.history.redo();
+    assert.equal(g.strokes()[0].hasArrowEnd(), true);
+    g.draw(handLine({ x: 448, y: 302 }, { x: 252, y: 398 }));
+    const back = g.strokes().at(-1);
+    assert.deepEqual([back.getPoints()[1].getX(), back.getPoints()[1].getY()], [250, 400], "the arrow sits where the stroke ended");
+    assert.equal(back.hasArrowEnd(), true);
+    // Üç adım: ok, şekil, elle çizilen.
+    g.history.undo();
+    g.history.undo();
+    g.history.undo();
+    assert.equal(g.strokes().length, 1);
     // Tek dokunuşla konan nokta da oturur, tek adımda.
     g.tap(462, 437);
     const dot = g.strokes().at(-1);
@@ -401,6 +422,7 @@ test("Sihirli Kalem snaps to the page grid only with the Kareli guide, and to a 
     p.draw(handLine({ x: 505, y: 497 }, { x: 696, y: 383 }));
     const planeEnds = p.strokes()[0].getPoints().map((point) => ({ x: point.getX(), y: point.getY() }));
     assert.deepEqual(planeEnds, [{ x: 500, y: 500 }, { x: 700, y: 380 }]);
+    assert.equal(p.strokes()[0].hasArrowEnd(), true, "a plane's grid also gives an arrow at the end");
     p.tap(538, 463);
     assert.deepEqual([p.strokes().at(-1).getPoints()[0].getX(), p.strokes().at(-1).getPoints()[0].getY()], [540, 460]);
 
@@ -408,6 +430,7 @@ test("Sihirli Kalem snaps to the page grid only with the Kareli guide, and to a 
     q.document.getCurrentPage().addAxes(new CoordinateAxes(500, 500, 40, { left: 5, right: 5, up: 5, down: 5 }, false, false));
     q.draw(handLine({ x: 505, y: 497 }, { x: 696, y: 383 }));
     assert.notEqual(q.strokes()[0].getPoints()[0].getX(), 500, "plane grid off, no Kareli guide: no snapping");
+    assert.equal(q.strokes()[0].hasArrowEnd(), false);
     q.renderer.setGuideLines("grid");
     q.draw(handLine({ x: 505, y: 497 }, { x: 696, y: 383 }));
     const pageEnds = q.strokes().at(-1).getPoints().map((point) => ({ x: point.getX(), y: point.getY() }));
