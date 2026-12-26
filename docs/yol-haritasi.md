@@ -95,7 +95,10 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     - Ne zaman: şeklin tamamı (çerçeve kutusu) bir düzlemin içindeyse; düzlem dışında bugünkü gibi. Önerim her köşeyi en
       yakın ızgara noktasına oturtmak (öngörülebilir; en uzak ızgara noktası ~0,7 birim); seçenek: yalnız yakınsa (≤ ~0,3
       birim).
-    - Eksenler gizli (yalnız ızgara) iken de çalışır. Bir geri alma elle çizileni getirir (bugünkü gibi).
+    - **Kullanıcı (2026-12-26): "eğer kareli zemin açıksa."** Yalnız düzlemin kendi ızgarası (Izgara seçeneği) açıkken
+      oturur; ızgara kapalıysa bugünkü gibi (köşeler serbest). Eksenler gizli (yalnız ızgara) iken de çalışır. Bir geri
+      alma elle çizileni getirir (bugünkü gibi). Açık soru: sayfanın Kareli kılavuzu açıkken düzlem dışında da 50 px
+      karelere oturtulsun mu.
     - Sınır: çizgi düzleme bağlanmaz; düzlem sonra taşınırsa çizgi yerinde kalır (ileride gruplama).
     - Ek öneri: düzlem üzerinde Sihirli Kalem'le tek dokunuşla konan nokta da ızgara noktasına otursun (A(2, 3) gibi
       noktalar için).
