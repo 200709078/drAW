@@ -82,6 +82,23 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
       tahtada tek dokunuşun iki kez bildirilmesi. Önlemler: iki dokunuş birbirine çok yakın (~8 px), arada en az ~60 ms,
       parmak/kalem kımıldamamış; geri al. Daha güvenli seçenek: Seç ve Taşı ile tek çizgi seçilince eksenlerdeki gibi
       seçenek düğmeleri ("Başta ok", "Sonda ok"); hiçbir hareketle karışmaz ve görünür. İkisi birlikte de olabilir.
+    - **Karar (kullanıcı, 2026-12-26):** "ok uçları için hem düğmeler olsun hem de çift dokunuş. not al kodlamaya geçme."
+      Düğmeler (Seç ve Taşı ile tek şekil çizgisi seçilince "Başta ok" / "Sonda ok") + çift dokunuş (yukarıdaki önlemlerle).
+  - **Koordinat düzlemi üzerinde birim kare köşelerine oturtma (2026-12-26, kullanıcı isteği; kodlanmadı):** "koordinat
+    düzlemi üzerine çizilen çizgiyi koordinat düzleminin kareli zeminine oturtabilir miyiz? yani tam birim karelerin
+    köşelerine?" Öneri:
+    - Sihirli Kalem şekli bir koordinat düzleminin çerçevesi içinde tanırsa köşeler o düzlemin ızgara noktalarına
+      (başlangıç + tam birim; düzlemin kendi birimi, telefonda 40 ya da 30 da olabilir) oturur: çizginin iki ucu, üçgenin ve
+      dikdörtgenin köşeleri. Çember: merkez ızgara noktasına, yarıçap yakınsa tam birime. Çizgilerdeki 45° yaslama bu
+      durumda yapılmaz (ızgara noktası zaten kesin; eğim 1/2, 2/3 gibi olur). Dik açı ve diklik sembolü oturtmadan sonra
+      yalnız tam 90° ise.
+    - Ne zaman: şeklin tamamı (çerçeve kutusu) bir düzlemin içindeyse; düzlem dışında bugünkü gibi. Önerim her köşeyi en
+      yakın ızgara noktasına oturtmak (öngörülebilir; en uzak ızgara noktası ~0,7 birim); seçenek: yalnız yakınsa (≤ ~0,3
+      birim).
+    - Eksenler gizli (yalnız ızgara) iken de çalışır. Bir geri alma elle çizileni getirir (bugünkü gibi).
+    - Sınır: çizgi düzleme bağlanmaz; düzlem sonra taşınırsa çizgi yerinde kalır (ileride gruplama).
+    - Ek öneri: düzlem üzerinde Sihirli Kalem'le tek dokunuşla konan nokta da ızgara noktasına otursun (A(2, 3) gibi
+      noktalar için).
   - **Şekil araçlarını kaldırma (2026-12-25, kullanıcı isteği; kodlanmadı):** "şimdi sihirli kalemimiz olduğu için
     çizgi, dikdörtgen, çember, üçgen araçlarını kaldıralım. Onların yerinde sadece koordinat eksenleri (Aslında
     Koordinat Düzlemi olmalı ismi) aracı kalsın tek başına. Eğer bu şekil araçlarını kaldırırsak ileride geri
