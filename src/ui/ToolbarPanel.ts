@@ -21,7 +21,7 @@ import { ABOUT_ICON, openAboutDialog } from "./AboutDialog";
 const BALL_GAME_BUTTON_ICON = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none"`,
     ` stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`,
-    `<circle cx="5.5" cy="5" r="3.6" fill="#ef4444"/><path d="M2 11.5 13 16.5" stroke="#2563eb"/>`,
+    `<circle cx="5.5" cy="4.5" r="3.6" fill="#ef4444"/><path d="M2 11 15.5 13" stroke="#2563eb"/>`,
     `<path d="M15.5 13v7.5h6.5V13" stroke="#16a34a"/></svg>`
 ].join("");
 import { DrawingsPanel } from "./DrawingsPanel";
