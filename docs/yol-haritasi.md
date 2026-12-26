@@ -42,6 +42,22 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     şekil 40 tohumla), 100 tohumluk ölçümde hepsi doğru; yerel Electron'da gerçek fare olaylarıyla sekiz çizim (çember,
     elips, üçgen, dik üçgen, dikdörtgen, kare, çizgi, S eğrisi) ve geri al. Kullanıcı denedi: "sihirli kalem de tamam"
     (2026-12-25). Bekleyen: tahtada parmakla deneme (titrek çizgide eşikler).
+  - **Sihirli Kalem'le ok (2026-12-26, kullanıcı isteği; kodlanmadı):** "drAW da sihirli kaleme oku nasıl ekleyebiliriz?
+    kodlama yapma." / "en önemlisi de okun uçlarını nasıl yapabiliriz?" Öneri:
+    - **Nasıl çizilir:** (a) önce düz çizgi (Sihirli Kalem düzeltir), sonra ucuna küçük bir "V": V'nin köşesi çizginin bir
+      ucuna yakınsa (ekranda ~24 px) ve çizgiye doğru açılıyorsa elle çizilen V kalkar, o uca düzgün ok ucu gelir; iki
+      uca V → çift yönlü ok. (b) Tek çizimde: çizginin sonunda kalemi kaldırmadan geri kısa bir kanca (tek kanat) → tam
+      ok ucu. V yalnız Sihirli Kalem çizgilerine bağlanır; yakında çizgi yoksa V olduğu gibi kalır. Bir geri alma elle
+      çizileni geri getirir.
+    - **Uç görünüşü, seçenek 1 (önerilen) — açık uç:** iki kanat, çizgiyle aynı kalınlıkta; gövdeyle tek çizgi (başlangıç →
+      uç → kanat 1 → uç → kanat 2), tek nesne olarak seçilir/silinir. Kayıt biçimi değişmez, eski sürümler de görür.
+      Ölçü eksen oklarındaki gibi: uç boyu ~3,5 × kalınlık (ekranda en az ~14 px, en çok çizginin üçte biri), kanat
+      açısı ~±28°.
+    - **Seçenek 2 — dolu üçgen uç** (koordinat eksenlerindeki gibi): ders kitabı görünüşü, eksenlerle aynı; ama şekil
+      çizgisi yalnız çizgi çizer, dolu uç için çizgiye yeni bir alan (ör. hangi uçta ok var) ve çizicide dolgu gerekir:
+      kayıt biçimi değişir (onay gerekir), 0.0.13 ve öncesi okun ucunu göstermez.
+    - Sonraya: eğri ok (yay + uç), kesikli ok.
+    - Karar bekleyen: uç görünüşü (açık / dolu), çizim yolları (a ve b), çift yönlü ok.
   - **Şekil araçlarını kaldırma (2026-12-25, kullanıcı isteği; kodlanmadı):** "şimdi sihirli kalemimiz olduğu için
     çizgi, dikdörtgen, çember, üçgen araçlarını kaldıralım. Onların yerinde sadece koordinat eksenleri (Aslında
     Koordinat Düzlemi olmalı ismi) aracı kalsın tek başına. Eğer bu şekil araçlarını kaldırırsak ileride geri
