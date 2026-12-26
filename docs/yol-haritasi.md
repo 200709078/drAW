@@ -84,6 +84,10 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
       seçenek düğmeleri ("Başta ok", "Sonda ok"); hiçbir hareketle karışmaz ve görünür. İkisi birlikte de olabilir.
     - **Karar (kullanıcı, 2026-12-26):** "ok uçları için hem düğmeler olsun hem de çift dokunuş. not al kodlamaya geçme."
       Düğmeler (Seç ve Taşı ile tek şekil çizgisi seçilince "Başta ok" / "Sonda ok") + çift dokunuş (yukarıdaki önlemlerle).
+    - **İpucu (kullanıcı, 2026-12-26: "ok çiziminde ilk Sihirli Kalem çizgisinde bir kez kısa bir ipucu da gösterelim."):**
+      Sihirli Kalem ilk kez bir çizgi tanıyınca bir kez, birkaç saniyelik kısa not (fotoğraf bağı notu gibi, `.link-notice`
+      benzeri; öneri metin: "İpucu: Çizginin ucuna çift dokunun, o uca ok ucu gelir."). Gösterildiği cihaza kaydedilir
+      (ör. `draw:magic-arrow-hint`), bir daha çıkmaz.
   - **Koordinat düzlemi üzerinde birim kare köşelerine oturtma (2026-12-26, kullanıcı isteği; kodlanmadı):** "koordinat
     düzlemi üzerine çizilen çizgiyi koordinat düzleminin kareli zeminine oturtabilir miyiz? yani tam birim karelerin
     köşelerine?" Öneri:
@@ -95,10 +99,13 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     - Ne zaman: şeklin tamamı (çerçeve kutusu) bir düzlemin içindeyse; düzlem dışında bugünkü gibi. Önerim her köşeyi en
       yakın ızgara noktasına oturtmak (öngörülebilir; en uzak ızgara noktası ~0,7 birim); seçenek: yalnız yakınsa (≤ ~0,3
       birim).
+    - **Kararlar (kullanıcı, 2026-12-26):** "1) köşeler her zaman otursun. 2) evet tek dokunuşla konan noktalar da
+      otursun. 3) kareli klavuza da otursun evet." Yani her köşe en yakın ızgara noktasına; Sihirli Kalem'le tek dokunuşla
+      konan nokta da; sayfanın Kareli kılavuzu açıkken düzlem dışında da 50 px karelerin köşelerine (aynı kurallar).
     - **Kullanıcı (2026-12-26): "eğer kareli zemin açıksa."** Yalnız düzlemin kendi ızgarası (Izgara seçeneği) açıkken
       oturur; ızgara kapalıysa bugünkü gibi (köşeler serbest). Eksenler gizli (yalnız ızgara) iken de çalışır. Bir geri
-      alma elle çizileni getirir (bugünkü gibi). Açık soru: sayfanın Kareli kılavuzu açıkken düzlem dışında da 50 px
-      karelere oturtulsun mu.
+      alma elle çizileni getirir (bugünkü gibi). Sayfanın Kareli kılavuzu: evet (yukarıdaki kararlar); düzlemin içinde
+      düzlemin ızgarası önce gelir (ızgarası kapalı düzlemin içinde Kareli kılavuz açıksa 50 px karelere).
     - Sınır: çizgi düzleme bağlanmaz; düzlem sonra taşınırsa çizgi yerinde kalır (ileride gruplama).
     - Ek öneri: düzlem üzerinde Sihirli Kalem'le tek dokunuşla konan nokta da ızgara noktasına otursun (A(2, 3) gibi
       noktalar için).
