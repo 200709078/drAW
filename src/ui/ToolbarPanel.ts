@@ -17,12 +17,12 @@ import type { DrawingRepository } from "../storage/DrawingRepository";
 import type { LinkedPhotoManager } from "../photos/LinkedPhotoManager";
 import { ABOUT_ICON, openAboutDialog } from "./AboutDialog";
 
-// Çizgiyle Top düğmesinin simgesi (rampa ve top); oyunun kodu ayrı parçada kalsın diye burada.
+// Çizgiyle Top düğmesinin simgesi: oyundaki renklerle kırmızı top, mavi çizgi, yeşil sepet; oyunun kodu ayrı parçada kalsın diye burada.
 const BALL_GAME_BUTTON_ICON = [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"`,
-    ` stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`,
-    `<circle cx="7" cy="6" r="3"/><path d="M3 13 21 19"/><path d="M17 21v-3"/><path d="M21 21v-5"/>`,
-    `</svg>`
+    `<svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none"`,
+    ` stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`,
+    `<circle cx="5.5" cy="5" r="3.6" fill="#ef4444"/><path d="M2 11.5 13 16.5" stroke="#2563eb"/>`,
+    `<path d="M15.5 13v7.5h6.5V13" stroke="#16a34a"/></svg>`
 ].join("");
 import { DrawingsPanel } from "./DrawingsPanel";
 import { showStorageError } from "./StorageErrorDialog";

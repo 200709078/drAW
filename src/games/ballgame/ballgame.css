@@ -166,10 +166,32 @@
     color: #1d4ed8;
 }
 
+.ballgame__levels-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: -6px -10px 10px 0;
+}
+
 .ballgame__levels-title {
-    margin: 0 0 10px;
+    margin: 0;
     font-size: 18px;
     font-weight: 600;
+}
+
+.ballgame .modal__close.ballgame__levels-close {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    font-size: 26px;
+}
+
+.ballgame .modal__close.ballgame__levels-close:hover {
+    background: #e11d48;
+    color: white;
 }
 
 .ballgame__grid {
@@ -246,7 +268,8 @@ body.board-mode .ballgame__bar {
 }
 
 body.board-mode .ballgame__button,
-body.board-mode .ballgame .modal__close.ballgame__close {
+body.board-mode .ballgame .modal__close.ballgame__close,
+body.board-mode .ballgame .modal__close.ballgame__levels-close {
     width: 60px;
     height: 60px;
 }

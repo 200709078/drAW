@@ -51,7 +51,18 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
       (`draw:ballgame`).
     - **Denendi:** her bölüm çizgisiz kaybediliyor ve örnek çözümle mürekkep içinde ★3 kazanılıyor
       (`tests/ball-game.test.cjs`); Chromium'da masaüstü (fare), telefon boyutu (dokunma) ve tahta kipi (`?tahta=1`).
-      Telefonda ve gerçek tahtada henüz denenmedi.
+      Telefonda deneme APK'sıyla gerçek dokunuşla (2026-12-26): 12 bölüm ★3; Bölümler paneli ✕, geri tuşu ve dışarı
+      dokunma ile kapanıyor; mürekkep sınırı, yasak alan, Tekrar, kart açıkken geri al / ▶; arka planda top duruyor;
+      çizim bozulmuyor. Gerçek tahtada henüz denenmedi.
+    - **Telefon denemesinden sonra (2026-12-26, kullanıcı):** "bölümler ekranını açtım telde. kapatamayınca geri tuşuna
+      basmak zorunda kaldım" → panelde ✕; "eğer bölümler paneli açıksa telefonda geri işlemi de bölümler panelini
+      kapatsın" → geri tuşu önce paneli kapatır; "tekrar butonu çıkınca arkadaki butonlara basılabilmesi normal mi?" →
+      Bölümler ve Kapat kart açıkken de çalışır, geri al / temizle / ▶ önce kartı kapatıp topu başa alır; simge: "top
+      kırmızı mavi çizgi ve yeşil sepet olsun ki oyunla tutarlı olsun". Ayrıca: 7. ve 8. bölüm gerçek parmakla fazla
+      hassastı (8. bölüm 1 birim farkla kaybediliyordu) — 8. bölümün sepeti sol kenara alındı, örnek çözümler ±10 birim
+      sapmaya dayanıklı seçildi; düşen top artık çerçevenin dışına çizilmiyor.
+    - **Yasak bölge (kırmızı taralı alan):** içine çizgi çizilemez (çizgi kenarında durur, içinden başlanamaz); top
+      içinden serbestçe geçer. Kolay yolu kapatıp başka bir yol buldurmak için.
     - Karar bekleyen: `main`'e alınsın mı, tahtada görünsün mü (ders sırasında kapatılabilsin mi), drAW2D/drAW3D'ye
       de gelsin mi, diğer oyun önerileri.
 - **Elle çizilen şekli düzeltme (2026-12-24, kullanıcı isteği). Sihirli Kalem olarak kodlandı (2026-12-25), yalnız yerelde.** Kullanıcı: "drAW a otomatik şekil

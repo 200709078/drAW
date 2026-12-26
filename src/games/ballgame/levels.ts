@@ -63,7 +63,7 @@ export const LEVELS: readonly Level[] = [
     {
         name: "U Dönüşü",
         ball: { x: 880, y: 90 },
-        cup: cup(170, 690, 170, 80),
+        cup: cup(100, 690, 170, 80),
         ink: 1050,
         walls: [[{ x: 500, y: 150 }, { x: 500, y: 600 }]],
         zones: [{ x: 0, y: 700, width: 1000, height: 300 }],

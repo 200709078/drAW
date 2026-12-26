@@ -226,7 +226,7 @@ export function openBallGame(): void {
         lines = [];
         drawing = null;
         world = null;
-        levelsPanel.hidden = true;
+        hideLevels();
         hideMessage();
         updateBar();
         render();
@@ -281,13 +281,18 @@ export function openBallGame(): void {
     };
 
     const play = (): void => {
-        if (world !== null) {
+        if (world !== null && world.state === "running") {
             stopRun();
 
             return;
         }
 
-        levelsPanel.hidden = true;
+        // Biten denemenin kartı açıkken ▶: kart kapanır, top baştan yeniden bırakılır.
+        if (world !== null) {
+            stopRun();
+        }
+
+        hideLevels();
         hideMessage();
         world = new BallWorld(level, lines);
         lastTime = performance.now();
@@ -296,15 +301,30 @@ export function openBallGame(): void {
         frame = requestAnimationFrame(tick);
     };
 
+    // Kapalı panel boşaltılır: içindeki kapatma düğmesi geri tuşunu yakalamasın.
+    function hideLevels(): void {
+        levelsPanel.hidden = true;
+        levelsPanel.replaceChildren();
+    }
+
     function showLevels(): void {
         cancelAnimationFrame(frame);
         frame = 0;
         world = null;
         hideMessage();
         levelsPanel.innerHTML = "";
+        const header = document.createElement("div");
+        header.className = "ballgame__levels-header";
         const heading = document.createElement("p");
         heading.className = "ballgame__levels-title";
         heading.textContent = "Bölümler";
+        // Kapatma düğmesi: Android geri tuşu en sondaki .modal__close'a basar, böylece önce panel kapanır.
+        const shut = button("Bölümleri Kapat", "×", "modal__close ballgame__levels-close");
+        shut.addEventListener("click", () => {
+            hideLevels();
+            render();
+        });
+        header.append(heading, shut);
         const grid = document.createElement("div");
         grid.className = "ballgame__grid";
 
@@ -321,7 +341,7 @@ export function openBallGame(): void {
             grid.append(element);
         });
 
-        levelsPanel.append(heading, grid);
+        levelsPanel.append(header, grid);
         levelsPanel.hidden = false;
         updateBar();
         render();
@@ -447,8 +467,12 @@ export function openBallGame(): void {
             context.stroke();
         }
 
-        // Top.
+        // Top (alanın dışına düşünce çerçevenin dışına çizilmez).
         const ball = world?.position ?? level.ball;
+        context.save();
+        context.beginPath();
+        context.rect(0, 0, AREA, AREA);
+        context.clip();
         context.beginPath();
         context.arc(ball.x, ball.y, BALL_RADIUS, 0, Math.PI * 2);
         context.fillStyle = "#ef4444";
@@ -457,6 +481,7 @@ export function openBallGame(): void {
         context.arc(ball.x - BALL_RADIUS * 0.35, ball.y - BALL_RADIUS * 0.35, BALL_RADIUS * 0.3, 0, Math.PI * 2);
         context.fillStyle = "rgb(255 255 255 / 70%)";
         context.fill();
+        context.restore();
 
         // Çerçeve.
         context.strokeStyle = "#94a3b8";
@@ -555,21 +580,33 @@ export function openBallGame(): void {
         if (levelsPanel.hidden) {
             showLevels();
         } else {
-            levelsPanel.hidden = true;
+            hideLevels();
             render();
         }
     });
-    undoButton.addEventListener("click", () => {
-        lines.pop();
+    // Biten denemenin kartı açıkken çizgiler değişirse önce kart kapanır, top başa döner.
+    const changeLines = (change: () => void): void => {
+        if (world !== null) {
+            stopRun();
+        }
+
+        change();
         updateBar();
         render();
-    });
-    clearButton.addEventListener("click", () => {
+    };
+
+    undoButton.addEventListener("click", () => changeLines(() => lines.pop()));
+    clearButton.addEventListener("click", () => changeLines(() => {
         lines = [];
-        updateBar();
-        render();
-    });
+    }));
     playButton.addEventListener("click", play);
+    stage.addEventListener("pointerdown", (event) => {
+        if (!levelsPanel.hidden && !levelsPanel.contains(event.target as Node)) {
+            event.preventDefault();
+            hideLevels();
+            render();
+        }
+    });
 
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const observer = new ResizeObserver(resize);
@@ -582,7 +619,7 @@ export function openBallGame(): void {
             event.preventDefault();
 
             if (!levelsPanel.hidden) {
-                levelsPanel.hidden = true;
+                hideLevels();
                 render();
             } else {
                 close();
@@ -590,10 +627,8 @@ export function openBallGame(): void {
         } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") {
             event.preventDefault();
 
-            if (world === null) {
-                lines.pop();
-                updateBar();
-                render();
+            if (world === null || world.state !== "running") {
+                changeLines(() => lines.pop());
             }
         } else if (event.key === " " && !(event.target instanceof HTMLButtonElement)) {
             event.preventDefault();
