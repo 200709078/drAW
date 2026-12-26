@@ -37,11 +37,11 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     sadeleşir. Bölümler sabit sanal alanda (öneri 1:1 kare; tahtada yükseklik, telefonda dikey genişlik dolar), her
     ekranda aynı zorluk. İlk sürüm ~12 elle hazırlanmış bölüm, ilerleme cihazda. Tahminen 1,5–2 gün. Sonraya: eğim
     bölümleri (yalnız düz çizgi, açısı yazılır; kareli zeminde ızgaraya oturan çizgi), öğretmenin bölüm hazırlaması.
-  - **Çizgiyle Top kodlandı (2026-12-26), yalnız yerelde, `oyun-cizgiyle-top` dalında; `main`'e alınmadı, gönderilmedi.**
+  - **Çizgiyle Top kodlandı (2026-12-26); kullanıcı telefonda denedi ("denedim sorun yok"), `main`'e alındı, 0.0.14'te yayında (2026-12-26).**
     Kullanıcı: "mürekkep sınırı olsun, 12 bölümle yerelde kodla. ancak gerekirse drAW u şu ana geri döndürebilmemiz için
     tedbirleri de al." ve "değişiklik yerelde kalsın. benden onay almadan yayınlama".
-    - **Geri dönüş:** oyundan önceki hâl yerel `oyun-oncesi` etiketinde (c31a9eb; gönderilmedi). Oyun ayrı dalda, `main`
-      ona dokunulmadan duruyor: vazgeçmek için `git switch main` ve `git branch -D oyun-cizgiyle-top`. Oyun kodu yalnız
+    - **Geri dönüş:** oyundan önceki hâl yerel `oyun-oncesi` etiketinde (c31a9eb; gönderilmedi). Oyun ayrı dalda geliştirildi,
+      sonra `main`'e alındı (dal silindi). Kaldırmak gerekirse: "Çizgiyle Top" düğmesi ve `src/games/` silinir. Oyun kodu yalnız
       `src/games/ballgame/` klasöründe; drAW'a tek bağlantısı `src/ui/ToolbarPanel.ts`'deki "Çizgiyle Top" düğmesi.
     - **Ne var:** araç çubuğunda yakınlaştırmanın solunda "Çizgiyle Top" düğmesi (dar ekranda ☰ menüde, yakınlaştırma
       satırlarından sonra). Tam ekran katman; çizime, geri al geçmişine ve otomatik kayda dokunmaz; Esc ve Android geri tuşu
@@ -96,7 +96,7 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     şekil 40 tohumla), 100 tohumluk ölçümde hepsi doğru; yerel Electron'da gerçek fare olaylarıyla sekiz çizim (çember,
     elips, üçgen, dik üçgen, dikdörtgen, kare, çizgi, S eğrisi) ve geri al. Kullanıcı denedi: "sihirli kalem de tamam"
     (2026-12-25). Bekleyen: tahtada parmakla deneme (titrek çizgide eşikler).
-  - **Sihirli Kalem'le ok (2026-12-26, kullanıcı isteği; yerelde uygulandı, gönderilmedi):** "drAW da sihirli kaleme oku nasıl ekleyebiliriz?
+  - **Sihirli Kalem'le ok (2026-12-26, kullanıcı isteği; 0.0.14'te yayında):** "drAW da sihirli kaleme oku nasıl ekleyebiliriz?
     kodlama yapma." / "en önemlisi de okun uçlarını nasıl yapabiliriz?" Öneri:
     - **Nasıl çizilir:** (a) önce düz çizgi (Sihirli Kalem düzeltir), sonra ucuna küçük bir "V": V'nin köşesi çizginin bir
       ucuna yakınsa (ekranda ~24 px) ve çizgiye doğru açılıyorsa elle çizilen V kalkar, o uca düzgün ok ucu gelir; iki
@@ -153,7 +153,7 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     - **Bulunan hata (2026-12-26, telefonda):** dokunmatikte kalemle tek dokunuş görünmüyordu (basma ve kaldırma aynı yerde
       iki nokta, Chrome sıfır boylu çizgiyi çizmiyor). Düzeltildi: bütün noktaları aynı yerde olan çizgi dolu nokta
       çizilir (normal, sihirli ve fosforlu kalem).
-  - **Kareli zeminde çizgi oklu gelsin (2026-12-26, kullanıcı sorusu; yerelde uygulandı, gönderilmedi):** "eğer kareli zemin açık ise sihirli
+  - **Kareli zeminde çizgi oklu gelsin (2026-12-26, kullanıcı sorusu; 0.0.14'te yayında):** "eğer kareli zemin açık ise sihirli
     kalem ile çizgi çizildiğinde çizginin çiziminin bittiği taraftaki ok çizilmiş olarak eklenebilir mi?" İnceleme:
     olur; tanınan çizginin uçları çizim sırasını korur (ızgaraya oturunca da), "sonda ok" bitiş ucudur. Izgara bilgisi
     zaten var (`MagicPenTool.gridAt`). Dikkat: ızgarada çizilen her çizgi oklu olur (kenar, doğru parçası, grafik
@@ -164,7 +164,7 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
       geri alma adımı, ipucu: "İpucu: Ok ucu eklemek ya da kaldırmak için çizginin ucuna çift dokunun."
     - **Uygulandı (yerelde, 2026-12-26):** `MagicPenTool.strokeFinished`. Denendi: `npm test`; telefonda Chrome'da Kareli
       kılavuzla üç çizgi (soldan sağa, sağdan sola, yatay) bittiği uçta oklu geldi; bir geri al yalnız oku kaldırdı.
-  - **Çember merkezi ve diklik sembolü şekille birlikte (2026-12-26, kullanıcı isteği; yerelde uygulandı, gönderilmedi):** "çemberi taşırken
+  - **Çember merkezi ve diklik sembolü şekille birlikte (2026-12-26, kullanıcı isteği; 0.0.14'te yayında):** "çemberi taşırken
     merkezi ile beraber seçmem gerekiyor merkezinde taşınması için. çemberi seçince merkezi de otomatik seçilsin ve
     çemberle birlikte hareket etsin merkez. aynı şekilde dik üçgenin köşesindeki diklik sembolü de üçgenle beraber
     seçilmeli ve hareket etmeli. Sorun olur mu? kodlamaya geçme kontrol et sadece." İnceleme: bugün merkez noktası,
@@ -189,7 +189,7 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
       test` (yeni `tests/shape-companions.test.cjs`: eş merkezli çemberler, esnetme sonrası, elle konan nokta eşlenmez);
       telefonda Chrome'da gerçek dokunuşla çembere dokununca merkez de seçildi, kenardan sürükleyince birlikte taşındı;
       sembolün noktasına dokununca üçgen, sembol ve nokta seçildi, birlikte taşındı; Çizgi Silgi çemberi merkeziyle sildi.
-  - **Koordinat düzlemi üzerinde birim kare köşelerine oturtma (2026-12-26, kullanıcı isteği; yerelde uygulandı, gönderilmedi):** "koordinat
+  - **Koordinat düzlemi üzerinde birim kare köşelerine oturtma (2026-12-26, kullanıcı isteği; 0.0.14'te yayında):** "koordinat
     düzlemi üzerine çizilen çizgiyi koordinat düzleminin kareli zeminine oturtabilir miyiz? yani tam birim karelerin
     köşelerine?" Öneri:
     - Sihirli Kalem şekli bir koordinat düzleminin çerçevesi içinde tanırsa köşeler o düzlemin ızgara noktalarına

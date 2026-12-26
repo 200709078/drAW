@@ -73,6 +73,12 @@ drAW ücretsizdir. Öneri ve sorunlar için: destek@madematik.com
 
 Play Console'da sürüm oluşturulurken `<tr-TR>` ile `</tr-TR>` arasına yazılır. En yenisi üstte.
 
+### 0.0.14
+
+<!-- not-0.0.14 -->
+Yeni oyun: Çizgiyle Top. Çizgiler çizip topu sepete ulaştırın; 12 bölüm, sınırlı mürekkep, her bölümde 3 yıldız. Oyun çiziminize dokunmaz. Sihirli Kalem'le ok: çizginin ucuna çift dokunun ya da Başta ok / Sonda ok düğmelerini kullanın. Kareli zeminde ve koordinat düzleminde köşeler kare köşelerine oturur, çizgi bittiği uçta oklu gelir. Çemberin merkezi ve dik üçgenin diklik sembolü şekille birlikte seçilip taşınır.
+<!-- /not-0.0.14 -->
+
 ### 0.0.13
 
 <!-- not-0.0.13 -->
