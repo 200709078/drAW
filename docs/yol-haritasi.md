@@ -99,6 +99,24 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
     - **Bulunan hata (2026-12-26, telefonda):** dokunmatikte kalemle tek dokunuş görünmüyordu (basma ve kaldırma aynı yerde
       iki nokta, Chrome sıfır boylu çizgiyi çizmiyor). Düzeltildi: bütün noktaları aynı yerde olan çizgi dolu nokta
       çizilir (normal, sihirli ve fosforlu kalem).
+  - **Çember merkezi ve diklik sembolü şekille birlikte (2026-12-26, kullanıcı isteği; kodlanmadı):** "çemberi taşırken
+    merkezi ile beraber seçmem gerekiyor merkezinde taşınması için. çemberi seçince merkezi de otomatik seçilsin ve
+    çemberle birlikte hareket etsin merkez. aynı şekilde dik üçgenin köşesindeki diklik sembolü de üçgenle beraber
+    seçilmeli ve hareket etmeli. Sorun olur mu? kodlamaya geçme kontrol et sadece." İnceleme: bugün merkez noktası,
+    diklik sembolü ve ortasındaki nokta ayrı şekil çizgileri, aralarında bağ yok; Seç ve Taşı tek tıklamada yalnız
+    dokunulanı seçer. Öneri (kayıt biçimi değişmez):
+    - Eşleri tanıma: Sihirli Kalem eşleri sayfada şeklin hemen arkasına koyar ve taşıma sırayı değiştirmez. Seçilen şekil
+      çizgisinin hemen arkasındaki, şekle geometriyle uyan şekil çizgileri onun eşidir: çemberde tam merkezdeki tek
+      noktalı şekil çizgisi; üçgende iki ucu aynı köşeden çıkan iki kenarın üstünde olan 3 noktalı sembol ve iki ucunun
+      ortasındaki nokta. Taşıma, orantılı büyütme ve kenardan esnetme bu ilişkileri bozmaz; geri al da bozmaz. Dünkü
+      çizimlerde de çalışır, eski sürümleri etkilemez. Eş merkezli çemberlerde her çember yalnız kendi noktasını alır
+      (aynı yerde iki nokta olsa da sıraya bakılır). Elle konan noktalar (şekil çizgisi değil) hiç eşlenmez.
+    - Seçim: şekle dokununca eşleri de seçilir; noktaya ya da sembole dokununca şekil de seçilir; seçim dikdörtgeni
+      birini yakalarsa hepsi. Sil (×) hepsini siler.
+    - Karar bekleyen: (1) silgiler de birlikte silsin mi (öneri: evet; çember silinince merkez noktası ortada kalmasın);
+      (2) noktaya dokununca çember de seçilsin mi (öneri: evet).
+    - Bilinen sınır: büyütünce sembolün boyu da üçgenle büyür/küçülür; eğik dik üçgeni kenardan esnetince açı 90° olmaktan
+      çıkar, sembol yerinde kalır (bugün de böyle).
   - **Koordinat düzlemi üzerinde birim kare köşelerine oturtma (2026-12-26, kullanıcı isteği; yerelde uygulandı, gönderilmedi):** "koordinat
     düzlemi üzerine çizilen çizgiyi koordinat düzleminin kareli zeminine oturtabilir miyiz? yani tam birim karelerin
     köşelerine?" Öneri:
