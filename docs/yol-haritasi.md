@@ -26,6 +26,11 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
   **Yapıldı:** `AxesStyle.board` (`DocumentRenderer.axesStyle()` tahtada verir): ızgara `AXES_GRID_COLOR_BOARD` `#b8c2d0`,
   `AXES_GRID_WIDTH_BOARD` 2; küçük resimler PC görünüşünde kalır. Test: `tests/coordinate-axes.test.cjs`; `?tahta=1` ile
   tarayıcıda ekran görüntüsü alındı (ızgara belirgin, eksenlerden açık). Fiziksel tahtada denenmeyi bekliyor.
+- **Yayın 0.0.15 (2026-12-28, kullanıcı: "pardon drAW yayınlanacak" / "incelemeye de gönderebilirsin"):** yukarıdaki iki
+  değişiklik. GitHub sürümü v0.0.15 (bütün paketler), madematik.com/drAW, Play üretimi 15 (0.0.15, %100, incelemede),
+  Projelerim SQL'i masaüstünde (`madematik_projelerim_indirmeler_2026-12-28_drAW-0.0.15.sql`; 4 kayıt 0.0.14 → 0.0.15).
+  USB'deki yerel derleme `drAW_0.0.14-yerel_amd64.deb` yerine resmî `drAW_0.0.15_amd64.deb` kondu; USB'deki altı paket
+  GitHub'daki `SHA256SUMS.txt` ile karşılaştırıldı, hepsi aynı.
 - **Küçük oyun (2026-12-26, kullanıcı isteği; kodlanmadı, öneri):** "Şimdi bir tane küçük bir oyun ekleyebilir miyiz?
   Mesela şu block kırma oyunları gibi. Oyun da bir araç olarak eklenebilir mi mesela? Bu arada illa block kırma oyununa
   takılma. farklı küçük bir oyun da olabilir. kodlamaya geçme. öneride bulun."
