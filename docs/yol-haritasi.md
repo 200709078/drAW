@@ -11,12 +11,12 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
 
 ## Kullanıcı kararı / isteği bekleyenler
 
-- **Sayılar gizliyken çentikler de yok (2026-12-28, kullanıcı isteği; yerelde yapıldı, gönderilmedi):** "drAW da koordinat
+- **Sayılar gizliyken çentikler de yok (2026-12-28, kullanıcı isteği; 0.0.15'te yayında):** "drAW da koordinat
   eksenlerinde sayıları gizleyince sayılara ait çizgiler de gözükmesin. yerelde kodla ve dene". `drawCoordinateAxes.ts`
   çentikleri yalnız Sayılar açıkken çizer (ekran, küçük resim); eksen çizgileri, oklar, x, y ve O kalır. Test:
   `tests/coordinate-axes.test.cjs` (kayıt tutan bağlam: sayılar kapalı 0 çentik, açık 20 çentik + 20 sayı); tarayıcıda
   ekran görüntüsüyle denendi.
-- **Koordinat düzleminin ızgarası tahtada görünür mü? (2026-12-28, kullanıcı sorusu; kullanıcı "evet kodla"; yerelde yapıldı, gönderilmedi):** "koordinat
+- **Koordinat düzleminin ızgarası tahtada görünür mü? (2026-12-28, kullanıcı sorusu; kullanıcı "evet kodla"; 0.0.15'te yayında):** "koordinat
   eksenlerindeki kareli zemin de klavuz çizgilerindeki gibi akıllı tahtada gözükecek değil mi? Daha önce ilk sürümde klavuz
   çizgileri akıllı tahtada gözükmemişti." Bugün: sayfanın kılavuzu tahtada koyulaşır (`#94a3b8`, 2 px, yakınlaştırmayla
   incelmez; PC'de `#d1d5db`, 1 px), ama düzlemin kendi ızgarası her yerde `#e5e7eb` (kılavuzun PC renginden de açık) ve

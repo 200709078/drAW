@@ -73,6 +73,12 @@ drAW ücretsizdir. Öneri ve sorunlar için: destek@madematik.com
 
 Play Console'da sürüm oluşturulurken `<tr-TR>` ile `</tr-TR>` arasına yazılır. En yenisi üstte.
 
+### 0.0.15
+
+<!-- not-0.0.15 -->
+Koordinat Düzlemi: sayılar gizlenince eksenlerdeki çentikler de gizlenir, eksenler sade kalır. Akıllı tahtada düzlemin kareli zemini daha belirgin çizilir.
+<!-- /not-0.0.15 -->
+
 ### 0.0.14
 
 <!-- not-0.0.14 -->
