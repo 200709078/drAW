@@ -11,6 +11,21 @@ yeni sürüm bu adresi taşır. Aynı sürümde drAW'ın paket açıklaması Tü
 
 ## Kullanıcı kararı / isteği bekleyenler
 
+- **Sayılar gizliyken çentikler de yok (2026-12-28, kullanıcı isteği; yerelde yapıldı, gönderilmedi):** "drAW da koordinat
+  eksenlerinde sayıları gizleyince sayılara ait çizgiler de gözükmesin. yerelde kodla ve dene". `drawCoordinateAxes.ts`
+  çentikleri yalnız Sayılar açıkken çizer (ekran, küçük resim); eksen çizgileri, oklar, x, y ve O kalır. Test:
+  `tests/coordinate-axes.test.cjs` (kayıt tutan bağlam: sayılar kapalı 0 çentik, açık 20 çentik + 20 sayı); tarayıcıda
+  ekran görüntüsüyle denendi.
+- **Koordinat düzleminin ızgarası tahtada görünür mü? (2026-12-28, kullanıcı sorusu; kullanıcı "evet kodla"; yerelde yapıldı, gönderilmedi):** "koordinat
+  eksenlerindeki kareli zemin de klavuz çizgilerindeki gibi akıllı tahtada gözükecek değil mi? Daha önce ilk sürümde klavuz
+  çizgileri akıllı tahtada gözükmemişti." Bugün: sayfanın kılavuzu tahtada koyulaşır (`#94a3b8`, 2 px, yakınlaştırmayla
+  incelmez; PC'de `#d1d5db`, 1 px), ama düzlemin kendi ızgarası her yerde `#e5e7eb` (kılavuzun PC renginden de açık) ve
+  eksen kalınlığının yarısı (tahtada 1,5, yakınlaştırmayla değişir). İlk sürümde tahtada görünmeyen `#d1d5db`'den açık
+  olduğu için tahtada büyük olasılıkla görünmez. Öneri: tahta kipinde düzlemin ızgarası `#b8c2d0` (tahta kılavuzundan
+  yine açık, "kılavuzdan açık" kararı korunur) ve 2 px; PC ve telefon aynı kalır. Fiziksel tahtada denenmeli.
+  **Yapıldı:** `AxesStyle.board` (`DocumentRenderer.axesStyle()` tahtada verir): ızgara `AXES_GRID_COLOR_BOARD` `#b8c2d0`,
+  `AXES_GRID_WIDTH_BOARD` 2; küçük resimler PC görünüşünde kalır. Test: `tests/coordinate-axes.test.cjs`; `?tahta=1` ile
+  tarayıcıda ekran görüntüsü alındı (ızgara belirgin, eksenlerden açık). Fiziksel tahtada denenmeyi bekliyor.
 - **Küçük oyun (2026-12-26, kullanıcı isteği; kodlanmadı, öneri):** "Şimdi bir tane küçük bir oyun ekleyebilir miyiz?
   Mesela şu block kırma oyunları gibi. Oyun da bir araç olarak eklenebilir mi mesela? Bu arada illa block kırma oyununa
   takılma. farklı küçük bir oyun da olabilir. kodlamaya geçme. öneride bulun."

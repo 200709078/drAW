@@ -5,10 +5,19 @@ import { TEXT_FONT_FAMILY } from "../document/TextObject";
 export const AXES_COLOR = "#374151";
 /** Eksenin kendi ızgarası: sayfanın kareli zemininden (#d1d5db, tahtada #94a3b8) daha açık. */
 export const AXES_GRID_COLOR = "#e5e7eb";
+/**
+ * Tahtada ızgara koyulaşır: #e5e7eb, ilk sürümde tahtada görünmeyen kılavuz renginden (#d1d5db) de açıktı. Yine tahtanın
+ * kılavuzundan (#94a3b8) açık kalır (kullanıcı isteği 2026-12-28).
+ */
+export const AXES_GRID_COLOR_BOARD = "#b8c2d0";
+/** Tahtada ızgaranın kalınlığı (çizim birimi), sayfanın tahta kılavuzu gibi 2. */
+export const AXES_GRID_WIDTH_BOARD = 2;
 
 export type AxesStyle = {
     /** Eksen çizgisinin kalınlığı (çizim birimi; PC 2, tahta 3). */
     lineWidth: number;
+    /** Akıllı tahta kipi: ızgara koyu ve kalın çizilir. */
+    board?: boolean;
 };
 
 /** Sayı yazımı: eksi işareti gerçek "−" karakteriyle. */
@@ -19,8 +28,8 @@ function formatNumber(value: number): string {
 }
 
 /**
- * Eksen takımını çizer: (isteğe bağlı) kendi ızgarası, x ve y eksenleri, artı uçlarında oklar, her birimde çentik,
- * (isteğe bağlı) sayılar, "x", "y" ve "O". Yazılar ve oklar birimle orantılıdır, köşeden büyütünce birlikte büyür;
+ * Eksen takımını çizer: (isteğe bağlı) kendi ızgarası, x ve y eksenleri, artı uçlarında oklar, (isteğe bağlı) her
+ * birimde çentik ve sayısı, "x", "y" ve "O". Yazılar ve oklar birimle orantılıdır, köşeden büyütünce birlikte büyür;
  * çizgi kalınlığı sabittir.
  */
 export function drawCoordinateAxes(
@@ -42,8 +51,8 @@ export function drawCoordinateAxes(
     context.lineJoin = "round";
 
     if (axes.getShowGrid()) {
-        context.strokeStyle = AXES_GRID_COLOR;
-        context.lineWidth = Math.max(1, style.lineWidth / 2);
+        context.strokeStyle = style.board ? AXES_GRID_COLOR_BOARD : AXES_GRID_COLOR;
+        context.lineWidth = style.board ? AXES_GRID_WIDTH_BOARD : Math.max(1, style.lineWidth / 2);
         context.beginPath();
 
         for (const line of axes.gridLines()) {
@@ -78,22 +87,24 @@ export function drawCoordinateAxes(
     context.moveTo(yAxis.x, yAxis.y1 - (downArrow ? arrowLength / 2 : 0));
     context.lineTo(yAxis.x, yAxis.y2 + arrowLength / 2);
 
-    // Çentikler (başlangıçta yok).
-    const tick = unit * 0.1;
+    // Çentikler (başlangıçta yok) sayılara aittir: sayılar gizliyken onlar da çizilmez (kullanıcı isteği 2026-12-28).
+    if (axes.getShowNumbers()) {
+        const tick = unit * 0.1;
 
-    for (let index = -left; index <= right; index++) {
-        if (index !== 0) {
-            const x = originX + index * unit;
-            context.moveTo(x, originY - tick);
-            context.lineTo(x, originY + tick);
+        for (let index = -left; index <= right; index++) {
+            if (index !== 0) {
+                const x = originX + index * unit;
+                context.moveTo(x, originY - tick);
+                context.lineTo(x, originY + tick);
+            }
         }
-    }
 
-    for (let index = -down; index <= up; index++) {
-        if (index !== 0) {
-            const y = originY - index * unit;
-            context.moveTo(originX - tick, y);
-            context.lineTo(originX + tick, y);
+        for (let index = -down; index <= up; index++) {
+            if (index !== 0) {
+                const y = originY - index * unit;
+                context.moveTo(originX - tick, y);
+                context.lineTo(originX + tick, y);
+            }
         }
     }
 

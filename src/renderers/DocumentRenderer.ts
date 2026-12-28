@@ -5,7 +5,7 @@ import { TextObject, TEXT_FONT_FAMILY, TEXT_LINE_HEIGHT } from "../document/Text
 import { DrawingContext } from "../models/DrawingContext";
 import { StrokeRenderer } from "./StrokeRenderer";
 import { drawDocumentImage } from "./drawDocumentImage";
-import { drawCoordinateAxes } from "./drawCoordinateAxes";
+import { drawCoordinateAxes, type AxesStyle } from "./drawCoordinateAxes";
 import type { CoordinateAxes } from "../document/CoordinateAxes";
 import { ALL_RESIZE_HANDLES, getResizeHandlePosition, type SelectionBounds } from "./ResizeHandle";
 import { arrowHeadPoints } from "../shapes/ArrowHead";
@@ -170,9 +170,11 @@ export class DocumentRenderer {
     }
 
     /** Eksen çizgisinin kalınlığı: PC'de 2, tahtada uzaktan görünsün diye 3. */
-    public axesStyle(): { lineWidth: number } {
+    public axesStyle(): AxesStyle {
 
-        return { lineWidth: this.lineProfile === "smartboard" ? 3 : 2 };
+        const board = this.lineProfile === "smartboard";
+
+        return { lineWidth: board ? 3 : 2, board };
 
     }
 

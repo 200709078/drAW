@@ -26,12 +26,69 @@ const { ToolManager } = require("../src/core/ToolManager.ts");
 const { SelectionTool } = require("../src/tools/SelectionTool.ts");
 const { CoordinatePlaneTool } = require("../src/tools/CoordinatePlaneTool.ts");
 const { EraserTool } = require("../src/tools/EraserTool.ts");
+const { drawCoordinateAxes, AXES_GRID_COLOR, AXES_GRID_COLOR_BOARD } = require("../src/renderers/drawCoordinateAxes.ts");
 const { PartialEraserTool } = require("../src/tools/PartialEraserTool.ts");
 
 if (previousTsLoader === undefined) delete require.extensions[".ts"];
 else require.extensions[".ts"] = previousTsLoader;
 
 const four = { firstQuadrant: false, numbers: false, grid: false };
+
+/** Draws the axes into a recording context: the stroked segments, the written texts and each stroke's style. */
+function recordAxes(axes, style = { lineWidth: 2 }) {
+    const segments = [];
+    const texts = [];
+    const strokes = [];
+    let from = null;
+    const context = new Proxy({}, {
+        get(target, name) {
+            if (name in target) return target[name];
+            if (name === "moveTo") return (x, y) => { from = { x, y }; };
+            if (name === "lineTo") return (x, y) => { if (from) segments.push({ x1: from.x, y1: from.y, x2: x, y2: y }); from = { x, y }; };
+            if (name === "fillText") return (text) => { texts.push(text); };
+            if (name === "stroke") return () => { strokes.push({ color: target.strokeStyle, width: target.lineWidth }); };
+            return () => {};
+        },
+        set(target, name, value) { target[name] = value; return true; }
+    });
+    drawCoordinateAxes(context, axes, style);
+
+    return { segments, texts, strokes };
+}
+
+test("the axes' own grid is darker and thicker on a smart board, still lighter than the board's guide (user request 2026-12-28)", () => {
+    const axes = new CoordinateAxes(400, 300, 50, { left: 5, right: 5, up: 5, down: 5 }, false, true, true);
+    // The grid is the first stroke.
+    assert.deepEqual(recordAxes(axes, { lineWidth: 2 }).strokes[0], { color: AXES_GRID_COLOR, width: 1 });
+    assert.deepEqual(recordAxes(axes, { lineWidth: 3, board: true }).strokes[0], { color: AXES_GRID_COLOR_BOARD, width: 2 });
+    const lightness = (hex) => [1, 3, 5].reduce((sum, i) => sum + parseInt(hex.slice(i, i + 2), 16), 0);
+    assert.ok(lightness(AXES_GRID_COLOR_BOARD) > lightness("#94a3b8"), "lighter than the board's page guide");
+    assert.ok(lightness(AXES_GRID_COLOR_BOARD) < lightness("#d1d5db"), "darker than the guide colour that did not show on the board");
+
+    const board = new DocumentRenderer(new DrawingContext(), new Document(), "smartboard");
+    assert.deepEqual(board.axesStyle(), { lineWidth: 3, board: true });
+});
+
+test("hidden numbers take their ticks with them; shown numbers have a tick at every unit (user request 2026-12-28)", () => {
+    const axes = new CoordinateAxes(400, 300, 50, { left: 5, right: 5, up: 5, down: 5 }, false, false, true);
+    // A tick crosses an axis at a whole unit from O (arrowheads' bases are as long, but sit at the axis ends).
+    const atUnit = (value, origin) => { const k = (value - origin) / 50; return k !== 0 && Number.isInteger(k) && Math.abs(k) <= 5; };
+    const ticks = ({ segments }) => segments.filter((s) =>
+        (s.x1 === s.x2 && Math.abs(s.y2 - s.y1) === 10 && (s.y1 + s.y2) / 2 === 300 && atUnit(s.x1, 400)) ||
+        (s.y1 === s.y2 && Math.abs(s.x2 - s.x1) === 10 && (s.x1 + s.x2) / 2 === 400 && atUnit(s.y1, 300)));
+
+    const hidden = recordAxes(axes);
+    assert.equal(ticks(hidden).length, 0, "no ticks without numbers");
+    assert.ok(!hidden.texts.some((text) => /\d/.test(text)), "no numbers either");
+    assert.deepEqual(hidden.texts, ["x", "y", "O"], "the axis names and O stay");
+
+    axes.setShowNumbers(true);
+    const shown = recordAxes(axes);
+    assert.equal(ticks(shown).length, 20, "ten ticks on each axis, none at O");
+    assert.equal(shown.texts.filter((text) => /\d/.test(text)).length, 20);
+    // The axis lines themselves are drawn either way.
+    assert.equal(hidden.segments.length, shown.segments.length - 20);
+});
 
 test("a tapped axes set sits on the grid with five units in every direction; first quadrant only right and up", () => {
     const axes = createTappedAxes(412, 288, four);
