@@ -3,6 +3,17 @@
 Bekleyen işler, kullanıcı istekleri ve fiziksel tahtada doğrulanacaklar. Bir madde
 kullanıcı açıkça istemeden uygulanmaz. Yeni istekler tarihle eklenir.
 
+## Play Console önerileri (2026-12-29, üretim sürüm kontrol panelinden; öneri, kodlanmadı)
+
+Kullanıcı: "diğer uygulamalarda da buna benzer öneriler varsa dikkate alalım gerekli olanları". Yayını
+engellemiyorlar; kullanıcı istemeden uygulanmaz. Kilitlenme ve ANR yok.
+- **Kenardan kenara ekran (Android 15, SDK 35+):** Play `EdgeToEdge.enable()` çağırmayan her uygulamaya bu uyarıyı
+  veriyor. Uygulama Capacitor 8 (hedef SDK 36); Capacitor'ın SystemBars'ı içeriği sistem çubuklarının dışında
+  tutuyor, telefonda çubuk altında kalan içerik görülmedi. Değerlendirme: şimdilik gerekli değil; Android 15+ bir
+  cihazda (çentikli, gezinme çubuklu) bir kez bakılmalı.
+- **R8 (minify) kapalı:** isteğe bağlı; paketin çoğu web dosyası olduğundan kazanç küçük, Capacitor eklentileri için
+  keep kuralları ve cihazda deneme gerekir. Değerlendirme: gerekli değil.
+
 ## Paket bilgisindeki e-posta (2026-11-06, kullanıcı bildirdi)
 
 Pardus ETAP tahtada Paket Kurucu'nun Detaylar sekmesinde drAW ailesinde olmayan `madematik@madematik.com` görünüyordu,
