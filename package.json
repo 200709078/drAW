@@ -47,9 +47,11 @@
     "files": [
       "dist/**/*",
       "electron/**/*",
-      "package.json"
+      "package.json",
+      "!node_modules/@capacitor/**"
     ],
     "asar": true,
+    "afterPack": "scripts/after-pack-linux.cjs",
     "linux": {
       "target": [
         "AppImage",
@@ -66,7 +68,24 @@
       }
     },
     "deb": {
-      "packageCategory": "education"
+      "packageCategory": "education",
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0",
+        "libc6"
+      ],
+      "fpm": [
+        "--description",
+        "Etkileşimli tahta ve çizim uygulaması\ndrAW, sınıfta akıllı tahtada, bilgisayarda, tablette ve telefonda ders\nanlatmak için tasarlanmış sade bir çizim uygulamasıdır. Pardus ETAP akıllı\ntahtalarda gerçek derslerde kullanılıyor.\n\nNormal kalem, fosforlu kalem ve elle çizilen çizgi, çember, elips, üçgen,\ndikdörtgen ve kareyi düzgün şekle çeviren sihirli kalem; iki silgi; metin;\ndüz, kareli ve çizgili zeminler; sayıları ve bölgeleri seçilebilen koordinat\ndüzlemi; seçip taşıma, geri alma, yakınlaştırma sunar. Çalışma kendiliğinden\nkaydedilir. Akıllı tahtada kalın kalemler ve büyük yazılar kendiliğinden\nseçilir; ETA Klavye ile çalışır.\n\nReklam yoktur, hesap istemez, hiçbir veri toplamaz. Android sürümü Google\nPlay'de, web sürümü madematik.com/drAW adresinde yayındadır.",
+        "build/linux/copyright=/usr/share/doc/draw/copyright"
+      ]
     },
     "win": {
       "target": "nsis",

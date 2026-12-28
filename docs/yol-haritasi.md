@@ -622,6 +622,32 @@ kullanıcıya sormadan değiştirilmez; kullanıcının sistemine izinsiz paket 
   (açıklama, telif dosyası, `lintian`), sonra kaldırma denemesi, sonra form.
 - Kaynaklar: apps.pardus.org.tr/suggestapp, github.com/pardus/pardus-software (`src/MainWindow.py`
   `on_ui_suggest_send_button_clicked`), pardus.org.tr/en/pardus-applications/, shiftdelete.net/?p=176171.
+- Kullanıcı (2026-12-28): form için e-posta `ademvarol@madematik.com`, ad Adem VAROL, site madematik.com; "Neden"
+  ya da başka bir açıklama alanı varsa Google Play'de yayında olduğu da yazılır. Telefon formda istenmiyor; depoya yazılmaz.
+  "Neden" taslağının sonuna eklenecek: "Android sürümü Google Play'de, web sürümü madematik.com/drAW adresinde yayında."
+
+**Paket kusurları düzeltildi, `lintian` ile denetlendi (2026-12-28, kullanıcı "paket kusurlarını düzelt, lintian ile
+denetle"; telif dosyası da hazırlandı):** `lintian` 2.122.0 (Debian trixie, Docker'da; sisteme kurulmadı).
+- Önce (resmî 0.0.15 deb'i): E `description-synopsis-is-empty`, `no-copyright-file`, `missing-dependency-on-libc`,
+  `shared-library-is-executable` (5), `unstripped-binary-or-object` (`libvulkan.so.1`), `embedded-library` (6),
+  `dir-or-file-in-opt` (79); W `description-starts-with-leading-spaces` ve aşağıda kalanlar.
+- Düzeltmeler (`package.json` `build`): `deb.fpm` ile kısa ve uzun Türkçe açıklama (Play'de yayında olduğu da yazılı);
+  `build/linux/copyright` (DEP-5; drAW MIT, ayrıca Electron/Chromium lisanslarının yeri; iletişim Adem VAROL
+  <ademvarol@madematik.com>) → `/usr/share/doc/draw/copyright`; `deb.depends`'e `libc6`;
+  `scripts/after-pack-linux.cjs` `.so` dosyalarını 0644 yapıp soyar ve telif dosyasını 0644 yapar.
+- Ayrıca bulundu: Electron paketine `node_modules/@capacitor/*` (Android Java kaynakları; Capacitor zaten `dist/`'e
+  gömülü) giriyordu; yerel derlemede bunların Android derleme artıkları da (`build/intermediates`, binlerce dosya,
+  ~4,5 MB) `app.asar.unpacked`'e düşüyordu (bugünkü yerel deb'de de vardı). `files`'a `!node_modules/@capacitor/**`
+  eklendi; paket ~0,7 MB küçüldü. Derlenen uygulama açıldı (sayfa, tuval, araç çubuğu), `node --test` 382/382.
+- Sonra (yerel, `umask 022`): yalnız E `dir-or-file-in-opt` (electron-builder deb'i `/opt/drAW`'a kurar) ve
+  `embedded-library` (Electron'un içindeki Chromium kitaplıkları). İkisi electron-builder/Electron'un yapısından;
+  değiştirmek kurulum yerini ve paketlemeyi baştan yazmayı gerektirir; Pardus ekibine söylenebilir. Kalan uyarılar
+  electron-builder/fpm şablonlarından: bakım betikleri (`ischroot` tam yolu, hataları yok sayma, alternatifi `postrm`'de
+  kaldırma), fpm'in Debian biçiminde olmayan `changelog.gz`'i, `License`/`Vendor` alanları. Yerel kopyadaki 0664 simge
+  izinleri GitHub derlemesinde 0644 olur (resmî pakette izin uyarısı yoktu).
+- Bir sonraki sürümle (0.0.16) GitHub paketlerine girer. drAW2D ve drAW3D'nin paketlerinde de aynı kusurlar olmalı
+  (aynı electron-builder ayarları); taşınması kullanıcıya soruldu.
+- Kalan: `apt remove/purge` ve menüden açılma denemesi, README, `PARDUS_SUBMISSION.md`, form.
 
 ## Yapıldı
 
