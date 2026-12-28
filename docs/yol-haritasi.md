@@ -651,6 +651,17 @@ denetle"; telif dosyası da hazırlandı):** `lintian` 2.122.0 (Debian trixie, D
 - Bir sonraki sürümle (0.0.16) GitHub paketlerine girer. drAW2D ve drAW3D'nin paketlerinde de aynı kusurlar olmalı
   (aynı electron-builder ayarları); taşınması kullanıcıya soruldu.
 - Kalan: `apt remove/purge` ve menüden açılma denemesi, README, `PARDUS_SUBMISSION.md`, form.
+- **Kalan iki hata başvuruyu engeller mi? (2026-12-28, kullanıcı sorusu):** Pardus 25'in kendi deposunda
+  (`depo.pardus.org.tr/pardus yirmibes`, bilgisayardaki apt listelerinden) electron-builder bağımlılık satırı taşıyan
+  ~32 Electron uygulaması var; hepsi aynı iki hatayı taşır (`/opt`'a kurulum, gömülü Chromium kitaplıkları). contrib'de
+  draw.io, Bitwarden, Signal, Element, Obsidian, balenaEtcher, Mattermost, Rocket.Chat, Zulip…; non-free'de eğitim
+  uygulamaları Lumi, PictoBlox, altı TRT Çocuk uygulaması, Slack, Spotify… draw.io paketi üreticinin deb'i olduğu gibi
+  (`Maintainer: draw.io`, `Section: default`, bizim düzeltmeden önceki boş kısa açıklamalı electron-builder ayarları).
+  Sonuç: Pardus, Electron uygulamalarını üreticinin deb'iyle alıyor; bu iki hata engel değil. drAW büyük olasılıkla
+  contrib'e girer (MIT, ama hazır derlenmiş Electron). Düzeltmek: `/opt` dışına kurulum electron-builder'ın deb'ini
+  bırakıp paketi elle kurmayı, kurulu tahtalarda yükseltme yolunu ve AppArmor profilini yeniden yazmayı ister (bir
+  günlük iş, ETAP tahtalarda risk); gömülü kitaplıklar Electron'da düzeltilemez (Debian'da ortak bir Electron paketi
+  yok). Öneri: düzeltilmez.
 
 ## Yapıldı
 
