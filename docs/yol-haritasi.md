@@ -612,12 +612,15 @@ kullanıcıya sormadan değiştirilmez; kullanıcının sistemine izinsiz paket 
 - **Bu durumda hazırlık:** paketin kendisi kusursuz olmalı (açıklama, `copyright`, `lintian`, kaldırma denemesi),
   çünkü ekip doğrudan GitHub'daki deb'i inceleyecek. Önerilecek bilgiler:
   - Uygulama Adı: drAW.
-  - Web Sitesi: https://www.madematik.com/projelerim/draw (ya da github.com/200709078/drAW).
-  - Adınız ve E-Posta: kullanıcı karar verir (paketteki adres `ademvarol@madematik.com`).
-  - Neden (taslak, onaylanmadı): "drAW, Pardus ETAP akıllı tahtalarda gerçek derslerde kullanılan, öğretmenler için
-    yapılmış ücretsiz ve açık kaynaklı (MIT) bir tahta/çizim uygulamasıdır. Kalem, şekiller, Sihirli Kalem, koordinat
-    düzlemi, PDF ve resim üzerine çizim sunar. ETA Klavye ile uyumludur, reklam ve veri toplama yoktur. deb paketi
-    GitHub'da yayımlanıyor."
+  - Web Sitesi: madematik.com (kullanıcı kararı 2026-12-28).
+  - Adınız: Adem VAROL; E-Posta: ademvarol@madematik.com (kullanıcı kararı 2026-12-28).
+  - Neden (kullanıcı 2026-12-28: "github deposunu da paylaşmalıyız"; Play'de yayında olduğu da yazılır; 437 karakter,
+    sınır 500; gönderilmeden önce kullanıcıya gösterilir): "drAW, Pardus ETAP akıllı tahtalarda gerçek derslerde
+    kullanılan, öğretmenler için yapılmış ücretsiz ve açık kaynaklı (MIT) bir tahta ve çizim uygulamasıdır. Kalem,
+    sihirli kalem, şekiller, koordinat düzlemi, kareli ve çizgili zeminler sunar; ETA Klavye ile çalışır; reklam ve veri
+    toplama yoktur. Android sürümü Google Play'de, web sürümü madematik.com/drAW adresinde yayında. Kaynak kodu ve deb
+    paketi: https://github.com/200709078/drAW"
+  - GitHub deposu herkese açık (drAW, drAW2D, drAW3D; 2026-12-28'de denetlendi); açık kalmalı.
 - Form dışarıya bilgi gönderir: **kullanıcı onayı olmadan gönderilmez.** Öneri sırası: önce paket kusurları
   (açıklama, telif dosyası, `lintian`), sonra kaldırma denemesi, sonra form.
 - Kaynaklar: apps.pardus.org.tr/suggestapp, github.com/pardus/pardus-software (`src/MainWindow.py`
