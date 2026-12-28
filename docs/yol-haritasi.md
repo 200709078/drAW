@@ -582,6 +582,47 @@ kullanıcıya sormadan değiştirilmez; kullanıcının sistemine izinsiz paket 
   Türkçeleştirilmesi/genişletilmesi; `.deb` `postinst/postrm` betiklerinin
   incelenmesi.
 
+**Durum denetimi (2026-12-28, 0.0.15 paketi üzerinde, kullanıcı "rapor ver"):**
+- `lintian` hâlâ kurulu değil, çalıştırılmadı. Kurma çalışıyor (`dpkg -i`); `apt remove/purge` ve menüden açılma denenmedi.
+- Depoda README yok (README'ye eklenecek Pardus bilgisinin önce dosyası yazılmalı); `PARDUS_SUBMISSION.md` yazılmadı.
+- **Paket açıklaması kusurlu:** `control`'de kısa açıklama satırı boş, uzun açıklama tek satır ("drAW — Etkileşimli tahta
+  ve çizim uygulaması"). Düzeltilmeli, Türkçe ve daha uzun yazılmalı.
+- **Telif dosyası yok:** pakette `/usr/share/doc/draw/copyright` yok (Debian kuralı; `lintian` hata sayar). Yalnız
+  `changelog.gz` var.
+- `postinst/postrm` okundu: electron-builder'ın standart betikleri (update-alternatives ile `/usr/bin/drAW`, MIME ve
+  masaüstü veritabanı güncellemesi). Kaldırınca kendilerini temizliyor. İncelemede soru çıkabilecek iki yer:
+  `chrome-sandbox` kullanıcı ad alanı olmayan sistemde SUID (4755) yapılıyor; AppArmor açıksa profil
+  `/etc/apparmor.d/drAW`'a kopyalanıyor.
+
+**Pardus mağazası araştırması (2026-12-28, kullanıcı "evet araştır ve yol haritasına not et"):**
+- Mağaza = Pardus Yazılım Merkezi (`pardus-software`, Python + GTK, bakımı Pardus ekibinde;
+  github.com/pardus/pardus-software). Web yüzü: apps.pardus.org.tr.
+- **Başvuru yolu:** "Uygulama Öner" formu: apps.pardus.org.tr/suggestapp (giriş gerekmiyor) ya da Yazılım Merkezi'nin
+  içindeki aynı pencere. Alanlar: Uygulama Adı, Web Sitesi, Adınız, E-Posta Adresiniz, Neden. Uygulamadaki pencerede
+  hepsi zorunlu, e-posta ve web adresi biçimi denetleniyor, "Neden" en çok 500 karakter. Form ayrıca makinenin MAC
+  adresini ve dağıtım sürümünü gönderiyor.
+- **Paketi kim yükler:** Yazılım Merkezi kurulumu apt ile yapar (`python3-apt`), yani uygulama ancak Pardus depolarına
+  girerse mağazadan kurulur. Geliştiricinin paket yükleyebileceği bir geliştirici hesabı ya da yükleme sayfası
+  bulunamadı; öneriyi Pardus ekibi değerlendirip depoya alıyor. Eski bir habere göre (shiftdelete.net, Pardus Mağaza)
+  mağazaya "çok kullanılan ve kararlılık kazanmış" uygulamalar alınıyor; güncel kabul ölçütleri **yayımlanmamış**,
+  bulunamadı. Geri bildirim kanalı: talep.pardus.org.tr.
+- Lisans, paket biçimi, inceleme süresi ya da başvurudan sonrası için yazılı bir kural bulunamadı. Pardus Debian
+  tabanlı (Pardus 23 = bookworm, Pardus 25 = trixie); Debian'daki gibi MIT'li bir paket `main`'e uygundur. Electron
+  uygulamasının hazır derlenmiş deb'i mi alınır, kaynaktan mı derlenir, bilinmiyor. Pardus ekibine sorulabilir.
+- **Bu durumda hazırlık:** paketin kendisi kusursuz olmalı (açıklama, `copyright`, `lintian`, kaldırma denemesi),
+  çünkü ekip doğrudan GitHub'daki deb'i inceleyecek. Önerilecek bilgiler:
+  - Uygulama Adı: drAW.
+  - Web Sitesi: https://www.madematik.com/projelerim/draw (ya da github.com/200709078/drAW).
+  - Adınız ve E-Posta: kullanıcı karar verir (paketteki adres `ademvarol@madematik.com`).
+  - Neden (taslak, onaylanmadı): "drAW, Pardus ETAP akıllı tahtalarda gerçek derslerde kullanılan, öğretmenler için
+    yapılmış ücretsiz ve açık kaynaklı (MIT) bir tahta/çizim uygulamasıdır. Kalem, şekiller, Sihirli Kalem, koordinat
+    düzlemi, PDF ve resim üzerine çizim sunar. ETA Klavye ile uyumludur, reklam ve veri toplama yoktur. deb paketi
+    GitHub'da yayımlanıyor."
+- Form dışarıya bilgi gönderir: **kullanıcı onayı olmadan gönderilmez.** Öneri sırası: önce paket kusurları
+  (açıklama, telif dosyası, `lintian`), sonra kaldırma denemesi, sonra form.
+- Kaynaklar: apps.pardus.org.tr/suggestapp, github.com/pardus/pardus-software (`src/MainWindow.py`
+  `on_ui_suggest_send_button_clicked`), pardus.org.tr/en/pardus-applications/, shiftdelete.net/?p=176171.
+
 ## Yapıldı
 
 - **0.0.11 (13 Aralık 2026, kullanıcı isteği):**
