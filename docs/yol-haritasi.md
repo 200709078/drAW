@@ -625,12 +625,13 @@ kullanıcıya sormadan değiştirilmez; kullanıcının sistemine izinsiz paket 
   - Uygulama Adı: drAW.
   - Web Sitesi: madematik.com (kullanıcı kararı 2026-12-28).
   - Adınız: Adem VAROL; E-Posta: ademvarol@madematik.com (kullanıcı kararı 2026-12-28).
-  - Neden (kullanıcı 2026-12-28: "github deposunu da paylaşmalıyız"; Play'de yayında olduğu da yazılır; 437 karakter,
-    sınır 500; gönderilmeden önce kullanıcıya gösterilir): "drAW, Pardus ETAP akıllı tahtalarda gerçek derslerde
-    kullanılan, öğretmenler için yapılmış ücretsiz ve açık kaynaklı (MIT) bir tahta ve çizim uygulamasıdır. Kalem,
-    sihirli kalem, şekiller, koordinat düzlemi, kareli ve çizgili zeminler sunar; ETA Klavye ile çalışır; reklam ve veri
-    toplama yoktur. Android sürümü Google Play'de, web sürümü madematik.com/drAW adresinde yayında. Kaynak kodu ve deb
-    paketi: https://github.com/200709078/drAW"
+  - Neden (kullanıcı 2026-12-28: "github deposunu da paylaşmalıyız"; Play'de yayında olduğu da yazılır; 2026-12-29
+    kullanıcı: "elle çizilen şekilleri düzelten sihirli kalem şeklinde düzelt"; 459 karakter, sınır 500; gönderilmeden
+    önce kullanıcıya gösterilir): "drAW, Pardus ETAP akıllı tahtalarda gerçek derslerde kullanılan, öğretmenler için
+    yapılmış ücretsiz ve açık kaynaklı (MIT) bir tahta ve çizim uygulamasıdır. Kalem, elle çizilen şekilleri düzelten
+    sihirli kalem, koordinat düzlemi, kareli ve çizgili zeminler sunar; ETA Klavye ile çalışır; reklam ve veri toplama
+    yoktur. Android sürümü Google Play'de, web sürümü madematik.com/drAW adresinde yayında. Kaynak kodu ve deb paketi:
+    https://github.com/200709078/drAW"
   - GitHub deposu herkese açık (drAW, drAW2D, drAW3D; 2026-12-28'de denetlendi); açık kalmalı.
 - Form dışarıya bilgi gönderir: **kullanıcı onayı olmadan gönderilmez.** Öneri sırası: önce paket kusurları
   (açıklama, telif dosyası, `lintian`), sonra kaldırma denemesi, sonra form.
