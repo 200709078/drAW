@@ -73,6 +73,12 @@ drAW ücretsizdir. Öneri ve sorunlar için: destek@madematik.com
 
 Play Console'da sürüm oluşturulurken `<tr-TR>` ile `</tr-TR>` arasına yazılır. En yenisi üstte.
 
+### 0.0.16
+
+<!-- not-0.0.16 -->
+Bilgisayar sürümünün Linux (Pardus) kurulum paketi Debian kurallarına uyduruldu, uygulama dosyalarının izinleri düzeltildi. Telefonda görünen bir değişiklik yok.
+<!-- /not-0.0.16 -->
+
 ### 0.0.15
 
 <!-- not-0.0.15 -->

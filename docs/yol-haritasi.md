@@ -665,6 +665,13 @@ denetle"; telif dosyası da hazırlandı):** `lintian` 2.122.0 (Debian trixie, D
 - **Sıra (2026-12-29, kullanıcı "evet bu sırayla başla"):** README → drAW 0.0.16 → kaldırma denemesi → form (onayla).
   README yazıldı (2026-12-29): indirme bağlantıları (Play dahil), Pardus'ta `apt install/remove/purge`, kullanıcı verisi
   `~/.config/drAW` (kaldırınca silinmez), özellikler, geliştirme, lisans.
+  drAW 0.0.16 çıktı (2026-12-29): GitHub paketinde izinler 0755/0644, açıklama ve telif dosyası var; lintian'da yalnız
+  `dir-or-file-in-opt` ve `embedded-library` kaldı. Web, USB, Play (incelemede) ve Projelerim SQL'i güncellendi.
+  Kaldırma denemesi (2026-12-29, bu bilgisayarda): `apt remove draw` → `/opt/drAW`, `/usr/bin/drAW`, menü kaydı ve
+  `/usr/share/doc/draw` gider, paket `config-files` durumunda kalır; `apt purge draw` paketi tamamen siler; iki
+  durumda da `~/.config/drAW` (30 çizim) yerinde kalır. 0.0.16 iki kez temiz kuruldu; `.desktop` geçerli
+  (`desktop-file-validate`), Eğitim kategorisinde, simge `drAW.png`; menü kaydından (`gtk-launch drAW`) açıldı.
+  Kalan tek adım öneri formu (kullanıcı onayıyla).
 - **Kalan iki hata başvuruyu engeller mi? (2026-12-28, kullanıcı sorusu):** Pardus 25'in kendi deposunda
   (`depo.pardus.org.tr/pardus yirmibes`, bilgisayardaki apt listelerinden) electron-builder bağımlılık satırı taşıyan
   ~32 Electron uygulaması var; hepsi aynı iki hatayı taşır (`/opt`'a kurulum, gömülü Chromium kitaplıkları). contrib'de
