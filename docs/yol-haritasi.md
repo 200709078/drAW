@@ -672,7 +672,11 @@ denetle"; telif dosyası da hazırlandı):** `lintian` 2.122.0 (Debian trixie, D
   `/usr/share/doc/draw` gider, paket `config-files` durumunda kalır; `apt purge draw` paketi tamamen siler; iki
   durumda da `~/.config/drAW` (30 çizim) yerinde kalır. 0.0.16 iki kez temiz kuruldu; `.desktop` geçerli
   (`desktop-file-validate`), Eğitim kategorisinde, simge `drAW.png`; menü kaydından (`gtk-launch drAW`) açıldı.
-  Kalan tek adım öneri formu (kullanıcı onayıyla).
+  **Öneri formu gönderildi (2026-12-29, kullanıcı web formundan, apps.pardus.org.tr/suggestapp, kendisi gönderdi).**
+  Son "Neden" metni (kullanıcının düzeltmeleriyle, 437 karakter; aşağıdaki eski taslağın yerine geçer; telefon
+  formda yok, yazılmadı): "drAW, ücretsiz ve açık kaynaklı (MIT) bir çizim uygulamasıdır; kalem, elle çizilen şekilleri düzelten sihirli kalem, hazır koordinat düzlemi, kareli ve çizgili zeminler, ekrandan görüntü alma, fotoğraf klasörü bağlama ve otomatik kayıt gibi özellikler sunar. Reklam ve veri toplama yoktur. Android sürümü Google Play'de, web sürümü madematik.com/drAW adresinde yayınlanmıştır. Kaynak kodu ve deb paketi: https://github.com/200709078/drAW"
+  Web formu ile mağaza uygulamasındaki form aynı sunucuya gider (uygulamadaki ayrıca MAC ve Pardus sürümünü gönderir);
+  bir kez göndermek yeter, yeniden gönderilmez. Sonraki adım: Pardus ekibinden ademvarol@madematik.com'a yanıt beklenir.
 - **Kalan iki hata başvuruyu engeller mi? (2026-12-28, kullanıcı sorusu):** Pardus 25'in kendi deposunda
   (`depo.pardus.org.tr/pardus yirmibes`, bilgisayardaki apt listelerinden) electron-builder bağımlılık satırı taşıyan
   ~32 Electron uygulaması var; hepsi aynı iki hatayı taşır (`/opt`'a kurulum, gömülü Chromium kitaplıkları). contrib'de
